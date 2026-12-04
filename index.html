@@ -480,6 +480,7 @@
       border: 1px solid var(--border);
       margin: 10px 0;
       display: block;
+      -webkit-touch-callout: default;
     }
     .btn-row {
       display: grid;
@@ -493,7 +494,7 @@
       border: none;
       border-radius: 10px;
       padding: 11px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -503,7 +504,7 @@
       border: none;
       border-radius: 10px;
       padding: 11px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -524,6 +525,16 @@
       background: var(--bg);
       padding: 6px 8px;
       border-radius: 6px;
+    }
+    .save-hint {
+      font-size: 11.5px;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      text-align: center;
     }
 
     /* Summary Drill-down Styles */
@@ -644,7 +655,7 @@
       <div class="watermark-preview" id="wmPreview">
         <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn 1 (Vào)</div>
         <div class="wm-l2" id="wmLine2">I.1.1 - Hệ thống thiết bị đọc thẻ RFID [TRƯỚC KHI LÀM]</div>
-        <div class="wm-l3" id="wmLine3">04/12/2026 20:17:00</div>
+        <div class="wm-l3" id="wmLine3">04/12/2026 20:23:00</div>
       </div>
     </div>
 
@@ -670,9 +681,10 @@
       </div>
       <div class="file-name-tag" id="resultFileName" style="margin-top:8px;"></div>
       <img id="resultImg" class="result-img" alt="Kết quả" />
+      <div class="save-hint">💡 Trên iPhone: Bấm <b>Lưu vào Ảnh</b> (hoặc nhấn giữ trực tiếp lên ảnh → <b>Lưu vào Ảnh</b>)</div>
       <div class="btn-row">
-        <button class="btn-primary" onclick="shareOrSaveImage()">📤 Chia sẻ / Lưu Ảnh</button>
-        <button class="btn-success" onclick="downloadAndMarkDone()">✓ Tải về & Tích xong</button>
+        <button class="btn-primary" onclick="shareOrSaveImage()">📤 Lưu vào Ảnh / Chia sẻ</button>
+        <button class="btn-success" onclick="downloadFileBlob()">⬇ Tải file về Tệp</button>
       </div>
       <div class="btn-row">
         <button class="btn-secondary" onclick="closeResultModal()">Chụp lại bước này</button>
@@ -716,9 +728,9 @@
           <option value="Dự phòng (II)">Dự phòng thực hiện (II)</option>
         </select>
         <select id="newItemSplitMode" class="note-input">
+          <option value="single">Dùng chung (1 bộ 3 ảnh - không chia làn)</option>
           <option value="glm_4">4 làn GLM: Làn 1,2 (Vào) & Làn 3,4 (Ra)</option>
-          <option value="out_2">2 làn ra: Làn 3 (Ra), Làn 4 (Ra)</option>
-          <option value="single">Dùng chung toàn trạm (1 bộ 3 ảnh)</option>
+          <option value="out_2">2 làn đảo: Làn 3 (Ra), Làn 4 (Ra)</option>
         </select>
         <input type="text" id="newItemCode" class="note-input" placeholder="Mã hạng mục (VD: II.16)" />
         <input type="text" id="newItemName" class="note-input" placeholder="Tên thiết bị / công việc cần chụp..." />
@@ -734,9 +746,9 @@
 
   <script>
     // Cấu hình làn chuẩn theo thực tế Trạm QL12A:
-    // - Giá long môn: 4 làn (Làn 1, 2 là làn vào; Làn 3, 4 là làn ra)
-    // - Đảo thu phí (1.2): trừ I.2.6 (Còi đèn cảnh báo - chung), các mục còn lại ở Làn 3 (Ra) và Làn 4 (Ra)
-    // - Cabin thu phí (1.3): Làn 3 (Ra) và Làn 4 (Ra) (hoặc bổ sung nếu cần)
+    // - Giá long môn (I.1, II.4): 4 làn (Làn 1, 2 Vào; Làn 3, 4 Ra)
+    // - Đảo thu phí (I.2, II.6): trừ I.2.6 (Còi đèn cảnh báo - chung), các mục còn lại ở Làn 3 (Ra) và Làn 4 (Ra)
+    // - Cabin thu phí (I.3): không chia làn (SINGLE_UNIT - 1 bộ 3 ảnh)
     const LANES_GLM_4 = ["Làn 1 (Vào)", "Làn 2 (Vào)", "Làn 3 (Ra)", "Làn 4 (Ra)"];
     const LANES_OUT_2 = ["Làn 3 (Ra)", "Làn 4 (Ra)"];
     const SINGLE_UNIT = ["Chung"];
@@ -768,13 +780,13 @@
       { id: "I.2.7", group: "Đảo thu phí", name: "Cabin thu phí", units: LANES_OUT_2 },
       { id: "I.2.8", group: "Đảo thu phí", name: "Khung chống va cabin và chống va đầu đảo", units: LANES_OUT_2 },
 
-      // I.3 Cabin thu phí (6 mục - Làn 3 & Làn 4)
-      { id: "I.3.1", group: "Cabin thu phí", name: "Máy tính thu phí", units: LANES_OUT_2 },
-      { id: "I.3.2", group: "Cabin thu phí", name: "Màn hình máy tính thu phí", units: LANES_OUT_2 },
-      { id: "I.3.3", group: "Cabin thu phí", name: "Bàn điều khiển thủ công", units: LANES_OUT_2 },
-      { id: "I.3.4", group: "Cabin thu phí", name: "Tủ điều khiển làn", units: LANES_OUT_2 },
-      { id: "I.3.5", group: "Cabin thu phí", name: "Chuyển mạch Ethernet công nghiệp 8 cổng Gbps", units: LANES_OUT_2 },
-      { id: "I.3.6", group: "Cabin thu phí", name: "Bộ lưu điện (UPS) tại cabin", units: LANES_OUT_2 },
+      // I.3 Cabin thu phí (6 mục - không có làn)
+      { id: "I.3.1", group: "Cabin thu phí", name: "Máy tính thu phí", units: SINGLE_UNIT },
+      { id: "I.3.2", group: "Cabin thu phí", name: "Màn hình máy tính thu phí", units: SINGLE_UNIT },
+      { id: "I.3.3", group: "Cabin thu phí", name: "Bàn điều khiển thủ công", units: SINGLE_UNIT },
+      { id: "I.3.4", group: "Cabin thu phí", name: "Tủ điều khiển làn", units: SINGLE_UNIT },
+      { id: "I.3.5", group: "Cabin thu phí", name: "Chuyển mạch Ethernet công nghiệp 8 cổng Gbps", units: SINGLE_UNIT },
+      { id: "I.3.6", group: "Cabin thu phí", name: "Bộ lưu điện (UPS) tại cabin", units: SINGLE_UNIT },
 
       // I.4 Nhà điều hành (5 mục - Chung)
       { id: "I.4.1", group: "Nhà điều hành", name: "Máy chủ dữ liệu thu phí", units: SINGLE_UNIT },
@@ -817,9 +829,9 @@
     const GROUPS = ["Tất cả", "Giá long môn", "Đảo thu phí", "Cabin thu phí", "Nhà điều hành", "Cáp & Chống sét", "Dự phòng (II)"];
 
     let state = {
-      station: localStorage.getItem("etc_station_v3") || "Trạm QL12A",
-      items: JSON.parse(localStorage.getItem("etc_items_v3") || "null") || DEFAULT_ITEMS,
-      records: JSON.parse(localStorage.getItem("etc_records_v3") || "{}"),
+      station: localStorage.getItem("etc_station_v4") || "Trạm QL12A",
+      items: JSON.parse(localStorage.getItem("etc_items_v4") || "null") || DEFAULT_ITEMS,
+      records: JSON.parse(localStorage.getItem("etc_records_v4") || "{}"),
       selectedUnitByItem: {},
       activeGroup: "Tất cả",
       statusFilter: "all",
@@ -839,10 +851,10 @@
     };
 
     function saveState() {
-      localStorage.setItem("etc_station_v3", state.station);
-      localStorage.setItem("etc_items_v3", JSON.stringify(state.items));
+      localStorage.setItem("etc_station_v4", state.station);
+      localStorage.setItem("etc_items_v4", JSON.stringify(state.items));
       try {
-        localStorage.setItem("etc_records_v3", JSON.stringify(state.records));
+        localStorage.setItem("etc_records_v4", JSON.stringify(state.records));
       } catch (e) {
         console.warn("Bộ nhớ trình duyệt đầy.");
       }
@@ -1095,10 +1107,16 @@
       state.fallbackImgObj = null;
 
       const laneRow = document.getElementById("laneSelector");
-      laneRow.innerHTML = item.units.map(u => {
-        const uDone = isUnitComplete(item.id, u);
-        return `<button class="seg-btn lane" data-unit="${u}" onclick="selectUnit('${u}')">${u}${uDone ? ' ✓' : ''}</button>`;
-      }).join("");
+      if (item.units.length > 1) {
+        laneRow.classList.remove("hidden");
+        laneRow.innerHTML = item.units.map(u => {
+          const uDone = isUnitComplete(item.id, u);
+          return `<button class="seg-btn lane" data-unit="${u}" onclick="selectUnit('${u}')">${u}${uDone ? ' ✓' : ''}</button>`;
+        }).join("");
+      } else {
+        laneRow.classList.add("hidden");
+        laneRow.innerHTML = "";
+      }
 
       document.getElementById("fallbackPreviewImg").classList.add("hidden");
       document.getElementById("videoEl").classList.remove("hidden");
@@ -1127,7 +1145,8 @@
 
     function syncCameraUI() {
       const it = state.currentItem;
-      document.getElementById("camSubHeader").textContent = `${state.station} • ${it.group} • ${state.currentUnit}`;
+      const unitLabel = state.currentUnit === "Chung" ? "" : ` • ${state.currentUnit}`;
+      document.getElementById("camSubHeader").textContent = `${state.station} • ${it.group}${unitLabel}`;
       document.getElementById("camItemTitle").textContent = `${it.id} - ${it.name}`;
 
       document.querySelectorAll("#stageSelector .seg-btn").forEach(btn => {
@@ -1144,7 +1163,8 @@
         btn.textContent = `${u}${uDone ? ' ✓' : ''}`;
       });
 
-      document.getElementById("shutterBtn").textContent = `📸 CHỤP: ${STAGES[state.currentStage].tag} (${state.currentUnit})`;
+      const btnUnit = state.currentUnit === "Chung" ? "" : ` (${state.currentUnit})`;
+      document.getElementById("shutterBtn").textContent = `📸 CHỤP: ${STAGES[state.currentStage].tag}${btnUnit}`;
       updateWatermarkPreview();
     }
 
@@ -1265,7 +1285,8 @@
       const now = formatNow().display;
       const note = document.getElementById("extraNoteInput").value.trim();
 
-      const line1 = `${state.station} • ${it.group} • ${state.currentUnit}`;
+      const unitPart = state.currentUnit === "Chung" ? "" : ` • ${state.currentUnit}`;
+      const line1 = `${state.station} • ${it.group}${unitPart}`;
       const line2 = `${it.id} - ${it.name} [${stg.tag}]`;
       let line3 = now;
       if (state.gpsEnabled && state.gpsText) line3 += ` | GPS: ${state.gpsText}`;
@@ -1372,7 +1393,8 @@
       const it = state.currentItem;
       const stg = STAGES[state.currentStage];
       const ts = formatNow().file;
-      const fileName = `${slugify(state.station)}_${slugify(it.id)}_${slugify(state.currentUnit)}_${stg.slug}_${ts}.jpg`;
+      const unitSlug = state.currentUnit === "Chung" ? "" : `_${slugify(state.currentUnit)}`;
+      const fileName = `${slugify(state.station)}_${slugify(it.id)}${unitSlug}_${stg.slug}_${ts}.jpg`;
 
       state.lastFileName = fileName;
       state.lastDataUrl = canvas.toDataURL("image/jpeg", 0.92);
@@ -1434,16 +1456,22 @@
           if (err.name === "AbortError") return;
         }
       }
-      downloadAndMarkDone();
+      downloadFileBlob();
     }
 
-    function downloadAndMarkDone() {
+    function downloadFileBlob() {
+      if (!state.lastBlob) return;
+      const blobUrl = URL.createObjectURL(state.lastBlob);
       const a = document.createElement("a");
-      a.href = state.lastDataUrl;
+      a.style.display = "none";
+      a.href = blobUrl;
       a.download = state.lastFileName;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+      }, 2000);
     }
 
     function closeResultModal() {
