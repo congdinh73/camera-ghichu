@@ -1,1482 +1,1188 @@
 <!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Camera Báo Cáo Công Việc - Theo Hạng Mục</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Tối ưu thao tác cảm ứng trên điện thoại */
-        body {
-            overscroll-behavior-y: contain;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        input, textarea {
-            user-select: text;
-        }
-        @keyframes flashEffect {
-            0% { opacity: 0.92; }
-            100% { opacity: 0; }
-        }
-        .flash-active {
-            animation: flashEffect 0.35s ease-out forwards;
-        }
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #475569;
-            border-radius: 9999px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Camera Bảo Dưỡng ETC - Trạm QL12A</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 24px;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .station-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(14, 165, 233, 0.45);
+      color: #38bdf8;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .stats-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .stats-pill strong { color: var(--success); }
+
+    /* Search & Filter */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+    }
+    .btn-icon {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Group Tabs */
+    .tabs-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 14px 4px;
+      scrollbar-width: none;
+    }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+    .tab-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Status Filter */
+    .status-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px 14px;
+    }
+    .status-btn {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: #64748b;
+    }
+
+    /* Item List */
+    .list-container {
+      padding: 4px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .card.done {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--surface));
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .item-code {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(14, 165, 233, 0.15);
+      color: #38bdf8;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+    .item-group-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .stage-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .stage-btn.captured {
+      border-color: var(--success);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .stage-thumb {
+      width: 100%;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-top: 2px;
+    }
+
+    /* Camera View */
+    .cam-view {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .cam-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .cam-title-box {
+      flex: 1;
+      min-width: 0;
+    }
+    .cam-title-box .sub {
+      font-size: 11px;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .cam-title-box .main {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Stage & Lane Selectors in Camera */
+    .cam-selectors {
+      background: var(--bg);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .lane-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .seg-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .seg-btn.lane.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    /* Viewport */
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 50vh;
+      background: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    video, #fallbackPreviewImg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .watermark-preview {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      border-left: 3px solid var(--accent);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    .watermark-preview.right {
+      text-align: right;
+      border-left: none;
+      border-right: 3px solid var(--accent);
+    }
+    .wm-l1 { color: #fbbf24; font-weight: 700; font-size: 12px; }
+    .wm-l2 { color: #ffffff; font-weight: 700; font-size: 12px; margin-top: 1px; }
+    .wm-l3 { color: #e2e8f0; font-size: 11px; margin-top: 2px; }
+
+    .cam-error-box {
+      padding: 20px;
+      text-align: center;
+      max-width: 340px;
+    }
+    .cam-error-box p { font-size: 13px; color: var(--text-muted); margin: 8px 0 14px; }
+
+    /* Controls */
+    .cam-controls {
+      padding: 12px;
+      background: var(--bg);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .note-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    .opts-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .opt-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .opt-pill.on {
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+    .shutter-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: auto;
+    }
+
+    /* Result Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 14px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .result-img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+      display: block;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-success {
+      background: var(--success);
+      color: #064e3b;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .file-name-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      word-break: break-all;
+      background: var(--bg);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col justify-between overflow-x-hidden">
+<body>
 
-    <!-- Toast thông báo -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none flex flex-col gap-2"></div>
-
-    <!-- ===================================================================== -->
-    <!-- MÀN HÌNH 1: DANH SÁCH HẠNG MỤC & TIẾN ĐỘ 3 CÔNG ĐOẠN (CHECKLIST)      -->
-    <!-- ===================================================================== -->
-    <div id="checklist-screen" class="flex-1 flex flex-col max-w-2xl w-full mx-auto">
-        <!-- Header Checklist -->
-        <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3.5 sticky top-0 z-30">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <div class="bg-amber-500/20 text-amber-400 p-2 rounded-xl">
-                        <i data-lucide="clipboard-check" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h1 class="font-bold text-base leading-tight text-white">Báo Cáo Hạng Mục</h1>
-                        <p id="overall-progress-text" class="text-[11px] text-slate-400">Hoàn thành: 0/5 hạng mục (0/15 ảnh)</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-1.5">
-                    <!-- Nút Reset ngày mới -->
-                    <button id="btn-open-reset" type="button" class="bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-200 px-2.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 border border-slate-700" title="Xóa trạng thái chụp sang ngày mới">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-amber-400"></i>
-                        <span>Reset ngày</span>
-                    </button>
-                    <!-- Nút Thêm / Nhập nhanh hạng mục -->
-                    <button id="btn-open-manage" type="button" class="bg-amber-500 hover:bg-amber-400 active:scale-95 transition text-slate-950 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow-md shadow-amber-500/15">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Thêm mục</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Thanh tiến độ tổng -->
-            <div class="mt-3 w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                <div id="overall-progress-bar" class="bg-gradient-to-r from-amber-500 to-emerald-500 h-full w-0 transition-all duration-300"></div>
-            </div>
-
-            <!-- Bộ lọc trạng thái -->
-            <div class="flex items-center gap-1.5 mt-3 overflow-x-auto pb-0.5">
-                <button type="button" data-filter="all" class="filter-tab bg-slate-800 text-white border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition">
-                    Tất cả (<span id="count-all">0</span>)
-                </button>
-                <button type="button" data-filter="incomplete" class="filter-tab bg-slate-900 text-slate-400 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition">
-                    Còn thiếu ảnh (<span id="count-incomplete">0</span>)
-                </button>
-                <button type="button" data-filter="done" class="filter-tab bg-slate-900 text-slate-400 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition">
-                    Đã đủ 3 bước (<span id="count-done">0</span>)
-                </button>
-            </div>
-        </header>
-
-        <!-- Danh sách các Hạng mục -->
-        <div id="checklist-container" class="p-4 flex-1 flex flex-col gap-3 pb-24">
-            <!-- Render động bằng JavaScript -->
+  <!-- MAIN LIST VIEW -->
+  <div id="listView">
+    <div class="header">
+      <div class="header-top">
+        <button class="station-badge" onclick="editStationName()" title="Chạm để đổi tên trạm">
+          📍 <span id="stationTitle">Trạm QL12A</span> ✎
+        </button>
+        <div class="stats-pill">
+          Xong: <strong id="doneCount">0</strong>/<span id="totalCount">52</span> mục (<span id="photoCount">0</span> ảnh)
         </div>
+      </div>
+      <div class="search-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="Tìm mã (I.1.1, II.12) hoặc tên thiết bị..." oninput="renderList()" />
+        <button class="btn-icon" onclick="openAddModal()">+ Mục</button>
+        <button class="btn-icon" onclick="confirmReset()">Reset</button>
+      </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MÀN HÌNH 2: CAMERA CHỤP ẢNH GẮN GHI CHÚ THEO HẠNG MỤC & CÔNG ĐOẠN    -->
-    <!-- ===================================================================== -->
-    <main id="capture-screen" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto">
-        <!-- Header Camera -->
-        <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 py-2.5 flex items-center justify-between sticky top-0 z-30 gap-2">
-            <button id="btn-back-checklist" type="button" class="bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-white px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-700 shrink-0">
-                <i data-lucide="arrow-left" class="w-4 h-4 text-amber-400"></i>
-                <span>Danh sách</span>
-            </button>
+    <div class="tabs-scroll" id="groupTabs"></div>
 
-            <div class="text-center overflow-hidden px-1">
-                <div id="cam-header-title" class="font-bold text-xs sm:text-sm text-white truncate">Tên hạng mục</div>
-                <div id="cam-header-subtitle" class="text-[10px] text-slate-400 truncate">Đang kết nối camera...</div>
-            </div>
-
-            <div class="flex items-center gap-1.5 shrink-0">
-                <label for="file-input" class="cursor-pointer bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-200 p-2 rounded-xl border border-slate-700" title="Chọn ảnh từ thư viện">
-                    <i data-lucide="image-plus" class="w-4 h-4 text-sky-400"></i>
-                </label>
-                <input type="file" id="file-input" accept="image/*" class="hidden">
-
-                <button id="btn-switch-cam" type="button" title="Đổi camera trước/sau" class="bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-200 p-2 rounded-xl border border-slate-700">
-                    <i data-lucide="refresh-cw" class="w-4 h-4 text-amber-400"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- Thanh chuyển nhanh 3 công đoạn ngay trên Camera -->
-        <div class="bg-slate-900 border-b border-slate-800 px-3 py-2">
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800" id="stage-switcher">
-                <button type="button" data-stage="before" class="cam-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
-                    <span>1. Trước khi làm</span>
-                </button>
-                <button type="button" data-stage="during" class="cam-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
-                    <span>2. Trong khi làm</span>
-                </button>
-                <button type="button" data-stage="after" class="cam-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
-                    <span>3. Sau khi làm</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Khung hiển thị Camera / Ảnh chọn + Live Preview Watermark -->
-        <div class="relative w-full bg-black aspect-[3/4] sm:aspect-[4/3] max-h-[54vh] overflow-hidden flex items-center justify-center border-b border-slate-800">
-            <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-            <img id="uploaded-image" alt="Ảnh đã chọn" class="hidden w-full h-full object-contain bg-slate-950">
-
-            <button id="btn-back-to-cam" type="button" class="hidden absolute top-3 left-3 z-20 bg-slate-900/85 backdrop-blur-md text-white text-xs font-medium px-3 py-2 rounded-xl border border-slate-700 flex items-center gap-1.5 shadow-lg active:scale-95">
-                <i data-lucide="video" class="w-4 h-4 text-emerald-400"></i>
-                <span>Mở lại Camera</span>
-            </button>
-
-            <!-- Báo lỗi Camera -->
-            <div id="camera-error-box" class="hidden absolute inset-0 z-10 bg-slate-900/95 p-5 flex flex-col items-center justify-center text-center">
-                <div class="bg-rose-500/20 text-rose-400 p-3 rounded-2xl mb-2.5">
-                    <i data-lucide="camera-off" class="w-7 h-7"></i>
-                </div>
-                <h2 class="font-bold text-sm text-white mb-1">Không thể truy cập Camera</h2>
-                <p id="camera-error-msg" class="text-xs text-slate-300 leading-relaxed mb-3.5 max-w-xs">
-                    Trình duyệt chưa được cấp quyền camera hoặc chưa chạy qua kết nối bảo mật (HTTPS).
-                </p>
-                <div class="flex flex-wrap justify-center gap-2">
-                    <button id="btn-retry-cam" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 active:scale-95">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        <span>Thử mở lại</span>
-                    </button>
-                    <label for="file-input" class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs px-3.5 py-2 rounded-xl border border-slate-700 flex items-center gap-1.5 active:scale-95">
-                        <i data-lucide="folder-open" class="w-3.5 h-3.5 text-sky-400"></i>
-                        <span>Chọn ảnh có sẵn</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Hiệu ứng chớp màn hình -->
-            <div id="flash-overlay" class="pointer-events-none absolute inset-0 bg-white opacity-0 z-30"></div>
-
-            <!-- LIVE PREVIEW WATERMARK -->
-            <div id="live-overlay-wrapper" class="pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-4 flex flex-col items-start z-20 transition-all">
-                <div id="live-overlay-box" class="bg-black/70 backdrop-blur-[2px] border border-white/20 rounded-xl px-3 py-2 max-w-[94%] shadow-lg transition-all">
-                    <!-- Dòng 1: Tên hạng mục + [CÔNG ĐOẠN] -->
-                    <p id="preview-title-text" class="text-amber-300 font-bold text-sm leading-snug break-words drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                        Vệ sinh máy chủ - [TRƯỚC KHI LÀM]
-                    </p>
-                    <!-- Dòng 2: Ghi chú bổ sung -->
-                    <p id="preview-note-text" class="hidden text-white font-medium text-xs mt-1 leading-snug whitespace-pre-wrap break-words drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]"></p>
-                    <!-- Dòng 3: Thời gian & GPS -->
-                    <p id="preview-meta-text" class="text-slate-200 text-[11px] mt-1 font-mono drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                        04/12/2026 19:15:00
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bảng điều khiển nhanh dưới Camera -->
-        <div class="p-3.5 flex-1 flex flex-col gap-3 bg-slate-950">
-            <!-- Ghi chú bổ sung -->
-            <div>
-                <div class="flex items-center justify-between mb-1">
-                    <label for="extra-note-input" class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
-                        <i data-lucide="pen-line" class="w-3.5 h-3.5 text-amber-400"></i>
-                        <span>Ghi chú bổ sung (tùy chọn)</span>
-                    </label>
-                    <button id="btn-clear-note" type="button" class="text-[11px] text-slate-400 hover:text-rose-400">Xóa</button>
-                </div>
-                <input id="extra-note-input" type="text" placeholder="Ví dụ: Tủ rack số 02, nhiệt độ 22°C, sạch bụi..." class="w-full bg-slate-900 border border-slate-800 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 outline-none transition">
-            </div>
-
-            <!-- Tùy chọn GPS, Cỡ chữ, Vị trí -->
-            <div class="grid grid-cols-3 gap-2">
-                <!-- Bật/tắt GPS -->
-                <button id="toggle-gps" type="button" class="bg-slate-900 border border-slate-800 px-2.5 py-2 rounded-xl flex items-center justify-between transition active:scale-95">
-                    <span class="text-[11px] font-semibold text-slate-200 flex items-center gap-1">
-                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>GPS</span>
-                    </span>
-                    <span id="badge-gps" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">TẮT</span>
-                </button>
-
-                <!-- Cỡ chữ -->
-                <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-xl border border-slate-800">
-                    <button type="button" data-size="sm" class="size-btn text-[10px] font-medium rounded-lg text-slate-400">Nhỏ</button>
-                    <button type="button" data-size="md" class="size-btn text-[10px] font-bold rounded-lg bg-slate-800 text-white">Vừa</button>
-                    <button type="button" data-size="lg" class="size-btn text-[10px] font-medium rounded-lg text-slate-400">Lớn</button>
-                </div>
-
-                <!-- Vị trí Trái / Phải -->
-                <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
-                    <button type="button" data-pos="left" class="pos-btn text-[10px] font-bold rounded-lg bg-slate-800 text-white">Trái</button>
-                    <button type="button" data-pos="right" class="pos-btn text-[10px] font-medium rounded-lg text-slate-400">Phải</button>
-                </div>
-            </div>
-
-            <!-- Nút Chụp Ảnh chính -->
-            <div class="pt-0.5 pb-2 flex items-center justify-center">
-                <button id="btn-capture" type="button" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-95 text-slate-950 font-extrabold text-sm sm:text-base py-3.5 px-6 rounded-2xl shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2.5 transition">
-                    <i data-lucide="aperture" class="w-5 h-5"></i>
-                    <span id="btn-capture-label">CHỤP ẢNH: TRƯỚC KHI LÀM</span>
-                </button>
-            </div>
-        </div>
-    </main>
-
-    <!-- ===================================================================== -->
-    <!-- MÀN HÌNH 3: XEM TRƯỚC ẢNH ĐÃ CHỤP & LƯU / CHUYỂN BƯỚC TIẾP THEO       -->
-    <!-- ===================================================================== -->
-    <section id="result-screen" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto p-4 justify-between">
-        <div class="flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-                <div class="overflow-hidden">
-                    <h2 id="result-title" class="font-bold text-sm sm:text-base text-white truncate">Hạng mục - Công đoạn</h2>
-                    <p id="result-filename" class="text-[11px] font-mono text-slate-400 truncate">filename.jpg</p>
-                </div>
-                <span id="result-resolution" class="text-[10px] font-mono bg-slate-900 border border-slate-800 text-slate-300 px-2 py-1 rounded-lg shrink-0">0 x 0</span>
-            </div>
-
-            <!-- Ảnh kết quả -->
-            <div class="w-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex items-center justify-center max-h-[56vh] shadow-xl">
-                <img id="result-image" alt="Ảnh báo cáo đã gắn ghi chú" class="max-w-full max-h-[56vh] object-contain">
-            </div>
-
-            <!-- Gợi ý chuyển công đoạn tiếp theo sau khi lưu -->
-            <div id="next-step-banner" class="hidden bg-emerald-950/70 border border-emerald-700/70 rounded-2xl p-3 flex items-center justify-between gap-2">
-                <div class="text-xs text-emerald-200">
-                    <span class="font-bold block text-emerald-300">Đã lưu & đánh dấu hoàn thành!</span>
-                    <span id="next-step-desc">Chuyển sang bước tiếp theo?</span>
-                </div>
-                <button id="btn-go-next-step" type="button" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-xs px-3.5 py-2.5 rounded-xl shrink-0 flex items-center gap-1 transition">
-                    <span id="btn-next-step-text">Bước tiếp</span>
-                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                </button>
-            </div>
-        </div>
-
-        <!-- Nút hành động -->
-        <div class="flex flex-col gap-2 pt-3 pb-2">
-            <div class="grid grid-cols-2 gap-2.5">
-                <button id="btn-share" type="button" class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-semibold text-xs sm:text-sm py-3.5 px-3 rounded-2xl shadow-lg shadow-sky-600/20 flex items-center justify-center gap-1.5 transition">
-                    <i data-lucide="share-2" class="w-4 h-4"></i>
-                    <span>Chia sẻ / Lưu Ảnh</span>
-                </button>
-
-                <button id="btn-download" type="button" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm py-3.5 px-3 rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-1.5 transition">
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>Lưu ảnh & Tích ✓</span>
-                </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-                <button id="btn-retake" type="button" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-semibold text-xs py-3 px-3 rounded-xl border border-slate-700 flex items-center justify-center gap-1.5 transition">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                    <span>Chụp lại bước này</span>
-                </button>
-
-                <button id="btn-done-to-list" type="button" class="bg-slate-900 hover:bg-slate-800 active:scale-95 text-slate-300 font-semibold text-xs py-3 px-3 rounded-xl border border-slate-800 flex items-center justify-center gap-1.5 transition">
-                    <i data-lucide="list-checks" class="w-3.5 h-3.5 text-amber-400"></i>
-                    <span>Về danh sách</span>
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 1: THÊM / SỬA / DÁN NHANH DANH SÁCH HẠNG MỤC                    -->
-    <!-- ===================================================================== -->
-    <div id="manage-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[88vh] flex flex-col gap-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 id="manage-modal-title" class="font-bold text-base text-white flex items-center gap-2">
-                    <i data-lucide="list-plus" class="w-5 h-5 text-amber-400"></i>
-                    <span>Thêm Hạng Mục Công Việc</span>
-                </h3>
-                <button id="btn-close-manage" type="button" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- Chế độ nhập đơn lẻ hoặc dán nhiều dòng -->
-            <div class="flex flex-col gap-3 overflow-y-auto">
-                <div>
-                    <label for="bulk-items-input" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                        Nhập tên hạng mục (có thể dán nhiều dòng, mỗi dòng 1 hạng mục):
-                    </label>
-                    <textarea id="bulk-items-input" rows="5" placeholder="Ví dụ:&#10;Vệ sinh tủ rack số 01&#10;Kiểm tra bình ắc quy UPS&#10;Vệ sinh sàn nâng phòng máy" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-2xl p-3.5 text-sm text-white placeholder-slate-500 outline-none resize-none"></textarea>
-                </div>
-
-                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
-                    <span class="text-xs text-slate-400">Khôi phục 5 hạng mục mẫu ban đầu?</span>
-                    <button id="btn-restore-samples" type="button" class="text-xs font-semibold text-amber-400 hover:text-amber-300 underline">
-                        Nạp lại mẫu
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <button id="btn-cancel-manage" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm py-3 rounded-xl">
-                    Hủy
-                </button>
-                <button id="btn-save-items" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm py-3 rounded-xl">
-                    Lưu vào danh sách
-                </button>
-            </div>
-        </div>
+    <div class="status-bar">
+      <button class="status-btn active" data-filter="all" onclick="setFilter('all', this)">Tất cả</button>
+      <button class="status-btn" data-filter="pending" onclick="setFilter('pending', this)">Còn thiếu ảnh</button>
+      <button class="status-btn" data-filter="done" onclick="setFilter('done', this)">Đã đủ 3 bước</button>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 2: XÁC NHẬN RESET NGÀY MỚI (THAY THẾ CONFIRM())                 -->
-    <!-- ===================================================================== -->
-    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl flex flex-col gap-4 text-center">
-            <div class="mx-auto bg-amber-500/20 text-amber-400 p-3 rounded-2xl">
-                <i data-lucide="calendar-plus" class="w-7 h-7"></i>
-            </div>
-            <div>
-                <h3 class="font-bold text-base text-white mb-1">Bắt đầu ngày làm việc mới?</h3>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                    Thao tác này sẽ xóa toàn bộ dấu tích đã chụp và ảnh thu nhỏ của ngày hôm nay, nhưng <strong class="text-white">giữ nguyên danh sách hạng mục</strong> của bạn.
-                </p>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-                <button id="btn-cancel-reset" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-3 rounded-xl">
-                    Quay lại
-                </button>
-                <button id="btn-confirm-reset" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-3 rounded-xl">
-                    Xác nhận Reset
-                </button>
-            </div>
-        </div>
+    <div class="list-container" id="itemList"></div>
+  </div>
+
+  <!-- CAMERA VIEW -->
+  <div id="camView" class="cam-view hidden">
+    <div class="cam-topbar">
+      <button class="btn-icon" style="padding:7px 10px;" onclick="closeCamera()">← Danh sách</button>
+      <div class="cam-title-box">
+        <div class="sub" id="camSubHeader">Trạm QL12A • Giá long môn</div>
+        <div class="main" id="camItemTitle">I.1.1 - Hệ thống thiết bị đọc thẻ RFID</div>
+      </div>
+      <button class="btn-icon" style="padding:7px 10px;" onclick="switchCamera()" title="Đổi camera">🔄</button>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 3: XEM TO ẢNH THUMBNAIL ĐỐI CHIẾU                               -->
-    <!-- ===================================================================== -->
-    <div id="thumb-preview-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4">
-        <div class="w-full max-w-lg flex items-center justify-between mb-3">
-            <span id="thumb-modal-title" class="text-xs font-bold text-white truncate pr-2">Ảnh đã chụp</span>
-            <button id="btn-close-thumb" type="button" class="bg-slate-800 text-white p-2 rounded-xl">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-        </div>
-        <img id="thumb-modal-img" alt="Xem lại ảnh" class="max-w-full max-h-[70vh] rounded-2xl border border-slate-700 object-contain">
-        <div class="mt-4 flex gap-3">
-            <button id="btn-retake-from-thumb" type="button" class="bg-amber-500 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5">
-                <i data-lucide="camera" class="w-4 h-4"></i>
-                <span>Chụp lại công đoạn này</span>
-            </button>
-        </div>
+    <div class="cam-selectors">
+      <div class="seg-row" id="stageSelector">
+        <button class="seg-btn" data-stage="0" onclick="selectStage(0)">1. Trước làm</button>
+        <button class="seg-btn" data-stage="1" onclick="selectStage(1)">2. Trong làm</button>
+        <button class="seg-btn" data-stage="2" onclick="selectStage(2)">3. Sau làm</button>
+      </div>
+      <div class="lane-row" id="laneSelector">
+        <button class="seg-btn lane" data-lane="Chung" onclick="selectLane('Chung')">Chung</button>
+        <button class="seg-btn lane" data-lane="Làn 1" onclick="selectLane('Làn 1')">Làn 1</button>
+        <button class="seg-btn lane" data-lane="Làn 2" onclick="selectLane('Làn 2')">Làn 2</button>
+        <button class="seg-btn lane" data-lane="Làn 3" onclick="selectLane('Làn 3')">Làn 3</button>
+        <button class="seg-btn lane" data-lane="Làn 4" onclick="selectLane('Làn 4')">Làn 4</button>
+      </div>
     </div>
 
-    <!-- Canvas ẩn để render ảnh độ phân giải gốc -->
-    <canvas id="export-canvas" class="hidden"></canvas>
+    <div class="viewport-wrap">
+      <video id="videoEl" autoplay playsinline muted></video>
+      <img id="fallbackPreviewImg" class="hidden" alt="Ảnh đã chọn" />
 
-    <script>
-        lucide.createIcons();
+      <div id="camErrorBox" class="cam-error-box hidden">
+        <div style="font-size:28px;">📷</div>
+        <strong>Không mở được Camera trực tiếp</strong>
+        <p>Hãy đảm bảo bạn mở link bằng Safari (không qua Zalo) và đã bấm Cho phép Camera.</p>
+        <div style="display:flex; gap:8px; justify-content:center;">
+          <button class="btn-secondary" onclick="startCamera()">Thử lại</button>
+          <button class="btn-primary" onclick="triggerFileInput()">Chụp / Chọn ảnh</button>
+        </div>
+      </div>
 
-        // =====================================================================
-        // 1. HẰNG SỐ & DỮ LIỆU MẪU
-        // =====================================================================
-        const STORAGE_KEY = 'work_camera_checklist_v1';
+      <div class="watermark-preview" id="wmPreview">
+        <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn 1</div>
+        <div class="wm-l2" id="wmLine2">I.1.1 - Hệ thống thiết bị đọc thẻ RFID [TRƯỚC KHI LÀM]</div>
+        <div class="wm-l3" id="wmLine3">04/12/2026 20:00:00</div>
+      </div>
+    </div>
 
-        const STAGES = {
-            before: {
-                key: 'before',
-                shortLabel: 'Trước khi làm',
-                tag: 'TRƯỚC KHI LÀM',
-                fileSlug: 'Truoc_khi_lam',
-                badgeBg: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-                activeBtn: 'bg-sky-500 text-slate-950'
-            },
-            during: {
-                key: 'during',
-                shortLabel: 'Trong khi làm',
-                tag: 'TRONG KHI LÀM',
-                fileSlug: 'Trong_khi_lam',
-                badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-                activeBtn: 'bg-amber-500 text-slate-950'
-            },
-            after: {
-                key: 'after',
-                shortLabel: 'Sau khi làm',
-                tag: 'SAU KHI LÀM',
-                fileSlug: 'Sau_khi_lam',
-                badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-                activeBtn: 'bg-emerald-500 text-slate-950'
-            }
-        };
+    <div class="cam-controls">
+      <input type="text" id="extraNoteInput" class="note-input" placeholder="Ghi chú thêm (VD: Vệ sinh bụi, siết lại cosse, đèn báo xanh...)" oninput="updateWatermarkPreview()" />
+      <div class="opts-row">
+        <button class="opt-pill" id="gpsToggleBtn" onclick="toggleGPS()">📍 GPS: TẮT</button>
+        <button class="opt-pill" id="sizeToggleBtn" onclick="cycleFontSize()">Cỡ chữ: Vừa</button>
+        <button class="opt-pill" id="alignToggleBtn" onclick="toggleAlign()">Căn: Trái</button>
+        <button class="opt-pill" onclick="triggerFileInput()">🖼 Thư viện</button>
+      </div>
+      <input type="file" id="hiddenFileInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelected(event)" />
+      <button class="shutter-btn" id="shutterBtn" onclick="capturePhoto()">📸 CHỤP: TRƯỚC KHI LÀM</button>
+    </div>
+  </div>
 
-        const STAGE_ORDER = ['before', 'during', 'after'];
+  <!-- RESULT MODAL -->
+  <div id="resultModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px;">Ảnh báo cáo đã đóng dấu</strong>
+        <button class="btn-icon" style="padding:4px 9px;" onclick="closeResultModal()">✕</button>
+      </div>
+      <div class="file-name-tag" id="resultFileName" style="margin-top:8px;"></div>
+      <img id="resultImg" class="result-img" alt="Kết quả" />
+      <div class="btn-row">
+        <button class="btn-primary" onclick="shareOrSaveImage()">📤 Chia sẻ / Lưu Ảnh</button>
+        <button class="btn-success" onclick="downloadAndMarkDone()">✓ Tải về & Tích xong</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="closeResultModal()">Chụp lại bước này</button>
+        <button class="btn-secondary" id="nextStageBtn" onclick="goNextStage()">Sang bước tiếp →</button>
+      </div>
+    </div>
+  </div>
 
-        const DEFAULT_ITEMS = [
-            { id: 'item_1', name: 'Vệ sinh phòng máy', done: { before: false, during: false, after: false } },
-            { id: 'item_2', name: 'Vệ sinh máy chủ', done: { before: false, during: false, after: false } },
-            { id: 'item_3', name: 'Vệ sinh cabin', done: { before: false, during: false, after: false } },
-            { id: 'item_4', name: 'Kiểm tra tủ điện / UPS', done: { before: false, during: false, after: false } },
-            { id: 'item_5', name: 'Kiểm tra nhiệt độ / điều hòa', done: { before: false, during: false, after: false } }
-        ];
+  <!-- ADD ITEM MODAL -->
+  <div id="addModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <strong style="font-size:15px;">Thêm hạng mục bảo dưỡng</strong>
+      <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <select id="newItemGroup" class="note-input">
+          <option value="Giá long môn">Giá long môn (I.1)</option>
+          <option value="Đảo thu phí">Đảo thu phí (I.2)</option>
+          <option value="Cabin thu phí">Cabin thu phí (I.3)</option>
+          <option value="Nhà điều hành">Nhà điều hành (I.4)</option>
+          <option value="Cáp & Chống sét">Cáp & Chống sét (I.5 - I.6)</option>
+          <option value="Dự phòng (II)">Dự phòng thực hiện (II)</option>
+        </select>
+        <input type="text" id="newItemCode" class="note-input" placeholder="Mã hạng mục (VD: II.16)" />
+        <input type="text" id="newItemName" class="note-input" placeholder="Tên thiết bị / công việc cần chụp..." />
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn-secondary" onclick="closeAddModal()">Huỷ</button>
+        <button class="btn-primary" onclick="saveNewItem()">Lưu hạng mục</button>
+      </div>
+    </div>
+  </div>
 
-        // =====================================================================
-        // 2. TRẠNG THÁI ỨNG DỤNG (STATE)
-        // =====================================================================
-        const state = {
-            items: [],
-            filter: 'all', // 'all' | 'incomplete' | 'done'
-            editingItemId: null, // null = thêm mới, string = sửa tên hạng mục
+  <canvas id="renderCanvas" class="hidden"></canvas>
 
-            // Lưu ảnh thumbnail tạm trong phiên làm việc: { "itemId_stage": dataUrl }
-            sessionThumbs: {},
+  <script>
+    const DEFAULT_ITEMS = [
+      // I.1 Giá long môn (14)
+      { id: "I.1.1", group: "Giá long môn", name: "Hệ thống thiết bị đọc thẻ RFID + giá treo" },
+      { id: "I.1.2", group: "Giá long môn", name: "Thiết bị chuyển mạch cho đầu đọc dự phòng" },
+      { id: "I.1.3", group: "Giá long môn", name: "Cảm biến laser phát hiện xe và giá treo" },
+      { id: "I.1.4", group: "Giá long môn", name: "Camera quan sát toàn cảnh (thẻ nhớ 128GB)" },
+      { id: "I.1.5", group: "Giá long môn", name: "Camera quan sát biển số xe" },
+      { id: "I.1.6", group: "Giá long môn", name: "Camera quan sát làn xe (thẻ nhớ 128GB)" },
+      { id: "I.1.7", group: "Giá long môn", name: "Đèn báo tình trạng làn" },
+      { id: "I.1.8", group: "Giá long môn", name: "Tủ điều khiển ETC" },
+      { id: "I.1.9", group: "Giá long môn", name: "Thiết bị chuyển mạch, hộp phối quang, định tuyến mạng" },
+      { id: "I.1.10", group: "Giá long môn", name: "Mô-đun SFP quang Single mode Gbps" },
+      { id: "I.1.11", group: "Giá long môn", name: "Thiết bị chuyển đổi tín hiệu I/O sang Ethernet" },
+      { id: "I.1.12", group: "Giá long môn", name: "Giá treo ăng ten RFID" },
+      { id: "I.1.13", group: "Giá long môn", name: "Tủ chứa thiết bị đọc RFID" },
+      { id: "I.1.14", group: "Giá long môn", name: "Giá treo cảm biến laser" },
+      // I.2 Đảo thu phí (8)
+      { id: "I.2.1", group: "Đảo thu phí", name: "Barrier tự động" },
+      { id: "I.2.2", group: "Đảo thu phí", name: "Vòng từ" },
+      { id: "I.2.3", group: "Đảo thu phí", name: "Đèn tín hiệu giao thông" },
+      { id: "I.2.4", group: "Đảo thu phí", name: "Bảng báo điện tử" },
+      { id: "I.2.5", group: "Đảo thu phí", name: "Trụ gắn bảng báo điện tử và camera" },
+      { id: "I.2.6", group: "Đảo thu phí", name: "Còi đèn cảnh báo" },
+      { id: "I.2.7", group: "Đảo thu phí", name: "Cabin thu phí" },
+      { id: "I.2.8", group: "Đảo thu phí", name: "Khung chống va cabin và chống va đầu đảo" },
+      // I.3 Cabin thu phí (6)
+      { id: "I.3.1", group: "Cabin thu phí", name: "Máy tính thu phí" },
+      { id: "I.3.2", group: "Cabin thu phí", name: "Màn hình máy tính thu phí" },
+      { id: "I.3.3", group: "Cabin thu phí", name: "Bàn điều khiển thủ công" },
+      { id: "I.3.4", group: "Cabin thu phí", name: "Tủ điều khiển làn" },
+      { id: "I.3.5", group: "Cabin thu phí", name: "Chuyển mạch Ethernet công nghiệp 8 cổng Gbps" },
+      { id: "I.3.6", group: "Cabin thu phí", name: "Bộ lưu điện (UPS) tại cabin" },
+      // I.4 Nhà điều hành (5)
+      { id: "I.4.1", group: "Nhà điều hành", name: "Máy chủ dữ liệu thu phí" },
+      { id: "I.4.2", group: "Nhà điều hành", name: "Màn hình máy chủ" },
+      { id: "I.4.3", group: "Nhà điều hành", name: "Bộ chuyển đổi màn hình - bàn phím - chuột (KVM Switch)" },
+      { id: "I.4.4", group: "Nhà điều hành", name: "Firewall" },
+      { id: "I.4.5", group: "Nhà điều hành", name: "Camera quan sát phòng máy chủ" },
+      // I.5 & I.6 Cáp & Chống sét (5)
+      { id: "I.5.1", group: "Cáp & Chống sét", name: "Hệ thống cáp tín hiệu, điều khiển, cáp điện, cáp quang, tiếp đất" },
+      { id: "I.5.2", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 8 cổng" },
+      { id: "I.5.3", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 32 cổng dạng rack" },
+      { id: "I.6.1", group: "Cáp & Chống sét", name: "Thiết bị cắt lọc sét 1 pha 20A, 63A" },
+      { id: "I.6.2", group: "Cáp & Chống sét", name: "Hệ thống chống sét trực tiếp (hệ tiếp địa < 4 Ohm)" },
+      // II Dự phòng thực hiện (15)
+      { id: "II.1", group: "Dự phòng (II)", name: "Bảo trì, bảo dưỡng Giá Long Môn" },
+      { id: "II.2", group: "Dự phòng (II)", name: "Bảo dưỡng hố ga kỹ thuật" },
+      { id: "II.3", group: "Dự phòng (II)", name: "Thiết bị nguồn 24VDC (Giá long môn)" },
+      { id: "II.4", group: "Dự phòng (II)", name: "Bộ PoE cho camera toàn cảnh, biển số và làn xe (GLM)" },
+      { id: "II.5", group: "Dự phòng (II)", name: "Tủ điện cho giá long môn" },
+      { id: "II.6", group: "Dự phòng (II)", name: "Các tủ điện Cabin và trên đảo thu phí" },
+      { id: "II.7", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch Ethernet 24 cổng (Nhà điều hành)" },
+      { id: "II.8", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch (Nhà điều hành)" },
+      { id: "II.9", group: "Dự phòng (II)", name: "Tủ Rack U42 (Nhà điều hành)" },
+      { id: "II.10", group: "Dự phòng (II)", name: "Bộ lưu điện (UPS) (Nhà điều hành)" },
+      { id: "II.11", group: "Dự phòng (II)", name: "Bộ nguồn PoE (midspan) (Nhà điều hành)" },
+      { id: "II.12", group: "Dự phòng (II)", name: "Điều hòa nhiệt độ tại phòng máy chủ" },
+      { id: "II.13", group: "Dự phòng (II)", name: "Máy biến áp" },
+      { id: "II.14", group: "Dự phòng (II)", name: "Máy phát điện" },
+      { id: "II.15", group: "Dự phòng (II)", name: "Tủ ATS" }
+    ];
 
-            // Trạng thái màn hình Camera
-            activeItemId: null,
-            activeStage: 'before',
-            facingMode: 'environment',
-            stream: null,
-            sourceMode: 'camera', // 'camera' | 'image'
-            extraNote: '',
-            includeGps: false,
-            gpsCoords: null,
-            gpsWatchId: null,
-            fontSize: 'md', // 'sm' | 'md' | 'lg'
-            position: 'left', // 'left' | 'right'
+    const STAGES = [
+      { label: "1. Trước làm", tag: "TRƯỚC KHI LÀM", slug: "Truoc_khi_lam" },
+      { label: "2. Trong làm", tag: "TRONG KHI LÀM", slug: "Trong_khi_lam" },
+      { label: "3. Sau làm", tag: "SAU KHI LÀM", slug: "Sau_khi_lam" }
+    ];
 
-            // Ảnh vừa chụp xong
-            capturedBlob: null,
-            capturedDataUrl: null,
-            capturedFilename: '',
-            capturedThumbUrl: null
-        };
+    const GROUPS = ["Tất cả", "Giá long môn", "Đảo thu phí", "Cabin thu phí", "Nhà điều hành", "Cáp & Chống sét", "Dự phòng (II)"];
 
-        // =====================================================================
-        // 3. LƯU & TẢI DỮ LIỆU TỪ LOCALSTORAGE
-        // =====================================================================
-        function loadItemsFromStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        state.items = parsed;
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.warn('Không đọc được localStorage:', e);
-            }
-            state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-            saveItemsToStorage();
-        }
+    let state = {
+      station: localStorage.getItem("etc_station") || "Trạm QL12A",
+      items: JSON.parse(localStorage.getItem("etc_items") || "null") || DEFAULT_ITEMS,
+      records: JSON.parse(localStorage.getItem("etc_records") || "{}"),
+      activeGroup: "Tất cả",
+      statusFilter: "all",
+      currentItem: null,
+      currentStage: 0,
+      currentLane: "Chung",
+      facingMode: "environment",
+      stream: null,
+      fallbackImgObj: null,
+      gpsEnabled: false,
+      gpsText: "",
+      fontSizeIndex: 1, // 0: Nhỏ, 1: Vừa, 2: Lớn
+      alignRight: false,
+      lastBlob: null,
+      lastDataUrl: "",
+      lastFileName: ""
+    };
 
-        function saveItemsToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
-            } catch (e) {
-                console.warn('Không lưu được localStorage:', e);
-            }
-        }
+    function saveState() {
+      localStorage.setItem("etc_station", state.station);
+      localStorage.setItem("etc_items", JSON.stringify(state.items));
+      try {
+        localStorage.setItem("etc_records", JSON.stringify(state.records));
+      } catch (e) {
+        console.warn("Bộ nhớ trình duyệt đầy, chỉ lưu trạng thái đánh dấu.");
+      }
+    }
 
-        // =====================================================================
-        // 4. TIỆN ÍCH CHUNG (TOAST, BỎ DẤU TIẾNG VIỆT, THỜI GIAN)
-        // =====================================================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const styles = {
-                info: 'bg-slate-800 border-slate-700 text-white',
-                success: 'bg-emerald-950/95 border-emerald-700 text-emerald-200',
-                error: 'bg-rose-950/95 border-rose-700 text-rose-200'
-            };
-            toast.className = `${styles[type] || styles.info} border px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium text-center backdrop-blur-md transition-all duration-300`;
-            toast.textContent = message;
-            container.appendChild(toast);
+    function editStationName() {
+      const next = prompt("Nhập tên trạm thu phí hiển thị trên ảnh:", state.station);
+      if (next && next.trim()) {
+        state.station = next.trim();
+        document.getElementById("stationTitle").textContent = state.station;
+        saveState();
+      }
+    }
 
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 2800);
-        }
+    function renderTabs() {
+      const container = document.getElementById("groupTabs");
+      container.innerHTML = GROUPS.map(g => `
+        <button class="tab-chip ${state.activeGroup === g ? 'active' : ''}" onclick="selectGroup('${g}')">${g}</button>
+      `).join("");
+    }
 
-        function removeVietnameseTones(str) {
-            return str
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd')
-                .replace(/Đ/g, 'D')
-                .replace(/[^a-zA-Z0-9\s_-]/g, '')
-                .trim()
-                .replace(/\s+/g, '_');
-        }
+    function selectGroup(g) {
+      state.activeGroup = g;
+      renderTabs();
+      renderList();
+    }
 
-        function formatDateTime(date = new Date()) {
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-        }
+    function setFilter(f, btn) {
+      state.statusFilter = f;
+      document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderList();
+    }
 
-        function getFilenameTimestamp(date = new Date()) {
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}_${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-        }
+    function renderList() {
+      document.getElementById("stationTitle").textContent = state.station;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      let doneItems = 0;
+      let totalPhotos = 0;
 
-        // =====================================================================
-        // 5. RENDER DANH SÁCH HẠNG MỤC (CHECKLIST SCREEN)
-        // =====================================================================
-        function renderChecklist() {
-            const container = document.getElementById('checklist-container');
-            container.innerHTML = '';
+      state.items.forEach(it => {
+        const rec = state.records[it.id] || {};
+        const count = [0, 1, 2].filter(s => rec[s]).length;
+        totalPhotos += count;
+        if (count === 3) doneItems++;
+      });
 
-            // Tính toán thống kê tổng
-            const totalItems = state.items.length;
-            let completedItemsCount = 0;
-            let totalPhotosDone = 0;
-            const totalPhotosTarget = totalItems * 3;
+      document.getElementById("doneCount").textContent = doneItems;
+      document.getElementById("totalCount").textContent = state.items.length;
+      document.getElementById("photoCount").textContent = totalPhotos;
 
-            state.items.forEach(item => {
-                const stepsDone = (item.done.before ? 1 : 0) + (item.done.during ? 1 : 0) + (item.done.after ? 1 : 0);
-                totalPhotosDone += stepsDone;
-                if (stepsDone === 3) completedItemsCount++;
-            });
+      const filtered = state.items.filter(it => {
+        if (state.activeGroup !== "Tất cả" && it.group !== state.activeGroup) return false;
+        if (q && !it.id.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q)) return false;
+        const rec = state.records[it.id] || {};
+        const count = [0, 1, 2].filter(s => rec[s]).length;
+        if (state.statusFilter === "done" && count < 3) return false;
+        if (state.statusFilter === "pending" && count === 3) return false;
+        return true;
+      });
 
-            const incompleteItemsCount = totalItems - completedItemsCount;
-            const percent = totalPhotosTarget > 0 ? Math.round((totalPhotosDone / totalPhotosTarget) * 100) : 0;
+      const listEl = document.getElementById("itemList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px;">Không có hạng mục phù hợp.</div>`;
+        return;
+      }
 
-            document.getElementById('overall-progress-text').textContent =
-                `Hoàn thành: ${completedItemsCount}/${totalItems} mục (${totalPhotosDone}/${totalPhotosTarget} ảnh)`;
-            document.getElementById('overall-progress-bar').style.width = `${percent}%`;
-
-            document.getElementById('count-all').textContent = totalItems;
-            document.getElementById('count-incomplete').textContent = incompleteItemsCount;
-            document.getElementById('count-done').textContent = completedItemsCount;
-
-            // Lọc danh sách theo tab
-            const filteredItems = state.items.filter(item => {
-                const isAllDone = item.done.before && item.done.during && item.done.after;
-                if (state.filter === 'done') return isAllDone;
-                if (state.filter === 'incomplete') return !isAllDone;
-                return true;
-            });
-
-            if (filteredItems.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center my-4">
-                        <p class="text-sm font-semibold text-slate-300 mb-1">Không có hạng mục nào ở mục lọc này</p>
-                        <p class="text-xs text-slate-500">Nhấn "Tất cả" hoặc bấm "+ Thêm mục" để bổ sung công việc mới.</p>
-                    </div>
+      listEl.innerHTML = filtered.map(it => {
+        const rec = state.records[it.id] || {};
+        const isAllDone = [0, 1, 2].every(s => rec[s]);
+        return `
+          <div class="card ${isAllDone ? 'done' : ''}">
+            <div class="card-header">
+              <div>
+                <span class="item-code">${it.id}</span>
+                <span class="item-group-tag">${it.group}</span>
+                <div class="item-title">${it.name}</div>
+              </div>
+              ${isAllDone ? '<span style="color:#10b981; font-weight:700; font-size:12px;">✓ Đủ 3/3</span>' : ''}
+            </div>
+            <div class="stage-grid">
+              ${[0, 1, 2].map(s => {
+                const entry = rec[s];
+                return `
+                  <button class="stage-btn ${entry ? 'captured' : ''}" onclick="openCamera('${it.id}', ${s})">
+                    <span>${entry ? '✓ ' : ''}${STAGES[s].label}</span>
+                    ${entry && entry.thumb ? `<img class="stage-thumb" src="${entry.thumb}" alt="thumb" />` : ''}
+                  </button>
                 `;
-                return;
-            }
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
-            filteredItems.forEach((item, index) => {
-                const stepsDone = (item.done.before ? 1 : 0) + (item.done.during ? 1 : 0) + (item.done.after ? 1 : 0);
-                const isCompleted = stepsDone === 3;
+    // Camera Flow
+    function openCamera(itemId, stageIdx) {
+      const item = state.items.find(x => x.id === itemId);
+      if (!item) return;
+      state.currentItem = item;
+      state.currentStage = stageIdx;
+      state.fallbackImgObj = null;
 
-                const card = document.createElement('div');
-                card.className = `rounded-2xl border p-3.5 transition-all ${
-                    isCompleted
-                        ? 'bg-emerald-950/25 border-emerald-700/60'
-                        : 'bg-slate-900 border-slate-800'
-                }`;
+      // Auto suggest lane based on group
+      if (item.group === "Nhà điều hành" || item.group === "Cáp & Chống sét") {
+        state.currentLane = "Chung";
+      } else if (!state.currentLane) {
+        state.currentLane = "Làn 1";
+      }
 
-                // Tạo 3 nút công đoạn
-                const stagesHtml = STAGE_ORDER.map(stageKey => {
-                    const st = STAGES[stageKey];
-                    const isDone = item.done[stageKey];
-                    const thumbKey = `${item.id}_${stageKey}`;
-                    const thumbUrl = state.sessionThumbs[thumbKey];
+      document.getElementById("fallbackPreviewImg").classList.add("hidden");
+      document.getElementById("videoEl").classList.remove("hidden");
+      document.getElementById("camView").classList.remove("hidden");
 
-                    return `
-                        <div class="flex flex-col gap-1.5">
-                            <button type="button"
-                                onclick="openCameraForItem('${item.id}', '${stageKey}')"
-                                class="w-full py-2.5 px-2 rounded-xl border text-left transition active:scale-95 flex flex-col justify-between min-h-[62px] ${
-                                    isDone
-                                        ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200'
-                                        : 'bg-slate-950 hover:bg-slate-800/90 border-slate-800 text-slate-300'
-                                }">
-                                <div class="flex items-center justify-between w-full mb-1">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider ${isDone ? 'text-emerald-400' : 'text-slate-500'}">
-                                        ${stageKey === 'before' ? 'Bước 1' : stageKey === 'during' ? 'Bước 2' : 'Bước 3'}
-                                    </span>
-                                    ${isDone
-                                        ? `<span class="bg-emerald-500 text-slate-950 rounded-full p-0.5"><i data-lucide="check" class="w-3 h-3 stroke-[3]"></i></span>`
-                                        : `<i data-lucide="camera" class="w-3.5 h-3.5 text-amber-400"></i>`
-                                    }
-                                </div>
-                                <span class="text-[11px] font-semibold leading-tight">${st.shortLabel}</span>
-                            </button>
-                            ${thumbUrl ? `
-                                <button type="button" onclick="openThumbPreview('${item.id}', '${stageKey}')"
-                                    class="relative group w-full h-12 rounded-lg overflow-hidden border border-emerald-500/40 bg-black">
-                                    <img src="${thumbUrl}" alt="Thumbnail" class="w-full h-full object-cover">
-                                    <span class="absolute inset-0 bg-black/35 flex items-center justify-center text-[10px] font-semibold text-white">
-                                        Xem ảnh
-                                    </span>
-                                </button>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
+      syncCameraUI();
+      startCamera();
+    }
 
-                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-2 mb-3">
-                        <div class="flex items-start gap-2.5 overflow-hidden">
-                            <div class="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                                isCompleted
-                                    ? 'bg-emerald-500 text-slate-950'
-                                    : 'bg-slate-800 text-slate-300'
-                            }">
-                                ${isCompleted ? '<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>' : (index + 1)}
-                            </div>
-                            <div class="overflow-hidden">
-                                <h2 class="font-bold text-sm sm:text-base text-white leading-snug break-words">${escapeHtml(item.name)}</h2>
-                                <span class="inline-block mt-0.5 text-[11px] font-medium ${
-                                    isCompleted ? 'text-emerald-400' : (stepsDone > 0 ? 'text-amber-400' : 'text-slate-400')
-                                }">
-                                    ${isCompleted ? 'Đã chụp đủ 3/3 công đoạn' : `Tiến độ: ${stepsDone}/3 công đoạn`}
-                                </span>
-                            </div>
-                        </div>
+    function closeCamera() {
+      stopCamera();
+      document.getElementById("camView").classList.add("hidden");
+      renderList();
+    }
 
-                        <!-- Nút Sửa / Xóa hạng mục -->
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="openEditItemModal('${item.id}')" title="Sửa tên hạng mục"
-                                class="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <button type="button" onclick="deleteItem('${item.id}')" title="Xóa hạng mục"
-                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
+    function selectStage(idx) {
+      state.currentStage = idx;
+      syncCameraUI();
+    }
 
-                    <!-- Lưới 3 công đoạn -->
-                    <div class="grid grid-cols-3 gap-2">
-                        ${stagesHtml}
-                    </div>
-                `;
+    function selectLane(lane) {
+      state.currentLane = lane;
+      syncCameraUI();
+    }
 
-                container.appendChild(card);
-            });
+    function syncCameraUI() {
+      const it = state.currentItem;
+      document.getElementById("camSubHeader").textContent = `${state.station} • ${it.group}`;
+      document.getElementById("camItemTitle").textContent = `${it.id} - ${it.name}`;
 
-            lucide.createIcons();
-        }
+      document.querySelectorAll("#stageSelector .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.stage) === state.currentStage);
+      });
+      document.querySelectorAll("#laneSelector .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lane === state.currentLane);
+      });
 
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
+      document.getElementById("shutterBtn").textContent = `📸 CHỤP: ${STAGES[state.currentStage].tag}`;
+      updateWatermarkPreview();
+    }
 
-        // Bộ lọc tab
-        document.querySelectorAll('.filter-tab').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.filter = btn.dataset.filter;
-                document.querySelectorAll('.filter-tab').forEach(b => {
-                    b.className = 'filter-tab bg-slate-900 text-slate-400 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition';
-                });
-                btn.className = 'filter-tab bg-slate-800 text-white border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition';
-                renderChecklist();
-            });
+    async function startCamera() {
+      stopCamera();
+      const video = document.getElementById("videoEl");
+      const errBox = document.getElementById("camErrorBox");
+      errBox.classList.add("hidden");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1440 } },
+          audio: false
         });
+        state.stream = stream;
+        video.srcObject = stream;
+        video.classList.remove("hidden");
+      } catch (err) {
+        errBox.classList.remove("hidden");
+      }
+    }
 
-        // =====================================================================
-        // 6. QUẢN LÝ HẠNG MỤC (THÊM, SỬA, XÓA, RESET NGÀY MỚI)
-        // =====================================================================
-        const manageModal = document.getElementById('manage-modal');
-        const bulkInput = document.getElementById('bulk-items-input');
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+    }
 
-        document.getElementById('btn-open-manage').addEventListener('click', () => {
-            state.editingItemId = null;
-            document.getElementById('manage-modal-title').innerHTML = `
-                <i data-lucide="list-plus" class="w-5 h-5 text-amber-400"></i>
-                <span>Thêm Hạng Mục Công Việc</span>
-            `;
-            bulkInput.value = '';
-            bulkInput.rows = 5;
-            manageModal.classList.remove('hidden');
-            lucide.createIcons();
-            bulkInput.focus();
-        });
+    function switchCamera() {
+      state.facingMode = state.facingMode === "environment" ? "user" : "environment";
+      startCamera();
+    }
 
-        window.openEditItemModal = function(itemId) {
-            const item = state.items.find(i => i.id === itemId);
-            if (!item) return;
-            state.editingItemId = itemId;
-            document.getElementById('manage-modal-title').innerHTML = `
-                <i data-lucide="pencil" class="w-5 h-5 text-amber-400"></i>
-                <span>Sửa Tên Hạng Mục</span>
-            `;
-            bulkInput.value = item.name;
-            bulkInput.rows = 2;
-            manageModal.classList.remove('hidden');
-            lucide.createIcons();
-            bulkInput.focus();
+    function triggerFileInput() {
+      document.getElementById("hiddenFileInput").click();
+    }
+
+    function handleFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          state.fallbackImgObj = img;
+          stopCamera();
+          document.getElementById("videoEl").classList.add("hidden");
+          document.getElementById("camErrorBox").classList.add("hidden");
+          const prev = document.getElementById("fallbackPreviewImg");
+          prev.src = ev.target.result;
+          prev.classList.remove("hidden");
         };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
 
-        window.deleteItem = function(itemId) {
-            const idx = state.items.findIndex(i => i.id === itemId);
-            if (idx === -1) return;
-            const removed = state.items.splice(idx, 1)[0];
-            saveItemsToStorage();
-            renderChecklist();
-            showToast(`Đã xóa: ${removed.name}`, 'info');
-        };
-
-        document.getElementById('btn-close-manage').addEventListener('click', () => manageModal.classList.add('hidden'));
-        document.getElementById('btn-cancel-manage').addEventListener('click', () => manageModal.classList.add('hidden'));
-
-        document.getElementById('btn-save-items').addEventListener('click', () => {
-            const raw = bulkInput.value.trim();
-            if (!raw) {
-                showToast('Vui lòng nhập tên hạng mục!', 'error');
-                return;
-            }
-
-            if (state.editingItemId) {
-                const item = state.items.find(i => i.id === state.editingItemId);
-                if (item) {
-                    item.name = raw.split('\n')[0].trim();
-                    showToast('Đã cập nhật tên hạng mục', 'success');
-                }
-            } else {
-                const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-                lines.forEach((line, idx) => {
-                    state.items.push({
-                        id: `item_${Date.now()}_${idx}`,
-                        name: line,
-                        done: { before: false, during: false, after: false }
-                    });
-                });
-                showToast(`Đã thêm ${lines.length} hạng mục mới`, 'success');
-            }
-
-            saveItemsToStorage();
-            renderChecklist();
-            manageModal.classList.add('hidden');
-        });
-
-        document.getElementById('btn-restore-samples').addEventListener('click', () => {
-            state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-            state.sessionThumbs = {};
-            saveItemsToStorage();
-            renderChecklist();
-            manageModal.classList.add('hidden');
-            showToast('Đã khôi phục 5 hạng mục mẫu', 'success');
-        });
-
-        // Reset ngày mới
-        const resetModal = document.getElementById('reset-modal');
-        document.getElementById('btn-open-reset').addEventListener('click', () => resetModal.classList.remove('hidden'));
-        document.getElementById('btn-cancel-reset').addEventListener('click', () => resetModal.classList.add('hidden'));
-        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
-            state.items.forEach(item => {
-                item.done = { before: false, during: false, after: false };
-            });
-            state.sessionThumbs = {};
-            saveItemsToStorage();
-            renderChecklist();
-            resetModal.classList.add('hidden');
-            showToast('Đã reset tiến độ cho ngày làm việc mới!', 'success');
-        });
-
-        // Xem ảnh thumbnail
-        const thumbModal = document.getElementById('thumb-preview-modal');
-        let thumbPreviewTarget = { itemId: null, stageKey: null };
-
-        window.openThumbPreview = function(itemId, stageKey) {
-            const item = state.items.find(i => i.id === itemId);
-            const url = state.sessionThumbs[`${itemId}_${stageKey}`];
-            if (!item || !url) return;
-
-            thumbPreviewTarget = { itemId, stageKey };
-            document.getElementById('thumb-modal-title').textContent = `${item.name} - [${STAGES[stageKey].tag}]`;
-            document.getElementById('thumb-modal-img').src = url;
-            thumbModal.classList.remove('hidden');
-        };
-
-        document.getElementById('btn-close-thumb').addEventListener('click', () => thumbModal.classList.add('hidden'));
-        document.getElementById('btn-retake-from-thumb').addEventListener('click', () => {
-            thumbModal.classList.add('hidden');
-            if (thumbPreviewTarget.itemId) {
-                openCameraForItem(thumbPreviewTarget.itemId, thumbPreviewTarget.stageKey);
-            }
-        });
-
-        // =====================================================================
-        // 7. KẾT NỐI TỪ HẠNG MỤC SANG MÀN HÌNH CAMERA
-        // =====================================================================
-        const els = {
-            checklistScreen: document.getElementById('checklist-screen'),
-            captureScreen: document.getElementById('capture-screen'),
-            resultScreen: document.getElementById('result-screen'),
-
-            camHeaderTitle: document.getElementById('cam-header-title'),
-            camHeaderSubtitle: document.getElementById('cam-header-subtitle'),
-            video: document.getElementById('camera-video'),
-            uploadedImg: document.getElementById('uploaded-image'),
-            fileInput: document.getElementById('file-input'),
-            btnBackToCam: document.getElementById('btn-back-to-cam'),
-            cameraErrorBox: document.getElementById('camera-error-box'),
-            cameraErrorMsg: document.getElementById('camera-error-msg'),
-            flashOverlay: document.getElementById('flash-overlay'),
-
-            // Live preview
-            overlayWrapper: document.getElementById('live-overlay-wrapper'),
-            overlayBox: document.getElementById('live-overlay-box'),
-            previewTitle: document.getElementById('preview-title-text'),
-            previewNote: document.getElementById('preview-note-text'),
-            previewMeta: document.getElementById('preview-meta-text'),
-
-            extraNoteInput: document.getElementById('extra-note-input'),
-            toggleGps: document.getElementById('toggle-gps'),
-            badgeGps: document.getElementById('badge-gps'),
-            btnCaptureLabel: document.getElementById('btn-capture-label'),
-
-            // Result
-            resultTitle: document.getElementById('result-title'),
-            resultFilename: document.getElementById('result-filename'),
-            resultResolution: document.getElementById('result-resolution'),
-            resultImage: document.getElementById('result-image'),
-            nextStepBanner: document.getElementById('next-step-banner'),
-            nextStepDesc: document.getElementById('next-step-desc'),
-            btnNextStepText: document.getElementById('btn-next-step-text'),
-            exportCanvas: document.getElementById('export-canvas')
-        };
-
-        window.openCameraForItem = function(itemId, stageKey) {
-            const item = state.items.find(i => i.id === itemId);
-            if (!item) return;
-
-            state.activeItemId = itemId;
-            state.activeStage = stageKey || 'before';
-
-            els.checklistScreen.classList.add('hidden');
-            els.resultScreen.classList.add('hidden');
-            els.captureScreen.classList.remove('hidden');
-
-            updateCameraStageUI();
-            startCamera();
-        };
-
-        function stopCamera() {
-            if (state.stream) {
-                state.stream.getTracks().forEach(track => track.stop());
-                state.stream = null;
-            }
+    function toggleGPS() {
+      state.gpsEnabled = !state.gpsEnabled;
+      const btn = document.getElementById("gpsToggleBtn");
+      if (state.gpsEnabled) {
+        btn.classList.add("on");
+        btn.textContent = "📍 GPS: Đang lấy...";
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            pos => {
+              state.gpsText = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+              btn.textContent = "📍 GPS: BẬT";
+              updateWatermarkPreview();
+            },
+            () => {
+              state.gpsText = "Không lấy được GPS";
+              btn.textContent = "📍 GPS: Lỗi";
+              updateWatermarkPreview();
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
         }
+      } else {
+        btn.classList.remove("on");
+        btn.textContent = "📍 GPS: TẮT";
+        state.gpsText = "";
+        updateWatermarkPreview();
+      }
+    }
 
-        document.getElementById('btn-back-checklist').addEventListener('click', () => {
-            stopCamera();
-            els.captureScreen.classList.add('hidden');
-            els.checklistScreen.classList.remove('hidden');
-            renderChecklist();
-        });
+    function cycleFontSize() {
+      state.fontSizeIndex = (state.fontSizeIndex + 1) % 3;
+      const labels = ["Nhỏ", "Vừa", "Lớn"];
+      document.getElementById("sizeToggleBtn").textContent = `Cỡ chữ: ${labels[state.fontSizeIndex]}`;
+    }
 
-        function updateCameraStageUI() {
-            const item = state.items.find(i => i.id === state.activeItemId);
-            if (!item) return;
-            const stageObj = STAGES[state.activeStage];
+    function toggleAlign() {
+      state.alignRight = !state.alignRight;
+      document.getElementById("alignToggleBtn").textContent = `Căn: ${state.alignRight ? 'Phải' : 'Trái'}`;
+      document.getElementById("wmPreview").classList.toggle("right", state.alignRight);
+    }
 
-            els.camHeaderTitle.textContent = item.name;
-            els.btnCaptureLabel.textContent = `CHỤP: ${stageObj.tag}`;
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return {
+        display: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`,
+        file: `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+      };
+    }
 
-            // Cập nhật thanh chuyển 3 công đoạn trên camera
-            document.querySelectorAll('.cam-stage-btn').forEach(btn => {
-                const stKey = btn.dataset.stage;
-                const isDone = item.done[stKey];
-                const isSelected = stKey === state.activeStage;
-                const labelBase = stKey === 'before' ? '1. Trước' : stKey === 'during' ? '2. Trong' : '3. Sau';
+    function getWatermarkLines() {
+      const it = state.currentItem;
+      const stg = STAGES[state.currentStage];
+      const now = formatNow().display;
+      const note = document.getElementById("extraNoteInput").value.trim();
 
-                btn.innerHTML = isDone
-                    ? `<span>${labelBase}</span><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>`
-                    : `<span>${labelBase}</span>`;
+      const line1 = `${state.station} • ${it.group} • ${state.currentLane}`;
+      const line2 = `${it.id} - ${it.name} [${stg.tag}]`;
+      let line3 = now;
+      if (state.gpsEnabled && state.gpsText) line3 += ` | GPS: ${state.gpsText}`;
+      const lines = [line1, line2, line3];
+      if (note) lines.push(`Ghi chú: ${note}`);
+      return lines;
+    }
 
-                if (isSelected) {
-                    btn.className = `cam-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-extrabold flex items-center justify-center gap-1 transition ${STAGES[stKey].activeBtn}`;
-                } else if (isDone) {
-                    btn.className = 'cam-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition bg-emerald-950/60 text-emerald-400';
-                } else {
-                    btn.className = 'cam-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1 transition text-slate-400 hover:text-white';
-                }
-            });
+    function updateWatermarkPreview() {
+      if (!state.currentItem) return;
+      const lines = getWatermarkLines();
+      document.getElementById("wmLine1").textContent = lines[0];
+      document.getElementById("wmLine2").textContent = lines.slice(1).join(" • ");
+      document.getElementById("wmLine3").textContent = lines[2] + (lines[3] ? ` | ${lines[3]}` : "");
+    }
 
-            lucide.createIcons();
-            updateLivePreview();
+    setInterval(() => {
+      if (!document.getElementById("camView").classList.contains("hidden")) {
+        updateWatermarkPreview();
+      }
+    }, 1000);
+
+    function slugify(str) {
+      return str
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .replace(/[^a-zA-Z0-9._-]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+    }
+
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let current = "";
+      for (const w of words) {
+        const test = current ? current + " " + w : w;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = w;
+        } else {
+          current = test;
         }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
 
-        // Bấm chuyển công đoạn ngay trên màn hình Camera
-        document.querySelectorAll('.cam-stage-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.activeStage = btn.dataset.stage;
-                updateCameraStageUI();
-            });
-        });
+    function capturePhoto() {
+      const video = document.getElementById("videoEl");
+      const source = state.fallbackImgObj || (video.videoWidth ? video : null);
+      if (!source) {
+        alert("Chưa có khung hình từ camera. Hãy bấm 'Chụp / Chọn ảnh' từ thư viện.");
+        return;
+      }
 
-        // =====================================================================
-        // 8. ĐIỀU KHIỂN CAMERA & THƯ VIỆN ẢNH
-        // =====================================================================
-        async function startCamera() {
-            state.sourceMode = 'camera';
-            els.uploadedImg.classList.add('hidden');
-            els.btnBackToCam.classList.add('hidden');
-            els.video.classList.remove('hidden');
-            els.cameraErrorBox.classList.add('hidden');
-            els.camHeaderSubtitle.textContent = 'Đang kết nối camera...';
+      const w = state.fallbackImgObj ? state.fallbackImgObj.naturalWidth : video.videoWidth;
+      const h = state.fallbackImgObj ? state.fallbackImgObj.naturalHeight : video.videoHeight;
 
-            stopCamera();
+      const canvas = document.getElementById("renderCanvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(source, 0, 0, w, h);
 
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                els.cameraErrorMsg.textContent = 'Trình duyệt không hỗ trợ mở camera trực tiếp. Hãy dùng nút chọn ảnh từ thư viện.';
-                els.cameraErrorBox.classList.remove('hidden');
-                els.camHeaderSubtitle.textContent = 'Chế độ chọn ảnh thư viện';
-                return;
-            }
+      // Draw Watermark
+      const scaleFactors = [0.021, 0.026, 0.032];
+      const baseFont = Math.max(16, Math.round(Math.min(w, h) * scaleFactors[state.fontSizeIndex]));
+      const lineHeight = Math.round(baseFont * 1.38);
+      const pad = Math.round(baseFont * 0.75);
+      const maxBoxWidth = w - pad * 2;
 
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    audio: false,
-                    video: {
-                        facingMode: { ideal: state.facingMode },
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 }
-                    }
-                });
-                state.stream = stream;
-                els.video.srcObject = stream;
-                els.video.style.transform = state.facingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
+      const rawLines = getWatermarkLines();
+      const renderedLines = [];
 
-                els.video.onloadedmetadata = () => {
-                    els.video.play();
-                    const camName = state.facingMode === 'environment' ? 'Camera sau' : 'Camera trước';
-                    els.camHeaderSubtitle.textContent = `${camName} • ${els.video.videoWidth}x${els.video.videoHeight}`;
-                };
-            } catch (err) {
-                console.warn('Camera error:', err);
-                els.cameraErrorMsg.textContent = 'Không thể mở camera (chưa cấp quyền hoặc chưa chạy qua HTTPS). Bạn có thể chọn ảnh có sẵn từ thư viện.';
-                els.cameraErrorBox.classList.remove('hidden');
-                els.camHeaderSubtitle.textContent = 'Chế độ ảnh thư viện';
-            }
+      rawLines.forEach((txt, idx) => {
+        ctx.font = idx <= 1 ? `bold ${baseFont}px sans-serif` : `${Math.round(baseFont * 0.92)}px sans-serif`;
+        const wrapped = wrapText(ctx, txt, maxBoxWidth - pad * 2);
+        wrapped.forEach(wl => renderedLines.push({ text: wl, idx }));
+      });
+
+      const boxHeight = renderedLines.length * lineHeight + pad * 1.6;
+      const boxY = h - boxHeight - pad;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.74)";
+      ctx.beginPath();
+      ctx.roundRect(pad, boxY, maxBoxWidth, boxHeight, Math.round(baseFont * 0.45));
+      ctx.fill();
+
+      // Accent bar
+      ctx.fillStyle = "#f59e0b";
+      const barW = Math.max(5, Math.round(baseFont * 0.22));
+      const barX = state.alignRight ? (pad + maxBoxWidth - barW) : pad;
+      ctx.fillRect(barX, boxY, barW, boxHeight);
+
+      ctx.textAlign = state.alignRight ? "right" : "left";
+      const textX = state.alignRight ? (pad + maxBoxWidth - pad) : (pad * 2);
+
+      renderedLines.forEach((item, i) => {
+        ctx.font = item.idx <= 1 ? `bold ${baseFont}px sans-serif` : `${Math.round(baseFont * 0.92)}px sans-serif`;
+        ctx.fillStyle = item.idx === 0 ? "#fbbf24" : "#ffffff";
+        const y = boxY + pad + (i + 0.82) * lineHeight;
+        ctx.fillText(item.text, textX, y);
+      });
+
+      // Build file name
+      const it = state.currentItem;
+      const stg = STAGES[state.currentStage];
+      const ts = formatNow().file;
+      const fileName = `${slugify(state.station)}_${slugify(it.id)}_${slugify(state.currentLane)}_${stg.slug}_${ts}.jpg`;
+
+      state.lastFileName = fileName;
+      state.lastDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+
+      canvas.toBlob(blob => {
+        state.lastBlob = blob;
+        saveRecordThumbnail(canvas);
+        document.getElementById("resultFileName").textContent = fileName;
+        document.getElementById("resultImg").src = state.lastDataUrl;
+        document.getElementById("nextStageBtn").style.display = state.currentStage < 2 ? "block" : "none";
+        document.getElementById("resultModal").classList.remove("hidden");
+      }, "image/jpeg", 0.92);
+    }
+
+    function saveRecordThumbnail(sourceCanvas) {
+      const thumbCanvas = document.createElement("canvas");
+      thumbCanvas.width = 160;
+      thumbCanvas.height = 120;
+      thumbCanvas.getContext("2d").drawImage(sourceCanvas, 0, 0, 160, 120);
+      const thumbUrl = thumbCanvas.toDataURL("image/jpeg", 0.65);
+
+      const id = state.currentItem.id;
+      if (!state.records[id]) state.records[id] = {};
+      state.records[id][state.currentStage] = {
+        done: true,
+        lane: state.currentLane,
+        time: formatNow().display,
+        thumb: thumbUrl
+      };
+      saveState();
+    }
+
+    async function shareOrSaveImage() {
+      if (!state.lastBlob) return;
+      const file = new File([state.lastBlob], state.lastFileName, { type: "image/jpeg" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: state.lastFileName
+          });
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
         }
+      }
+      downloadAndMarkDone();
+    }
 
-        document.getElementById('btn-switch-cam').addEventListener('click', () => {
-            state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-            startCamera();
-        });
+    function downloadAndMarkDone() {
+      const a = document.createElement("a");
+      a.href = state.lastDataUrl;
+      a.download = state.lastFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
 
-        document.getElementById('btn-retry-cam').addEventListener('click', startCamera);
-        document.getElementById('btn-back-to-cam').addEventListener('click', startCamera);
+    function closeResultModal() {
+      document.getElementById("resultModal").classList.add("hidden");
+    }
 
-        els.fileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
+    function goNextStage() {
+      closeResultModal();
+      if (state.currentStage < 2) {
+        selectStage(state.currentStage + 1);
+      } else {
+        closeCamera();
+      }
+    }
 
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                stopCamera();
-                state.sourceMode = 'image';
-                els.uploadedImg.src = ev.target.result;
-                els.uploadedImg.onload = () => {
-                    els.video.classList.add('hidden');
-                    els.cameraErrorBox.classList.add('hidden');
-                    els.uploadedImg.classList.remove('hidden');
-                    els.btnBackToCam.classList.remove('hidden');
-                    els.camHeaderSubtitle.textContent = `Ảnh thư viện • ${els.uploadedImg.naturalWidth}x${els.uploadedImg.naturalHeight}`;
-                };
-            };
-            reader.readAsDataURL(file);
-            e.target.value = '';
-        });
+    // Add & Reset
+    function openAddModal() {
+      document.getElementById("addModal").classList.remove("hidden");
+    }
+    function closeAddModal() {
+      document.getElementById("addModal").classList.add("hidden");
+    }
+    function saveNewItem() {
+      const group = document.getElementById("newItemGroup").value;
+      const code = document.getElementById("newItemCode").value.trim() || `BS.${state.items.length + 1}`;
+      const name = document.getElementById("newItemName").value.trim();
+      if (!name) return alert("Vui lòng nhập tên thiết bị / hạng mục.");
+      state.items.push({ id: code, group, name });
+      saveState();
+      document.getElementById("newItemCode").value = "";
+      document.getElementById("newItemName").value = "";
+      closeAddModal();
+      renderList();
+    }
 
-        // =====================================================================
-        // 9. GPS & LIVE PREVIEW WATERMARK
-        // =====================================================================
-        els.toggleGps.addEventListener('click', () => {
-            state.includeGps = !state.includeGps;
-            if (state.includeGps) {
-                if (!('geolocation' in navigator)) {
-                    state.includeGps = false;
-                    showToast('Thiết bị không hỗ trợ GPS', 'error');
-                    return;
-                }
-                els.toggleGps.classList.replace('border-slate-800', 'border-emerald-500/50');
-                els.badgeGps.textContent = 'BẬT';
-                els.badgeGps.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950';
+    function confirmReset() {
+      if (confirm("Xóa toàn bộ dấu tích và ảnh thu nhỏ đã chụp để bắt đầu đợt bảo dưỡng mới? (Danh sách 52 thiết bị vẫn được giữ nguyên)")) {
+        state.records = {};
+        saveState();
+        renderList();
+      }
+    }
 
-                state.gpsWatchId = navigator.geolocation.watchPosition(
-                    (pos) => {
-                        state.gpsCoords = {
-                            lat: pos.coords.latitude.toFixed(6),
-                            lng: pos.coords.longitude.toFixed(6)
-                        };
-                        updateLivePreview();
-                    },
-                    () => {
-                        showToast('Không lấy được vị trí GPS. Hãy bật định vị trên máy.', 'error');
-                    },
-                    { enableHighAccuracy: true, timeout: 10000 }
-                );
-            } else {
-                if (state.gpsWatchId !== null) {
-                    navigator.geolocation.clearWatch(state.gpsWatchId);
-                    state.gpsWatchId = null;
-                }
-                els.toggleGps.classList.replace('border-emerald-500/50', 'border-slate-800');
-                els.badgeGps.textContent = 'TẮT';
-                els.badgeGps.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400';
-            }
-            updateLivePreview();
-        });
-
-        function updateLivePreview() {
-            const item = state.items.find(i => i.id === state.activeItemId);
-            if (!item) return;
-
-            const stageObj = STAGES[state.activeStage];
-            // Dòng 1: Tên hạng mục + [CÔNG ĐOẠN]
-            els.previewTitle.textContent = `${item.name} - [${stageObj.tag}]`;
-
-            // Dòng 2: Ghi chú bổ sung
-            const extra = els.extraNoteInput.value.trim();
-            state.extraNote = extra;
-            if (extra) {
-                els.previewNote.textContent = extra;
-                els.previewNote.classList.remove('hidden');
-            } else {
-                els.previewNote.classList.add('hidden');
-            }
-
-            // Dòng 3: Thời gian thực + GPS
-            let metaText = formatDateTime(new Date());
-            if (state.includeGps) {
-                metaText += state.gpsCoords
-                    ? ` | GPS: ${state.gpsCoords.lat}, ${state.gpsCoords.lng}`
-                    : ` | GPS: Đang dò...`;
-            }
-            els.previewMeta.textContent = metaText;
-
-            // Cỡ chữ
-            const sizeMap = {
-                sm: { title: 'text-xs', note: 'text-[11px]', meta: 'text-[10px]' },
-                md: { title: 'text-sm', note: 'text-xs', meta: 'text-[11px]' },
-                lg: { title: 'text-base', note: 'text-sm', meta: 'text-xs' }
-            };
-            const s = sizeMap[state.fontSize];
-            els.previewTitle.className = `${s.title} text-amber-300 font-bold leading-snug break-words drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]`;
-            els.previewNote.className = `${extra ? '' : 'hidden '}${s.note} text-white font-medium mt-1 leading-snug whitespace-pre-wrap break-words drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]`;
-            els.previewMeta.className = `${s.meta} text-slate-200 mt-1 font-mono drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]`;
-
-            // Vị trí Trái / Phải
-            if (state.position === 'left') {
-                els.overlayWrapper.classList.remove('items-end');
-                els.overlayWrapper.classList.add('items-start');
-                els.overlayBox.classList.remove('text-right');
-                els.overlayBox.classList.add('text-left');
-            } else {
-                els.overlayWrapper.classList.remove('items-start');
-                els.overlayWrapper.classList.add('items-end');
-                els.overlayBox.classList.remove('text-left');
-                els.overlayBox.classList.add('text-right');
-            }
-        }
-
-        setInterval(() => {
-            if (!els.captureScreen.classList.contains('hidden')) {
-                updateLivePreview();
-            }
-        }, 1000);
-
-        els.extraNoteInput.addEventListener('input', updateLivePreview);
-        document.getElementById('btn-clear-note').addEventListener('click', () => {
-            els.extraNoteInput.value = '';
-            updateLivePreview();
-        });
-
-        document.querySelectorAll('.size-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.fontSize = btn.dataset.size;
-                document.querySelectorAll('.size-btn').forEach(b => {
-                    b.className = 'size-btn text-[10px] font-medium rounded-lg text-slate-400';
-                });
-                btn.className = 'size-btn text-[10px] font-bold rounded-lg bg-slate-800 text-white';
-                updateLivePreview();
-            });
-        });
-
-        document.querySelectorAll('.pos-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.position = btn.dataset.pos;
-                document.querySelectorAll('.pos-btn').forEach(b => {
-                    b.className = 'pos-btn text-[10px] font-medium rounded-lg text-slate-400';
-                });
-                btn.className = 'pos-btn text-[10px] font-bold rounded-lg bg-slate-800 text-white';
-                updateLivePreview();
-            });
-        });
-
-        // =====================================================================
-        // 10. VẼ CANVAS ĐỘ PHÂN GIẢI GỐC & XUẤT ẢNH
-        // =====================================================================
-        function wrapCanvasText(ctx, text, maxWidth) {
-            const words = text.split(' ');
-            const lines = [];
-            let currentLine = words[0] || '';
-
-            for (let i = 1; i < words.length; i++) {
-                const word = words[i];
-                if (ctx.measureText(currentLine + ' ' + word).width < maxWidth) {
-                    currentLine += ' ' + word;
-                } else {
-                    lines.push(currentLine);
-                    currentLine = word;
-                }
-            }
-            if (currentLine) lines.push(currentLine);
-            return lines;
-        }
-
-        function drawRoundedRect(ctx, x, y, width, height, radius) {
-            ctx.beginPath();
-            ctx.moveTo(x + radius, y);
-            ctx.lineTo(x + width - radius, y);
-            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-            ctx.lineTo(x + width, y + height - radius);
-            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-            ctx.lineTo(x + radius, y + height);
-            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-            ctx.lineTo(x, y + radius);
-            ctx.quadraticCurveTo(x, y, x + radius, y);
-            ctx.closePath();
-        }
-
-        function createThumbnailDataUrl(sourceCanvas) {
-            const thumbCanvas = document.createElement('canvas');
-            const maxThumbWidth = 320;
-            const scale = Math.min(1, maxThumbWidth / sourceCanvas.width);
-            thumbCanvas.width = Math.round(sourceCanvas.width * scale);
-            thumbCanvas.height = Math.round(sourceCanvas.height * scale);
-            const tCtx = thumbCanvas.getContext('2d');
-            tCtx.drawImage(sourceCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
-            return thumbCanvas.toDataURL('image/jpeg', 0.7);
-        }
-
-        document.getElementById('btn-capture').addEventListener('click', () => {
-            const item = state.items.find(i => i.id === state.activeItemId);
-            if (!item) return;
-
-            let srcWidth = 0;
-            let srcHeight = 0;
-
-            if (state.sourceMode === 'camera') {
-                if (!els.video.videoWidth) {
-                    showToast('Camera chưa sẵn sàng!', 'error');
-                    return;
-                }
-                srcWidth = els.video.videoWidth;
-                srcHeight = els.video.videoHeight;
-            } else {
-                if (!els.uploadedImg.naturalWidth) {
-                    showToast('Chưa có ảnh được chọn!', 'error');
-                    return;
-                }
-                srcWidth = els.uploadedImg.naturalWidth;
-                srcHeight = els.uploadedImg.naturalHeight;
-            }
-
-            // Hiệu ứng chớp màn hình
-            els.flashOverlay.classList.remove('flash-active');
-            void els.flashOverlay.offsetWidth;
-            els.flashOverlay.classList.add('flash-active');
-
-            const canvas = els.exportCanvas;
-            const ctx = canvas.getContext('2d');
-            canvas.width = srcWidth;
-            canvas.height = srcHeight;
-
-            // Vẽ ảnh gốc
-            ctx.save();
-            if (state.sourceMode === 'camera' && state.facingMode === 'user') {
-                ctx.translate(srcWidth, 0);
-                ctx.scale(-1, 1);
-            }
-            if (state.sourceMode === 'camera') {
-                ctx.drawImage(els.video, 0, 0, srcWidth, srcHeight);
-            } else {
-                ctx.drawImage(els.uploadedImg, 0, 0, srcWidth, srcHeight);
-            }
-            ctx.restore();
-
-            // Chuẩn bị 3 dòng watermark
-            const now = new Date();
-            const stageObj = STAGES[state.activeStage];
-            const line1Title = `${item.name} - [${stageObj.tag}]`;
-            const line2Note = state.extraNote;
-            let line3Meta = formatDateTime(now);
-            if (state.includeGps && state.gpsCoords) {
-                line3Meta += ` | GPS: ${state.gpsCoords.lat}, ${state.gpsCoords.lng}`;
-            }
-
-            // Tính kích thước chữ theo cạnh ngắn của ảnh
-            const baseDim = Math.min(srcWidth, srcHeight);
-            const sizeFactor = state.fontSize === 'sm' ? 0.025 : (state.fontSize === 'lg' ? 0.04 : 0.032);
-            const titleFontSize = Math.max(16, Math.round(baseDim * sizeFactor));
-            const noteFontSize = Math.max(14, Math.round(titleFontSize * 0.88));
-            const metaFontSize = Math.max(13, Math.round(titleFontSize * 0.8));
-
-            const outerMargin = Math.round(baseDim * 0.035);
-            const padX = Math.round(titleFontSize * 0.85);
-            const padY = Math.round(titleFontSize * 0.65);
-            const maxBoxWidth = srcWidth - outerMargin * 2;
-            const maxTextWidth = maxBoxWidth - padX * 2;
-
-            ctx.font = `700 ${titleFontSize}px Inter, sans-serif`;
-            const wrappedTitle = wrapCanvasText(ctx, line1Title, maxTextWidth);
-
-            ctx.font = `500 ${noteFontSize}px Inter, sans-serif`;
-            const wrappedNote = line2Note ? wrapCanvasText(ctx, line2Note, maxTextWidth) : [];
-
-            ctx.font = `500 ${metaFontSize}px monospace`;
-            const wrappedMeta = wrapCanvasText(ctx, line3Meta, maxTextWidth);
-
-            // Đo chiều rộng lớn nhất
-            let contentMaxWidth = 0;
-            ctx.font = `700 ${titleFontSize}px Inter, sans-serif`;
-            wrappedTitle.forEach(l => contentMaxWidth = Math.max(contentMaxWidth, ctx.measureText(l).width));
-
-            ctx.font = `500 ${noteFontSize}px Inter, sans-serif`;
-            wrappedNote.forEach(l => contentMaxWidth = Math.max(contentMaxWidth, ctx.measureText(l).width));
-
-            ctx.font = `500 ${metaFontSize}px monospace`;
-            wrappedMeta.forEach(l => contentMaxWidth = Math.max(contentMaxWidth, ctx.measureText(l).width));
-
-            const titleLH = Math.round(titleFontSize * 1.3);
-            const noteLH = Math.round(noteFontSize * 1.3);
-            const metaLH = Math.round(metaFontSize * 1.32);
-
-            let totalHeight = wrappedTitle.length * titleLH;
-            if (wrappedNote.length > 0) totalHeight += Math.round(noteFontSize * 0.3) + wrappedNote.length * noteLH;
-            totalHeight += Math.round(metaFontSize * 0.35) + wrappedMeta.length * metaLH;
-
-            const boxWidth = Math.min(maxBoxWidth, Math.ceil(contentMaxWidth + padX * 2));
-            const boxHeight = Math.ceil(totalHeight + padY * 2);
-
-            const boxX = state.position === 'left' ? outerMargin : (srcWidth - outerMargin - boxWidth);
-            const boxY = srcHeight - outerMargin - boxHeight;
-
-            // Vẽ khung nền mờ tối màu
-            ctx.save();
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-            drawRoundedRect(ctx, boxX, boxY, boxWidth, boxHeight, Math.round(titleFontSize * 0.5));
-            ctx.fill();
-
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-            ctx.lineWidth = Math.max(1, Math.round(baseDim * 0.002));
-            ctx.stroke();
-
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
-            ctx.shadowBlur = Math.max(3, Math.round(titleFontSize * 0.15));
-            ctx.shadowOffsetX = 1;
-            ctx.shadowOffsetY = 1;
-
-            const isLeft = state.position === 'left';
-            ctx.textAlign = isLeft ? 'left' : 'right';
-            ctx.textBaseline = 'top';
-            const anchorX = isLeft ? (boxX + padX) : (boxX + boxWidth - padX);
-            let curY = boxY + padY;
-
-            // 1. Vẽ tên hạng mục + [CÔNG ĐOẠN]
-            ctx.font = `700 ${titleFontSize}px Inter, sans-serif`;
-            ctx.fillStyle = '#FCD34D';
-            wrappedTitle.forEach(line => {
-                ctx.fillText(line, anchorX, curY);
-                curY += titleLH;
-            });
-
-            // 2. Vẽ ghi chú bổ sung
-            if (wrappedNote.length > 0) {
-                curY += Math.round(noteFontSize * 0.3);
-                ctx.font = `500 ${noteFontSize}px Inter, sans-serif`;
-                ctx.fillStyle = '#FFFFFF';
-                wrappedNote.forEach(line => {
-                    ctx.fillText(line, anchorX, curY);
-                    curY += noteLH;
-                });
-            }
-
-            // 3. Vẽ ngày giờ & GPS
-            curY += Math.round(metaFontSize * 0.35);
-            ctx.font = `500 ${metaFontSize}px monospace`;
-            ctx.fillStyle = '#E2E8F0';
-            wrappedMeta.forEach(line => {
-                ctx.fillText(line, anchorX, curY);
-                curY += metaLH;
-            });
-            ctx.restore();
-
-            // Tạo thumbnail nhỏ lưu phiên làm việc
-            state.capturedThumbUrl = createThumbnailDataUrl(canvas);
-
-            // Đặt tên file chuẩn theo Hạng mục + Công đoạn + Thời gian
-            const safeItemSlug = removeVietnameseTones(item.name) || 'Hang_muc';
-            state.capturedFilename = `${safeItemSlug}_${stageObj.fileSlug}_${getFilenameTimestamp(now)}.jpg`;
-
-            canvas.toBlob((blob) => {
-                if (!blob) {
-                    showToast('Lỗi khi tạo file ảnh!', 'error');
-                    return;
-                }
-                state.capturedBlob = blob;
-                if (state.capturedDataUrl) URL.revokeObjectURL(state.capturedDataUrl);
-                state.capturedDataUrl = URL.createObjectURL(blob);
-
-                // Hiển thị màn hình kết quả
-                els.resultTitle.textContent = `${item.name} - [${stageObj.tag}]`;
-                els.resultFilename.textContent = state.capturedFilename;
-                els.resultResolution.textContent = `${srcWidth}×${srcHeight}`;
-                els.resultImage.src = state.capturedDataUrl;
-                els.nextStepBanner.classList.add('hidden');
-
-                els.captureScreen.classList.add('hidden');
-                els.resultScreen.classList.remove('hidden');
-            }, 'image/jpeg', 0.94);
-        });
-
-        // =====================================================================
-        // 11. ĐÁNH DẤU HOÀN THÀNH CÔNG ĐOẠN & GỢI Ý BƯỚC TIẾP THEO
-        // =====================================================================
-        function markCurrentStageCompleted() {
-            const item = state.items.find(i => i.id === state.activeItemId);
-            if (!item) return;
-
-            item.done[state.activeStage] = true;
-            if (state.capturedThumbUrl) {
-                state.sessionThumbs[`${item.id}_${state.activeStage}`] = state.capturedThumbUrl;
-            }
-            saveItemsToStorage();
-
-            // Kiểm tra công đoạn tiếp theo chưa hoàn thành của hạng mục này
-            const currentIdx = STAGE_ORDER.indexOf(state.activeStage);
-            let nextStageKey = null;
-
-            for (let i = currentIdx + 1; i < STAGE_ORDER.length; i++) {
-                if (!item.done[STAGE_ORDER[i]]) {
-                    nextStageKey = STAGE_ORDER[i];
-                    break;
-                }
-            }
-            if (!nextStageKey) {
-                nextStageKey = STAGE_ORDER.find(k => !item.done[k]) || null;
-            }
-
-            els.nextStepBanner.classList.remove('hidden');
-            if (nextStageKey) {
-                const nextObj = STAGES[nextStageKey];
-                els.nextStepDesc.textContent = `Tiếp theo: "${nextObj.shortLabel}"`;
-                els.btnNextStepText.textContent = nextObj.shortLabel;
-                document.getElementById('btn-go-next-step').onclick = () => {
-                    openCameraForItem(item.id, nextStageKey);
-                };
-            } else {
-                els.nextStepDesc.textContent = 'Hạng mục này đã đủ 3/3 ảnh!';
-                els.btnNextStepText.textContent = 'Về danh sách';
-                document.getElementById('btn-go-next-step').onclick = () => {
-                    stopCamera();
-                    els.resultScreen.classList.add('hidden');
-                    els.checklistScreen.classList.remove('hidden');
-                    renderChecklist();
-                };
-            }
-        }
-
-        // Nút Lưu ảnh về máy & Tích hoàn thành
-        document.getElementById('btn-download').addEventListener('click', () => {
-            if (!state.capturedDataUrl) return;
-            const link = document.createElement('a');
-            link.href = state.capturedDataUrl;
-            link.download = state.capturedFilename;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            markCurrentStageCompleted();
-            showToast(`Đã lưu: ${state.capturedFilename}`, 'success');
-        });
-
-        // Nút Chia sẻ / Lưu vào Ảnh (Web Share API)
-        document.getElementById('btn-share').addEventListener('click', async () => {
-            if (!state.capturedBlob) return;
-            const file = new File([state.capturedBlob], state.capturedFilename, { type: 'image/jpeg' });
-
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({
-                        files: [file],
-                        title: state.capturedFilename
-                    });
-                    markCurrentStageCompleted();
-                    showToast('Đã chia sẻ & đánh dấu hoàn thành!', 'success');
-                } catch (err) {
-                    if (err.name !== 'AbortError') {
-                        document.getElementById('btn-download').click();
-                    }
-                }
-            } else {
-                document.getElementById('btn-download').click();
-            }
-        });
-
-        // Chụp lại bước hiện tại
-        document.getElementById('btn-retake').addEventListener('click', () => {
-            els.resultScreen.classList.add('hidden');
-            els.captureScreen.classList.remove('hidden');
-            updateCameraStageUI();
-        });
-
-        // Về danh sách
-        document.getElementById('btn-done-to-list').addEventListener('click', () => {
-            stopCamera();
-            els.resultScreen.classList.add('hidden');
-            els.checklistScreen.classList.remove('hidden');
-            renderChecklist();
-        });
-
-        // =====================================================================
-        // 12. KHỞI CHẠY ỨNG DỤNG
-        // =====================================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadItemsFromStorage();
-            renderChecklist();
-        });
-    </script>
+    // Init
+    renderTabs();
+    renderList();
+  </script>
 </body>
 </html>
