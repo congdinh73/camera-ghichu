@@ -10,7 +10,6 @@
       --surface: #1e293b;
       --surface-2: #334155;
       --primary: #0ea5e9;
-      --primary-dark: #0284c7;
       --accent: #f59e0b;
       --success: #10b981;
       --danger: #ef4444;
@@ -25,9 +24,9 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
-      padding-bottom: 24px;
+      padding-bottom: 28px;
     }
-    button, input, select, textarea { font-family: inherit; }
+    button, input, select { font-family: inherit; }
     .hidden { display: none !important; }
 
     /* Header */
@@ -35,7 +34,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px;
@@ -56,18 +55,23 @@
       padding: 5px 10px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
     }
     .stats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 12px;
-      color: var(--text-muted);
-      background: var(--surface);
-      padding: 5px 10px;
+      color: var(--text);
+      background: rgba(16, 185, 129, 0.14);
+      padding: 6px 11px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      cursor: pointer;
+      font-weight: 600;
     }
-    .stats-pill strong { color: var(--success); }
+    .stats-pill strong { color: #34d399; }
 
     /* Search & Filter */
     .search-row {
@@ -89,7 +93,7 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 0 12px;
+      padding: 0 11px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -167,7 +171,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .item-code {
       display: inline-block;
@@ -189,6 +193,59 @@
       font-weight: 600;
       color: var(--text);
     }
+    .unit-progress-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .unit-progress-badge.complete {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    /* Sub-unit selector pills inside card */
+    .subunit-pills {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 9px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .subunit-pills::-webkit-scrollbar { display: none; }
+    .sub-pill {
+      flex: 1;
+      min-width: 72px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .sub-pill.active {
+      border-color: var(--accent);
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .sub-pill.sub-done {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #34d399;
+    }
+    .sub-pill.active.sub-done {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.2);
+    }
+
     .stage-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -257,14 +314,13 @@
       text-overflow: ellipsis;
     }
 
-    /* Stage & Lane Selectors in Camera */
     .cam-selectors {
       background: var(--bg);
       padding: 8px 12px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .seg-row {
       display: grid;
@@ -272,20 +328,24 @@
       gap: 6px;
     }
     .lane-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      display: flex;
       gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .lane-row::-webkit-scrollbar { display: none; }
     .seg-btn {
+      flex: 1;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      padding: 7px 4px;
+      padding: 7px 6px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+      white-space: nowrap;
     }
     .seg-btn.active {
       background: var(--primary);
@@ -298,12 +358,11 @@
       color: #0f172a;
     }
 
-    /* Viewport */
     .viewport-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      max-height: 50vh;
+      max-height: 48vh;
       background: #090d16;
       display: flex;
       align-items: center;
@@ -320,7 +379,7 @@
       bottom: 10px;
       left: 10px;
       right: 10px;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.74);
       backdrop-filter: blur(4px);
       border-left: 3px solid var(--accent);
       padding: 7px 10px;
@@ -344,7 +403,6 @@
     }
     .cam-error-box p { font-size: 13px; color: var(--text-muted); margin: 8px 0 14px; }
 
-    /* Controls */
     .cam-controls {
       padding: 12px;
       background: var(--bg);
@@ -389,13 +447,13 @@
       border: none;
       border-radius: 14px;
       padding: 14px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       margin-top: auto;
     }
 
-    /* Result Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -411,9 +469,9 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       padding: 14px;
-      max-height: 92vh;
+      max-height: 90vh;
       overflow-y: auto;
     }
     .result-img {
@@ -467,6 +525,55 @@
       padding: 6px 8px;
       border-radius: 6px;
     }
+
+    /* Summary Drill-down Styles */
+    .summary-group {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .summary-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #38bdf8;
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-item-row {
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .summary-item-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .summary-sub-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .mini-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .mini-badge.done {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .mini-badge.partial {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
   </style>
 </head>
 <body>
@@ -478,9 +585,9 @@
         <button class="station-badge" onclick="editStationName()" title="Chạm để đổi tên trạm">
           📍 <span id="stationTitle">Trạm QL12A</span> ✎
         </button>
-        <div class="stats-pill">
-          Xong: <strong id="doneCount">0</strong>/<span id="totalCount">52</span> mục (<span id="photoCount">0</span> ảnh)
-        </div>
+        <button class="stats-pill" onclick="openSummaryModal()" title="Bấm để xem chi tiết các mục đã hoàn thành">
+          📊 Xong: <strong id="doneUnitsCount">0</strong>/<span id="totalUnitsCount">0</span> (<span id="photoCount">0</span> ảnh) ▾
+        </button>
       </div>
       <div class="search-row">
         <input type="text" id="searchInput" class="search-input" placeholder="Tìm mã (I.1.1, II.12) hoặc tên thiết bị..." oninput="renderList()" />
@@ -494,7 +601,7 @@
     <div class="status-bar">
       <button class="status-btn active" data-filter="all" onclick="setFilter('all', this)">Tất cả</button>
       <button class="status-btn" data-filter="pending" onclick="setFilter('pending', this)">Còn thiếu ảnh</button>
-      <button class="status-btn" data-filter="done" onclick="setFilter('done', this)">Đã đủ 3 bước</button>
+      <button class="status-btn" data-filter="done" onclick="setFilter('done', this)">Đã hoàn thành</button>
     </div>
 
     <div class="list-container" id="itemList"></div>
@@ -517,13 +624,7 @@
         <button class="seg-btn" data-stage="1" onclick="selectStage(1)">2. Trong làm</button>
         <button class="seg-btn" data-stage="2" onclick="selectStage(2)">3. Sau làm</button>
       </div>
-      <div class="lane-row" id="laneSelector">
-        <button class="seg-btn lane" data-lane="Chung" onclick="selectLane('Chung')">Chung</button>
-        <button class="seg-btn lane" data-lane="Làn 1" onclick="selectLane('Làn 1')">Làn 1</button>
-        <button class="seg-btn lane" data-lane="Làn 2" onclick="selectLane('Làn 2')">Làn 2</button>
-        <button class="seg-btn lane" data-lane="Làn 3" onclick="selectLane('Làn 3')">Làn 3</button>
-        <button class="seg-btn lane" data-lane="Làn 4" onclick="selectLane('Làn 4')">Làn 4</button>
-      </div>
+      <div class="lane-row" id="laneSelector"></div>
     </div>
 
     <div class="viewport-wrap">
@@ -541,9 +642,9 @@
       </div>
 
       <div class="watermark-preview" id="wmPreview">
-        <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn 1</div>
+        <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn 1 (Vào)</div>
         <div class="wm-l2" id="wmLine2">I.1.1 - Hệ thống thiết bị đọc thẻ RFID [TRƯỚC KHI LÀM]</div>
-        <div class="wm-l3" id="wmLine3">04/12/2026 20:00:00</div>
+        <div class="wm-l3" id="wmLine3">04/12/2026 20:17:00</div>
       </div>
     </div>
 
@@ -580,6 +681,27 @@
     </div>
   </div>
 
+  <!-- SUMMARY DRILL-DOWN MODAL -->
+  <div id="summaryModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <div>
+          <strong style="font-size:16px;">Tiến độ chi tiết - <span id="sumStationName">Trạm QL12A</span></strong>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="sumOverviewText">Đã hoàn thành 0/0 hạng mục</div>
+        </div>
+        <button class="btn-icon" style="padding:5px 10px;" onclick="closeSummaryModal()">✕</button>
+      </div>
+
+      <div class="status-bar" style="padding:10px 0 4px;">
+        <button class="status-btn active" id="sumTabDone" onclick="renderSummaryContent('done')">✓ Đã hoàn thành</button>
+        <button class="status-btn" id="sumTabPartial" onclick="renderSummaryContent('partial')">⏳ Đang làm dở</button>
+        <button class="status-btn" id="sumTabAll" onclick="renderSummaryContent('all')">Tất cả nhóm</button>
+      </div>
+
+      <div id="summaryBody"></div>
+    </div>
+  </div>
+
   <!-- ADD ITEM MODAL -->
   <div id="addModal" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -592,6 +714,11 @@
           <option value="Nhà điều hành">Nhà điều hành (I.4)</option>
           <option value="Cáp & Chống sét">Cáp & Chống sét (I.5 - I.6)</option>
           <option value="Dự phòng (II)">Dự phòng thực hiện (II)</option>
+        </select>
+        <select id="newItemSplitMode" class="note-input">
+          <option value="glm_4">4 làn GLM: Làn 1,2 (Vào) & Làn 3,4 (Ra)</option>
+          <option value="out_2">2 làn ra: Làn 3 (Ra), Làn 4 (Ra)</option>
+          <option value="single">Dùng chung toàn trạm (1 bộ 3 ảnh)</option>
         </select>
         <input type="text" id="newItemCode" class="note-input" placeholder="Mã hạng mục (VD: II.16)" />
         <input type="text" id="newItemName" class="note-input" placeholder="Tên thiết bị / công việc cần chụp..." />
@@ -606,66 +733,79 @@
   <canvas id="renderCanvas" class="hidden"></canvas>
 
   <script>
+    // Cấu hình làn chuẩn theo thực tế Trạm QL12A:
+    // - Giá long môn: 4 làn (Làn 1, 2 là làn vào; Làn 3, 4 là làn ra)
+    // - Đảo thu phí (1.2): trừ I.2.6 (Còi đèn cảnh báo - chung), các mục còn lại ở Làn 3 (Ra) và Làn 4 (Ra)
+    // - Cabin thu phí (1.3): Làn 3 (Ra) và Làn 4 (Ra) (hoặc bổ sung nếu cần)
+    const LANES_GLM_4 = ["Làn 1 (Vào)", "Làn 2 (Vào)", "Làn 3 (Ra)", "Làn 4 (Ra)"];
+    const LANES_OUT_2 = ["Làn 3 (Ra)", "Làn 4 (Ra)"];
+    const SINGLE_UNIT = ["Chung"];
+
     const DEFAULT_ITEMS = [
-      // I.1 Giá long môn (14)
-      { id: "I.1.1", group: "Giá long môn", name: "Hệ thống thiết bị đọc thẻ RFID + giá treo" },
-      { id: "I.1.2", group: "Giá long môn", name: "Thiết bị chuyển mạch cho đầu đọc dự phòng" },
-      { id: "I.1.3", group: "Giá long môn", name: "Cảm biến laser phát hiện xe và giá treo" },
-      { id: "I.1.4", group: "Giá long môn", name: "Camera quan sát toàn cảnh (thẻ nhớ 128GB)" },
-      { id: "I.1.5", group: "Giá long môn", name: "Camera quan sát biển số xe" },
-      { id: "I.1.6", group: "Giá long môn", name: "Camera quan sát làn xe (thẻ nhớ 128GB)" },
-      { id: "I.1.7", group: "Giá long môn", name: "Đèn báo tình trạng làn" },
-      { id: "I.1.8", group: "Giá long môn", name: "Tủ điều khiển ETC" },
-      { id: "I.1.9", group: "Giá long môn", name: "Thiết bị chuyển mạch, hộp phối quang, định tuyến mạng" },
-      { id: "I.1.10", group: "Giá long môn", name: "Mô-đun SFP quang Single mode Gbps" },
-      { id: "I.1.11", group: "Giá long môn", name: "Thiết bị chuyển đổi tín hiệu I/O sang Ethernet" },
-      { id: "I.1.12", group: "Giá long môn", name: "Giá treo ăng ten RFID" },
-      { id: "I.1.13", group: "Giá long môn", name: "Tủ chứa thiết bị đọc RFID" },
-      { id: "I.1.14", group: "Giá long môn", name: "Giá treo cảm biến laser" },
-      // I.2 Đảo thu phí (8)
-      { id: "I.2.1", group: "Đảo thu phí", name: "Barrier tự động" },
-      { id: "I.2.2", group: "Đảo thu phí", name: "Vòng từ" },
-      { id: "I.2.3", group: "Đảo thu phí", name: "Đèn tín hiệu giao thông" },
-      { id: "I.2.4", group: "Đảo thu phí", name: "Bảng báo điện tử" },
-      { id: "I.2.5", group: "Đảo thu phí", name: "Trụ gắn bảng báo điện tử và camera" },
-      { id: "I.2.6", group: "Đảo thu phí", name: "Còi đèn cảnh báo" },
-      { id: "I.2.7", group: "Đảo thu phí", name: "Cabin thu phí" },
-      { id: "I.2.8", group: "Đảo thu phí", name: "Khung chống va cabin và chống va đầu đảo" },
-      // I.3 Cabin thu phí (6)
-      { id: "I.3.1", group: "Cabin thu phí", name: "Máy tính thu phí" },
-      { id: "I.3.2", group: "Cabin thu phí", name: "Màn hình máy tính thu phí" },
-      { id: "I.3.3", group: "Cabin thu phí", name: "Bàn điều khiển thủ công" },
-      { id: "I.3.4", group: "Cabin thu phí", name: "Tủ điều khiển làn" },
-      { id: "I.3.5", group: "Cabin thu phí", name: "Chuyển mạch Ethernet công nghiệp 8 cổng Gbps" },
-      { id: "I.3.6", group: "Cabin thu phí", name: "Bộ lưu điện (UPS) tại cabin" },
-      // I.4 Nhà điều hành (5)
-      { id: "I.4.1", group: "Nhà điều hành", name: "Máy chủ dữ liệu thu phí" },
-      { id: "I.4.2", group: "Nhà điều hành", name: "Màn hình máy chủ" },
-      { id: "I.4.3", group: "Nhà điều hành", name: "Bộ chuyển đổi màn hình - bàn phím - chuột (KVM Switch)" },
-      { id: "I.4.4", group: "Nhà điều hành", name: "Firewall" },
-      { id: "I.4.5", group: "Nhà điều hành", name: "Camera quan sát phòng máy chủ" },
-      // I.5 & I.6 Cáp & Chống sét (5)
-      { id: "I.5.1", group: "Cáp & Chống sét", name: "Hệ thống cáp tín hiệu, điều khiển, cáp điện, cáp quang, tiếp đất" },
-      { id: "I.5.2", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 8 cổng" },
-      { id: "I.5.3", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 32 cổng dạng rack" },
-      { id: "I.6.1", group: "Cáp & Chống sét", name: "Thiết bị cắt lọc sét 1 pha 20A, 63A" },
-      { id: "I.6.2", group: "Cáp & Chống sét", name: "Hệ thống chống sét trực tiếp (hệ tiếp địa < 4 Ohm)" },
-      // II Dự phòng thực hiện (15)
-      { id: "II.1", group: "Dự phòng (II)", name: "Bảo trì, bảo dưỡng Giá Long Môn" },
-      { id: "II.2", group: "Dự phòng (II)", name: "Bảo dưỡng hố ga kỹ thuật" },
-      { id: "II.3", group: "Dự phòng (II)", name: "Thiết bị nguồn 24VDC (Giá long môn)" },
-      { id: "II.4", group: "Dự phòng (II)", name: "Bộ PoE cho camera toàn cảnh, biển số và làn xe (GLM)" },
-      { id: "II.5", group: "Dự phòng (II)", name: "Tủ điện cho giá long môn" },
-      { id: "II.6", group: "Dự phòng (II)", name: "Các tủ điện Cabin và trên đảo thu phí" },
-      { id: "II.7", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch Ethernet 24 cổng (Nhà điều hành)" },
-      { id: "II.8", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch (Nhà điều hành)" },
-      { id: "II.9", group: "Dự phòng (II)", name: "Tủ Rack U42 (Nhà điều hành)" },
-      { id: "II.10", group: "Dự phòng (II)", name: "Bộ lưu điện (UPS) (Nhà điều hành)" },
-      { id: "II.11", group: "Dự phòng (II)", name: "Bộ nguồn PoE (midspan) (Nhà điều hành)" },
-      { id: "II.12", group: "Dự phòng (II)", name: "Điều hòa nhiệt độ tại phòng máy chủ" },
-      { id: "II.13", group: "Dự phòng (II)", name: "Máy biến áp" },
-      { id: "II.14", group: "Dự phòng (II)", name: "Máy phát điện" },
-      { id: "II.15", group: "Dự phòng (II)", name: "Tủ ATS" }
+      // I.1 Giá long môn (14 mục - 4 làn: 1,2 Vào; 3,4 Ra)
+      { id: "I.1.1", group: "Giá long môn", name: "Hệ thống thiết bị đọc thẻ RFID + giá treo", units: LANES_GLM_4 },
+      { id: "I.1.2", group: "Giá long môn", name: "Thiết bị chuyển mạch cho đầu đọc dự phòng", units: LANES_GLM_4 },
+      { id: "I.1.3", group: "Giá long môn", name: "Cảm biến laser phát hiện xe và giá treo", units: LANES_GLM_4 },
+      { id: "I.1.4", group: "Giá long môn", name: "Camera quan sát toàn cảnh (thẻ nhớ 128GB)", units: LANES_GLM_4 },
+      { id: "I.1.5", group: "Giá long môn", name: "Camera quan sát biển số xe", units: LANES_GLM_4 },
+      { id: "I.1.6", group: "Giá long môn", name: "Camera quan sát làn xe (thẻ nhớ 128GB)", units: LANES_GLM_4 },
+      { id: "I.1.7", group: "Giá long môn", name: "Đèn báo tình trạng làn", units: LANES_GLM_4 },
+      { id: "I.1.8", group: "Giá long môn", name: "Tủ điều khiển ETC", units: LANES_GLM_4 },
+      { id: "I.1.9", group: "Giá long môn", name: "Thiết bị chuyển mạch, hộp phối quang, định tuyến mạng", units: LANES_GLM_4 },
+      { id: "I.1.10", group: "Giá long môn", name: "Mô-đun SFP quang Single mode Gbps", units: LANES_GLM_4 },
+      { id: "I.1.11", group: "Giá long môn", name: "Thiết bị chuyển đổi tín hiệu I/O sang Ethernet", units: LANES_GLM_4 },
+      { id: "I.1.12", group: "Giá long môn", name: "Giá treo ăng ten RFID", units: LANES_GLM_4 },
+      { id: "I.1.13", group: "Giá long môn", name: "Tủ chứa thiết bị đọc RFID", units: LANES_GLM_4 },
+      { id: "I.1.14", group: "Giá long môn", name: "Giá treo cảm biến laser", units: LANES_GLM_4 },
+
+      // I.2 Đảo thu phí (8 mục - trừ I.2.6 Còi đèn cảnh báo dùng chung, còn lại ở Làn 3 & Làn 4)
+      { id: "I.2.1", group: "Đảo thu phí", name: "Barrier tự động", units: LANES_OUT_2 },
+      { id: "I.2.2", group: "Đảo thu phí", name: "Vòng từ", units: LANES_OUT_2 },
+      { id: "I.2.3", group: "Đảo thu phí", name: "Đèn tín hiệu giao thông", units: LANES_OUT_2 },
+      { id: "I.2.4", group: "Đảo thu phí", name: "Bảng báo điện tử", units: LANES_OUT_2 },
+      { id: "I.2.5", group: "Đảo thu phí", name: "Trụ gắn bảng báo điện tử và camera", units: LANES_OUT_2 },
+      { id: "I.2.6", group: "Đảo thu phí", name: "Còi đèn cảnh báo", units: SINGLE_UNIT },
+      { id: "I.2.7", group: "Đảo thu phí", name: "Cabin thu phí", units: LANES_OUT_2 },
+      { id: "I.2.8", group: "Đảo thu phí", name: "Khung chống va cabin và chống va đầu đảo", units: LANES_OUT_2 },
+
+      // I.3 Cabin thu phí (6 mục - Làn 3 & Làn 4)
+      { id: "I.3.1", group: "Cabin thu phí", name: "Máy tính thu phí", units: LANES_OUT_2 },
+      { id: "I.3.2", group: "Cabin thu phí", name: "Màn hình máy tính thu phí", units: LANES_OUT_2 },
+      { id: "I.3.3", group: "Cabin thu phí", name: "Bàn điều khiển thủ công", units: LANES_OUT_2 },
+      { id: "I.3.4", group: "Cabin thu phí", name: "Tủ điều khiển làn", units: LANES_OUT_2 },
+      { id: "I.3.5", group: "Cabin thu phí", name: "Chuyển mạch Ethernet công nghiệp 8 cổng Gbps", units: LANES_OUT_2 },
+      { id: "I.3.6", group: "Cabin thu phí", name: "Bộ lưu điện (UPS) tại cabin", units: LANES_OUT_2 },
+
+      // I.4 Nhà điều hành (5 mục - Chung)
+      { id: "I.4.1", group: "Nhà điều hành", name: "Máy chủ dữ liệu thu phí", units: SINGLE_UNIT },
+      { id: "I.4.2", group: "Nhà điều hành", name: "Màn hình máy chủ", units: SINGLE_UNIT },
+      { id: "I.4.3", group: "Nhà điều hành", name: "Bộ chuyển đổi màn hình - bàn phím - chuột (KVM Switch)", units: SINGLE_UNIT },
+      { id: "I.4.4", group: "Nhà điều hành", name: "Firewall", units: SINGLE_UNIT },
+      { id: "I.4.5", group: "Nhà điều hành", name: "Camera quan sát phòng máy chủ", units: SINGLE_UNIT },
+
+      // I.5 & I.6 Cáp & Chống sét (5 mục - Chung)
+      { id: "I.5.1", group: "Cáp & Chống sét", name: "Hệ thống cáp tín hiệu, điều khiển, cáp điện, cáp quang, tiếp đất", units: SINGLE_UNIT },
+      { id: "I.5.2", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 8 cổng", units: SINGLE_UNIT },
+      { id: "I.5.3", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 32 cổng dạng rack", units: SINGLE_UNIT },
+      { id: "I.6.1", group: "Cáp & Chống sét", name: "Thiết bị cắt lọc sét 1 pha 20A, 63A", units: SINGLE_UNIT },
+      { id: "I.6.2", group: "Cáp & Chống sét", name: "Hệ thống chống sét trực tiếp (hệ tiếp địa < 4 Ohm)", units: SINGLE_UNIT },
+
+      // II Dự phòng thực hiện (15 mục)
+      { id: "II.1", group: "Dự phòng (II)", name: "Bảo trì, bảo dưỡng Giá Long Môn", units: SINGLE_UNIT },
+      { id: "II.2", group: "Dự phòng (II)", name: "Bảo dưỡng hố ga kỹ thuật", units: SINGLE_UNIT },
+      { id: "II.3", group: "Dự phòng (II)", name: "Thiết bị nguồn 24VDC (Giá long môn)", units: SINGLE_UNIT },
+      { id: "II.4", group: "Dự phòng (II)", name: "Bộ PoE cho camera toàn cảnh, biển số và làn xe (GLM)", units: LANES_GLM_4 },
+      { id: "II.5", group: "Dự phòng (II)", name: "Tủ điện cho giá long môn", units: SINGLE_UNIT },
+      { id: "II.6", group: "Dự phòng (II)", name: "Các tủ điện Cabin và trên đảo thu phí", units: LANES_OUT_2 },
+      { id: "II.7", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch Ethernet 24 cổng (Nhà điều hành)", units: SINGLE_UNIT },
+      { id: "II.8", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch (Nhà điều hành)", units: SINGLE_UNIT },
+      { id: "II.9", group: "Dự phòng (II)", name: "Tủ Rack U42 (Nhà điều hành)", units: SINGLE_UNIT },
+      { id: "II.10", group: "Dự phòng (II)", name: "Bộ lưu điện (UPS) (Nhà điều hành)", units: SINGLE_UNIT },
+      { id: "II.11", group: "Dự phòng (II)", name: "Bộ nguồn PoE (midspan) (Nhà điều hành)", units: SINGLE_UNIT },
+      { id: "II.12", group: "Dự phòng (II)", name: "Điều hòa nhiệt độ tại phòng máy chủ", units: SINGLE_UNIT },
+      { id: "II.13", group: "Dự phòng (II)", name: "Máy biến áp", units: SINGLE_UNIT },
+      { id: "II.14", group: "Dự phòng (II)", name: "Máy phát điện", units: SINGLE_UNIT },
+      { id: "II.15", group: "Dự phòng (II)", name: "Tủ ATS", units: SINGLE_UNIT }
     ];
 
     const STAGES = [
@@ -677,20 +817,21 @@
     const GROUPS = ["Tất cả", "Giá long môn", "Đảo thu phí", "Cabin thu phí", "Nhà điều hành", "Cáp & Chống sét", "Dự phòng (II)"];
 
     let state = {
-      station: localStorage.getItem("etc_station") || "Trạm QL12A",
-      items: JSON.parse(localStorage.getItem("etc_items") || "null") || DEFAULT_ITEMS,
-      records: JSON.parse(localStorage.getItem("etc_records") || "{}"),
+      station: localStorage.getItem("etc_station_v3") || "Trạm QL12A",
+      items: JSON.parse(localStorage.getItem("etc_items_v3") || "null") || DEFAULT_ITEMS,
+      records: JSON.parse(localStorage.getItem("etc_records_v3") || "{}"),
+      selectedUnitByItem: {},
       activeGroup: "Tất cả",
       statusFilter: "all",
       currentItem: null,
       currentStage: 0,
-      currentLane: "Chung",
+      currentUnit: "Làn 1 (Vào)",
       facingMode: "environment",
       stream: null,
       fallbackImgObj: null,
       gpsEnabled: false,
       gpsText: "",
-      fontSizeIndex: 1, // 0: Nhỏ, 1: Vừa, 2: Lớn
+      fontSizeIndex: 1,
       alignRight: false,
       lastBlob: null,
       lastDataUrl: "",
@@ -698,13 +839,26 @@
     };
 
     function saveState() {
-      localStorage.setItem("etc_station", state.station);
-      localStorage.setItem("etc_items", JSON.stringify(state.items));
+      localStorage.setItem("etc_station_v3", state.station);
+      localStorage.setItem("etc_items_v3", JSON.stringify(state.items));
       try {
-        localStorage.setItem("etc_records", JSON.stringify(state.records));
+        localStorage.setItem("etc_records_v3", JSON.stringify(state.records));
       } catch (e) {
-        console.warn("Bộ nhớ trình duyệt đầy, chỉ lưu trạng thái đánh dấu.");
+        console.warn("Bộ nhớ trình duyệt đầy.");
       }
+    }
+
+    function getUnitRecord(itemId, unit) {
+      return (state.records[itemId] && state.records[itemId][unit]) || {};
+    }
+
+    function isUnitComplete(itemId, unit) {
+      const rec = getUnitRecord(itemId, unit);
+      return [0, 1, 2].every(s => rec[s]);
+    }
+
+    function isItemFullyComplete(item) {
+      return item.units.every(u => isUnitComplete(item.id, u));
     }
 
     function editStationName() {
@@ -736,30 +890,39 @@
       renderList();
     }
 
+    function selectCardUnit(itemId, unit) {
+      state.selectedUnitByItem[itemId] = unit;
+      renderList();
+    }
+
     function renderList() {
       document.getElementById("stationTitle").textContent = state.station;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      let doneItems = 0;
+
+      let totalUnits = 0;
+      let doneUnits = 0;
       let totalPhotos = 0;
 
       state.items.forEach(it => {
-        const rec = state.records[it.id] || {};
-        const count = [0, 1, 2].filter(s => rec[s]).length;
-        totalPhotos += count;
-        if (count === 3) doneItems++;
+        it.units.forEach(u => {
+          totalUnits++;
+          const rec = getUnitRecord(it.id, u);
+          const c = [0, 1, 2].filter(s => rec[s]).length;
+          totalPhotos += c;
+          if (c === 3) doneUnits++;
+        });
       });
 
-      document.getElementById("doneCount").textContent = doneItems;
-      document.getElementById("totalCount").textContent = state.items.length;
+      document.getElementById("doneUnitsCount").textContent = doneUnits;
+      document.getElementById("totalUnitsCount").textContent = totalUnits;
       document.getElementById("photoCount").textContent = totalPhotos;
 
       const filtered = state.items.filter(it => {
         if (state.activeGroup !== "Tất cả" && it.group !== state.activeGroup) return false;
         if (q && !it.id.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q)) return false;
-        const rec = state.records[it.id] || {};
-        const count = [0, 1, 2].filter(s => rec[s]).length;
-        if (state.statusFilter === "done" && count < 3) return false;
-        if (state.statusFilter === "pending" && count === 3) return false;
+        const fullDone = isItemFullyComplete(it);
+        if (state.statusFilter === "done" && !fullDone) return false;
+        if (state.statusFilter === "pending" && fullDone) return false;
         return true;
       });
 
@@ -770,23 +933,49 @@
       }
 
       listEl.innerHTML = filtered.map(it => {
-        const rec = state.records[it.id] || {};
-        const isAllDone = [0, 1, 2].every(s => rec[s]);
+        const activeUnit = (state.selectedUnitByItem[it.id] && it.units.includes(state.selectedUnitByItem[it.id]))
+          ? state.selectedUnitByItem[it.id]
+          : it.units[0];
+        const doneSubCount = it.units.filter(u => isUnitComplete(it.id, u)).length;
+        const fullDone = doneSubCount === it.units.length;
+        const rec = getUnitRecord(it.id, activeUnit);
+
+        const unitPillsHtml = it.units.length > 1 ? `
+          <div class="subunit-pills">
+            ${it.units.map(u => {
+              const uRec = getUnitRecord(it.id, u);
+              const uCnt = [0, 1, 2].filter(s => uRec[s]).length;
+              const uDone = uCnt === 3;
+              return `
+                <button class="sub-pill ${activeUnit === u ? 'active' : ''} ${uDone ? 'sub-done' : ''}"
+                        onclick="selectCardUnit('${it.id}', '${u}')">
+                  ${u} (${uCnt}/3)${uDone ? ' ✓' : ''}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        ` : "";
+
         return `
-          <div class="card ${isAllDone ? 'done' : ''}">
+          <div class="card ${fullDone ? 'done' : ''}">
             <div class="card-header">
               <div>
                 <span class="item-code">${it.id}</span>
                 <span class="item-group-tag">${it.group}</span>
                 <div class="item-title">${it.name}</div>
               </div>
-              ${isAllDone ? '<span style="color:#10b981; font-weight:700; font-size:12px;">✓ Đủ 3/3</span>' : ''}
+              <span class="unit-progress-badge ${fullDone ? 'complete' : ''}">
+                ${it.units.length > 1 ? `${doneSubCount}/${it.units.length} làn` : `${[0,1,2].filter(s => rec[s]).length}/3 ảnh`}${fullDone ? ' ✓' : ''}
+              </span>
             </div>
+
+            ${unitPillsHtml}
+
             <div class="stage-grid">
               ${[0, 1, 2].map(s => {
                 const entry = rec[s];
                 return `
-                  <button class="stage-btn ${entry ? 'captured' : ''}" onclick="openCamera('${it.id}', ${s})">
+                  <button class="stage-btn ${entry ? 'captured' : ''}" onclick="openCamera('${it.id}', '${activeUnit}', ${s})">
                     <span>${entry ? '✓ ' : ''}${STAGES[s].label}</span>
                     ${entry && entry.thumb ? `<img class="stage-thumb" src="${entry.thumb}" alt="thumb" />` : ''}
                   </button>
@@ -798,20 +987,118 @@
       }).join("");
     }
 
+    // Summary Drill-Down Modal
+    function openSummaryModal() {
+      document.getElementById("sumStationName").textContent = state.station;
+      renderSummaryContent("done");
+      document.getElementById("summaryModal").classList.remove("hidden");
+    }
+
+    function closeSummaryModal() {
+      document.getElementById("summaryModal").classList.add("hidden");
+    }
+
+    function jumpToItemFromSummary(itemId, unit) {
+      closeSummaryModal();
+      state.activeGroup = "Tất cả";
+      state.statusFilter = "all";
+      state.selectedUnitByItem[itemId] = unit;
+      document.getElementById("searchInput").value = itemId;
+      document.querySelectorAll(".status-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+      renderTabs();
+      renderList();
+    }
+
+    function renderSummaryContent(mode) {
+      document.getElementById("sumTabDone").classList.toggle("active", mode === "done");
+      document.getElementById("sumTabPartial").classList.toggle("active", mode === "partial");
+      document.getElementById("sumTabAll").classList.toggle("active", mode === "all");
+
+      let totalUnits = 0;
+      let doneUnits = 0;
+      state.items.forEach(it => {
+        it.units.forEach(u => {
+          totalUnits++;
+          if (isUnitComplete(it.id, u)) doneUnits++;
+        });
+      });
+      document.getElementById("sumOverviewText").textContent = `Đã hoàn thành ${doneUnits}/${totalUnits} đầu mục chi tiết`;
+
+      const groupNames = GROUPS.filter(g => g !== "Tất cả");
+      let html = "";
+
+      groupNames.forEach(gName => {
+        const groupItems = state.items.filter(it => it.group === gName);
+        let groupTotalUnits = 0;
+        let groupDoneUnits = 0;
+        const rowsHtml = [];
+
+        groupItems.forEach(it => {
+          it.units.forEach(u => {
+            groupTotalUnits++;
+            if (isUnitComplete(it.id, u)) groupDoneUnits++;
+          });
+
+          const unitBadges = [];
+          it.units.forEach(u => {
+            const rec = getUnitRecord(it.id, u);
+            const cnt = [0, 1, 2].filter(s => rec[s]).length;
+            if (mode === "done" && cnt === 3) {
+              unitBadges.push(`<span class="mini-badge done" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? 'Đủ 3/3 ảnh ✓' : u + ' (3/3) ✓'}</span>`);
+            } else if (mode === "partial" && cnt > 0 && cnt < 3) {
+              unitBadges.push(`<span class="mini-badge partial" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? 'Mới chụp ' + cnt + '/3' : u + ' (' + cnt + '/3)'}</span>`);
+            } else if (mode === "all" && cnt > 0) {
+              const cls = cnt === 3 ? "done" : "partial";
+              unitBadges.push(`<span class="mini-badge ${cls}" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? cnt + '/3 ảnh' : u + ' (' + cnt + '/3)'}${cnt === 3 ? ' ✓' : ''}</span>`);
+            }
+          });
+
+          if (unitBadges.length > 0) {
+            rowsHtml.push(`
+              <div class="summary-item-row">
+                <div><strong>${it.id}</strong> · ${it.name}</div>
+                <div class="summary-sub-badges">${unitBadges.join("")}</div>
+              </div>
+            `);
+          }
+        });
+
+        if (rowsHtml.length > 0 || mode === "all") {
+          html += `
+            <div class="summary-group">
+              <div class="summary-group-head">
+                <span>${gName}</span>
+                <span style="color:${groupDoneUnits === groupTotalUnits ? '#34d399' : '#f8fafc'}">${groupDoneUnits}/${groupTotalUnits} xong</span>
+              </div>
+              ${rowsHtml.length > 0 ? rowsHtml.join("") : '<div style="font-size:12px; color:#94a3b8;">Chưa có ảnh chụp nào trong nhóm này.</div>'}
+            </div>
+          `;
+        }
+      });
+
+      if (!html) {
+        html = `<div style="text-align:center; color:#94a3b8; padding:24px 10px; font-size:13px;">
+          ${mode === 'done' ? 'Chưa có hạng mục nào hoàn thành đủ 3/3 ảnh.' : 'Không có hạng mục nào đang chụp dở.'}
+        </div>`;
+      }
+
+      document.getElementById("summaryBody").innerHTML = html;
+    }
+
     // Camera Flow
-    function openCamera(itemId, stageIdx) {
+    function openCamera(itemId, unit, stageIdx) {
       const item = state.items.find(x => x.id === itemId);
       if (!item) return;
       state.currentItem = item;
+      state.currentUnit = (unit && item.units.includes(unit)) ? unit : item.units[0];
       state.currentStage = stageIdx;
       state.fallbackImgObj = null;
 
-      // Auto suggest lane based on group
-      if (item.group === "Nhà điều hành" || item.group === "Cáp & Chống sét") {
-        state.currentLane = "Chung";
-      } else if (!state.currentLane) {
-        state.currentLane = "Làn 1";
-      }
+      const laneRow = document.getElementById("laneSelector");
+      laneRow.innerHTML = item.units.map(u => {
+        const uDone = isUnitComplete(item.id, u);
+        return `<button class="seg-btn lane" data-unit="${u}" onclick="selectUnit('${u}')">${u}${uDone ? ' ✓' : ''}</button>`;
+      }).join("");
 
       document.getElementById("fallbackPreviewImg").classList.add("hidden");
       document.getElementById("videoEl").classList.remove("hidden");
@@ -832,24 +1119,32 @@
       syncCameraUI();
     }
 
-    function selectLane(lane) {
-      state.currentLane = lane;
+    function selectUnit(unit) {
+      state.currentUnit = unit;
+      state.selectedUnitByItem[state.currentItem.id] = unit;
       syncCameraUI();
     }
 
     function syncCameraUI() {
       const it = state.currentItem;
-      document.getElementById("camSubHeader").textContent = `${state.station} • ${it.group}`;
+      document.getElementById("camSubHeader").textContent = `${state.station} • ${it.group} • ${state.currentUnit}`;
       document.getElementById("camItemTitle").textContent = `${it.id} - ${it.name}`;
 
       document.querySelectorAll("#stageSelector .seg-btn").forEach(btn => {
-        btn.classList.toggle("active", Number(btn.dataset.stage) === state.currentStage);
-      });
-      document.querySelectorAll("#laneSelector .seg-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.lane === state.currentLane);
+        const sIdx = Number(btn.dataset.stage);
+        const rec = getUnitRecord(it.id, state.currentUnit);
+        btn.classList.toggle("active", sIdx === state.currentStage);
+        btn.textContent = `${rec[sIdx] ? '✓ ' : ''}${STAGES[sIdx].label}`;
       });
 
-      document.getElementById("shutterBtn").textContent = `📸 CHỤP: ${STAGES[state.currentStage].tag}`;
+      document.querySelectorAll("#laneSelector .seg-btn").forEach(btn => {
+        const u = btn.dataset.unit;
+        const uDone = isUnitComplete(it.id, u);
+        btn.classList.toggle("active", u === state.currentUnit);
+        btn.textContent = `${u}${uDone ? ' ✓' : ''}`;
+      });
+
+      document.getElementById("shutterBtn").textContent = `📸 CHỤP: ${STAGES[state.currentStage].tag} (${state.currentUnit})`;
       updateWatermarkPreview();
     }
 
@@ -970,7 +1265,7 @@
       const now = formatNow().display;
       const note = document.getElementById("extraNoteInput").value.trim();
 
-      const line1 = `${state.station} • ${it.group} • ${state.currentLane}`;
+      const line1 = `${state.station} • ${it.group} • ${state.currentUnit}`;
       const line2 = `${it.id} - ${it.name} [${stg.tag}]`;
       let line3 = now;
       if (state.gpsEnabled && state.gpsText) line3 += ` | GPS: ${state.gpsText}`;
@@ -983,7 +1278,7 @@
       if (!state.currentItem) return;
       const lines = getWatermarkLines();
       document.getElementById("wmLine1").textContent = lines[0];
-      document.getElementById("wmLine2").textContent = lines.slice(1).join(" • ");
+      document.getElementById("wmLine2").textContent = lines[1];
       document.getElementById("wmLine3").textContent = lines[2] + (lines[3] ? ` | ${lines[3]}` : "");
     }
 
@@ -1036,7 +1331,6 @@
       const ctx = canvas.getContext("2d");
       ctx.drawImage(source, 0, 0, w, h);
 
-      // Draw Watermark
       const scaleFactors = [0.021, 0.026, 0.032];
       const baseFont = Math.max(16, Math.round(Math.min(w, h) * scaleFactors[state.fontSizeIndex]));
       const lineHeight = Math.round(baseFont * 1.38);
@@ -1060,7 +1354,6 @@
       ctx.roundRect(pad, boxY, maxBoxWidth, boxHeight, Math.round(baseFont * 0.45));
       ctx.fill();
 
-      // Accent bar
       ctx.fillStyle = "#f59e0b";
       const barW = Math.max(5, Math.round(baseFont * 0.22));
       const barX = state.alignRight ? (pad + maxBoxWidth - barW) : pad;
@@ -1076,11 +1369,10 @@
         ctx.fillText(item.text, textX, y);
       });
 
-      // Build file name
       const it = state.currentItem;
       const stg = STAGES[state.currentStage];
       const ts = formatNow().file;
-      const fileName = `${slugify(state.station)}_${slugify(it.id)}_${slugify(state.currentLane)}_${stg.slug}_${ts}.jpg`;
+      const fileName = `${slugify(state.station)}_${slugify(it.id)}_${slugify(state.currentUnit)}_${stg.slug}_${ts}.jpg`;
 
       state.lastFileName = fileName;
       state.lastDataUrl = canvas.toDataURL("image/jpeg", 0.92);
@@ -1088,9 +1380,23 @@
       canvas.toBlob(blob => {
         state.lastBlob = blob;
         saveRecordThumbnail(canvas);
+        syncCameraUI();
         document.getElementById("resultFileName").textContent = fileName;
         document.getElementById("resultImg").src = state.lastDataUrl;
-        document.getElementById("nextStageBtn").style.display = state.currentStage < 2 ? "block" : "none";
+
+        const nextBtn = document.getElementById("nextStageBtn");
+        if (state.currentStage < 2) {
+          nextBtn.style.display = "block";
+          nextBtn.textContent = `Sang ${STAGES[state.currentStage + 1].label} →`;
+        } else {
+          const curIdx = it.units.indexOf(state.currentUnit);
+          if (curIdx >= 0 && curIdx < it.units.length - 1) {
+            nextBtn.style.display = "block";
+            nextBtn.textContent = `Sang ${it.units[curIdx + 1]} (Trước làm) →`;
+          } else {
+            nextBtn.style.display = "none";
+          }
+        }
         document.getElementById("resultModal").classList.remove("hidden");
       }, "image/jpeg", 0.92);
     }
@@ -1103,10 +1409,11 @@
       const thumbUrl = thumbCanvas.toDataURL("image/jpeg", 0.65);
 
       const id = state.currentItem.id;
+      const unit = state.currentUnit;
       if (!state.records[id]) state.records[id] = {};
-      state.records[id][state.currentStage] = {
+      if (!state.records[id][unit]) state.records[id][unit] = {};
+      state.records[id][unit][state.currentStage] = {
         done: true,
-        lane: state.currentLane,
         time: formatNow().display,
         thumb: thumbUrl
       };
@@ -1145,10 +1452,18 @@
 
     function goNextStage() {
       closeResultModal();
+      const it = state.currentItem;
       if (state.currentStage < 2) {
         selectStage(state.currentStage + 1);
       } else {
-        closeCamera();
+        const curIdx = it.units.indexOf(state.currentUnit);
+        if (curIdx >= 0 && curIdx < it.units.length - 1) {
+          state.currentUnit = it.units[curIdx + 1];
+          state.selectedUnitByItem[it.id] = state.currentUnit;
+          selectStage(0);
+        } else {
+          closeCamera();
+        }
       }
     }
 
@@ -1161,10 +1476,14 @@
     }
     function saveNewItem() {
       const group = document.getElementById("newItemGroup").value;
+      const splitMode = document.getElementById("newItemSplitMode").value;
       const code = document.getElementById("newItemCode").value.trim() || `BS.${state.items.length + 1}`;
       const name = document.getElementById("newItemName").value.trim();
       if (!name) return alert("Vui lòng nhập tên thiết bị / hạng mục.");
-      state.items.push({ id: code, group, name });
+      let units = SINGLE_UNIT;
+      if (splitMode === "glm_4") units = LANES_GLM_4;
+      if (splitMode === "out_2") units = LANES_OUT_2;
+      state.items.push({ id: code, group, name, units });
       saveState();
       document.getElementById("newItemCode").value = "";
       document.getElementById("newItemName").value = "";
@@ -1173,14 +1492,13 @@
     }
 
     function confirmReset() {
-      if (confirm("Xóa toàn bộ dấu tích và ảnh thu nhỏ đã chụp để bắt đầu đợt bảo dưỡng mới? (Danh sách 52 thiết bị vẫn được giữ nguyên)")) {
+      if (confirm("Xóa toàn bộ dấu tích và ảnh thu nhỏ đã chụp để bắt đầu đợt bảo dưỡng mới?")) {
         state.records = {};
         saveState();
         renderList();
       }
     }
 
-    // Init
     renderTabs();
     renderList();
   </script>
