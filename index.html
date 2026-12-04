@@ -24,7 +24,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
-      padding-bottom: 28px;
+      padding-bottom: 32px;
     }
     button, input, select { font-family: inherit; }
     .hidden { display: none !important; }
@@ -73,31 +73,42 @@
     }
     .stats-pill strong { color: #34d399; }
 
-    /* Search & Filter */
+    /* Search & Action Row */
     .search-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-top: 10px;
     }
     .search-input {
       flex: 1;
+      min-width: 0;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 14px;
+      padding: 9px 10px;
+      font-size: 13.5px;
     }
     .btn-icon {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 0 11px;
-      font-size: 13px;
+      padding: 0 10px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .btn-zip {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      font-weight: 700;
     }
 
     /* Group Tabs */
@@ -225,8 +236,8 @@
       border: 1px solid var(--border);
       color: var(--text-muted);
       border-radius: 8px;
-      padding: 5px 6px;
-      font-size: 11px;
+      padding: 6px 6px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -251,7 +262,13 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
+    .stage-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
     .stage-btn {
+      width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -269,13 +286,33 @@
       border-color: var(--success);
       color: #6ee7b7;
       background: rgba(16, 185, 129, 0.12);
+      padding-bottom: 6px;
     }
     .stage-thumb {
       width: 100%;
-      height: 44px;
+      height: 46px;
       object-fit: cover;
       border-radius: 6px;
       margin-top: 2px;
+    }
+    .stage-del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.5);
     }
 
     /* Camera View */
@@ -362,7 +399,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      max-height: 48vh;
+      max-height: 46vh;
       background: #090d16;
       display: flex;
       align-items: center;
@@ -409,7 +446,7 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .note-input {
       width: 100%;
@@ -439,6 +476,11 @@
     .opt-pill.on {
       border-color: var(--success);
       color: #6ee7b7;
+    }
+    .opt-pill.danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
     }
     .shutter-btn {
       width: 100%;
@@ -488,13 +530,19 @@
       gap: 8px;
       margin-top: 8px;
     }
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
     .btn-primary {
       background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 11px;
-      font-size: 13.5px;
+      padding: 11px 8px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -503,9 +551,19 @@
       color: #064e3b;
       border: none;
       border-radius: 10px;
-      padding: 11px;
-      font-size: 13.5px;
+      padding: 11px 8px;
+      font-size: 13px;
       font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
     }
     .btn-secondary {
@@ -513,8 +571,8 @@
       color: var(--text);
       border: none;
       border-radius: 10px;
-      padding: 10px;
-      font-size: 13px;
+      padding: 10px 8px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -528,9 +586,9 @@
     }
     .save-hint {
       font-size: 11.5px;
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
       border-radius: 8px;
       padding: 6px 9px;
       margin-bottom: 6px;
@@ -601,7 +659,8 @@
         </button>
       </div>
       <div class="search-row">
-        <input type="text" id="searchInput" class="search-input" placeholder="Tìm mã (I.1.1, II.12) hoặc tên thiết bị..." oninput="renderList()" />
+        <input type="text" id="searchInput" class="search-input" placeholder="Tìm mã (I.1.1, II.12) hoặc tên..." oninput="renderList()" />
+        <button class="btn-icon btn-zip" id="exportZipBtn" onclick="exportAllZip()" title="Tải toàn bộ ảnh đã chụp thành 1 file ZIP">📦 Xuất ZIP</button>
         <button class="btn-icon" onclick="openAddModal()">+ Mục</button>
         <button class="btn-icon" onclick="confirmReset()">Reset</button>
       </div>
@@ -653,7 +712,7 @@
       </div>
 
       <div class="watermark-preview" id="wmPreview">
-        <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn 1 (Vào)</div>
+        <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn Vào</div>
         <div class="wm-l2" id="wmLine2">I.1.1 - Hệ thống thiết bị đọc thẻ RFID [TRƯỚC KHI LÀM]</div>
         <div class="wm-l3" id="wmLine3">04/12/2026 20:23:00</div>
       </div>
@@ -666,6 +725,7 @@
         <button class="opt-pill" id="sizeToggleBtn" onclick="cycleFontSize()">Cỡ chữ: Vừa</button>
         <button class="opt-pill" id="alignToggleBtn" onclick="toggleAlign()">Căn: Trái</button>
         <button class="opt-pill" onclick="triggerFileInput()">🖼 Thư viện</button>
+        <button class="opt-pill danger hidden" id="camDeleteStageBtn" onclick="deleteCurrentStagePhoto()">🗑 Xóa ảnh bước này</button>
       </div>
       <input type="file" id="hiddenFileInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelected(event)" />
       <button class="shutter-btn" id="shutterBtn" onclick="capturePhoto()">📸 CHỤP: TRƯỚC KHI LÀM</button>
@@ -681,14 +741,15 @@
       </div>
       <div class="file-name-tag" id="resultFileName" style="margin-top:8px;"></div>
       <img id="resultImg" class="result-img" alt="Kết quả" />
-      <div class="save-hint">💡 Trên iPhone: Bấm <b>Lưu vào Ảnh</b> (hoặc nhấn giữ trực tiếp lên ảnh → <b>Lưu vào Ảnh</b>)</div>
+      <div class="save-hint">✅ Đã lưu tự động vào kho ZIP! Cuối buổi bấm <b>📦 Xuất ZIP</b> ở trang chính để tải hết 1 lần.</div>
       <div class="btn-row">
         <button class="btn-primary" onclick="shareOrSaveImage()">📤 Lưu vào Ảnh / Chia sẻ</button>
-        <button class="btn-success" onclick="downloadFileBlob()">⬇ Tải file về Tệp</button>
+        <button class="btn-success" onclick="downloadFileBlob()">⬇ Tải lẻ về Tệp</button>
       </div>
-      <div class="btn-row">
-        <button class="btn-secondary" onclick="closeResultModal()">Chụp lại bước này</button>
-        <button class="btn-secondary" id="nextStageBtn" onclick="goNextStage()">Sang bước tiếp →</button>
+      <div class="btn-row-3">
+        <button class="btn-danger" onclick="deleteJustCapturedPhoto()">🗑 Xóa ảnh này</button>
+        <button class="btn-secondary" onclick="closeResultModal()">Chụp lại</button>
+        <button class="btn-secondary" id="nextStageBtn" onclick="goNextStage()">Bước tiếp →</button>
       </div>
     </div>
   </div>
@@ -702,6 +763,10 @@
           <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="sumOverviewText">Đã hoàn thành 0/0 hạng mục</div>
         </div>
         <button class="btn-icon" style="padding:5px 10px;" onclick="closeSummaryModal()">✕</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <button class="btn-success" style="width:100%;" onclick="closeSummaryModal(); exportAllZip();">📦 Xuất file ZIP toàn bộ ảnh đã chụp</button>
       </div>
 
       <div class="status-bar" style="padding:10px 0 4px;">
@@ -729,8 +794,8 @@
         </select>
         <select id="newItemSplitMode" class="note-input">
           <option value="single">Dùng chung (1 bộ 3 ảnh - không chia làn)</option>
-          <option value="glm_4">4 làn GLM: Làn 1,2 (Vào) & Làn 3,4 (Ra)</option>
-          <option value="out_2">2 làn đảo: Làn 3 (Ra), Làn 4 (Ra)</option>
+          <option value="glm_2">Giá long môn: Làn Vào & Làn Ra</option>
+          <option value="out_2">Đảo thu phí: Làn 3 (Ra) & Làn 4 (Ra)</option>
         </select>
         <input type="text" id="newItemCode" class="note-input" placeholder="Mã hạng mục (VD: II.16)" />
         <input type="text" id="newItemName" class="note-input" placeholder="Tên thiết bị / công việc cần chụp..." />
@@ -745,32 +810,32 @@
   <canvas id="renderCanvas" class="hidden"></canvas>
 
   <script>
-    // Cấu hình làn chuẩn theo thực tế Trạm QL12A:
-    // - Giá long môn (I.1, II.4): 4 làn (Làn 1, 2 Vào; Làn 3, 4 Ra)
-    // - Đảo thu phí (I.2, II.6): trừ I.2.6 (Còi đèn cảnh báo - chung), các mục còn lại ở Làn 3 (Ra) và Làn 4 (Ra)
-    // - Cabin thu phí (I.3): không chia làn (SINGLE_UNIT - 1 bộ 3 ảnh)
-    const LANES_GLM_4 = ["Làn 1 (Vào)", "Làn 2 (Vào)", "Làn 3 (Ra)", "Làn 4 (Ra)"];
+    // Cấu hình làn theo yêu cầu thực tế Trạm QL12A:
+    // - Giá long môn (I.1, II.4): gom thành 2 hướng Làn Vào & Làn Ra
+    // - Đảo thu phí (I.2, II.6): Làn 3 (Ra) & Làn 4 (Ra); riêng I.2.6 (Còi đèn) và I.2.8 (Khung chống va cabin và chống va đầu đảo) không chia làn 3 & 4
+    // - Cabin thu phí (I.3): không chia làn
+    const LANES_GLM_2 = ["Làn Vào", "Làn Ra"];
     const LANES_OUT_2 = ["Làn 3 (Ra)", "Làn 4 (Ra)"];
     const SINGLE_UNIT = ["Chung"];
 
     const DEFAULT_ITEMS = [
-      // I.1 Giá long môn (14 mục - 4 làn: 1,2 Vào; 3,4 Ra)
-      { id: "I.1.1", group: "Giá long môn", name: "Hệ thống thiết bị đọc thẻ RFID + giá treo", units: LANES_GLM_4 },
-      { id: "I.1.2", group: "Giá long môn", name: "Thiết bị chuyển mạch cho đầu đọc dự phòng", units: LANES_GLM_4 },
-      { id: "I.1.3", group: "Giá long môn", name: "Cảm biến laser phát hiện xe và giá treo", units: LANES_GLM_4 },
-      { id: "I.1.4", group: "Giá long môn", name: "Camera quan sát toàn cảnh (thẻ nhớ 128GB)", units: LANES_GLM_4 },
-      { id: "I.1.5", group: "Giá long môn", name: "Camera quan sát biển số xe", units: LANES_GLM_4 },
-      { id: "I.1.6", group: "Giá long môn", name: "Camera quan sát làn xe (thẻ nhớ 128GB)", units: LANES_GLM_4 },
-      { id: "I.1.7", group: "Giá long môn", name: "Đèn báo tình trạng làn", units: LANES_GLM_4 },
-      { id: "I.1.8", group: "Giá long môn", name: "Tủ điều khiển ETC", units: LANES_GLM_4 },
-      { id: "I.1.9", group: "Giá long môn", name: "Thiết bị chuyển mạch, hộp phối quang, định tuyến mạng", units: LANES_GLM_4 },
-      { id: "I.1.10", group: "Giá long môn", name: "Mô-đun SFP quang Single mode Gbps", units: LANES_GLM_4 },
-      { id: "I.1.11", group: "Giá long môn", name: "Thiết bị chuyển đổi tín hiệu I/O sang Ethernet", units: LANES_GLM_4 },
-      { id: "I.1.12", group: "Giá long môn", name: "Giá treo ăng ten RFID", units: LANES_GLM_4 },
-      { id: "I.1.13", group: "Giá long môn", name: "Tủ chứa thiết bị đọc RFID", units: LANES_GLM_4 },
-      { id: "I.1.14", group: "Giá long môn", name: "Giá treo cảm biến laser", units: LANES_GLM_4 },
+      // I.1 Giá long môn (14 mục - gom thành Làn Vào & Làn Ra)
+      { id: "I.1.1", group: "Giá long môn", name: "Hệ thống thiết bị đọc thẻ RFID + giá treo", units: LANES_GLM_2 },
+      { id: "I.1.2", group: "Giá long môn", name: "Thiết bị chuyển mạch cho đầu đọc dự phòng", units: LANES_GLM_2 },
+      { id: "I.1.3", group: "Giá long môn", name: "Cảm biến laser phát hiện xe và giá treo", units: LANES_GLM_2 },
+      { id: "I.1.4", group: "Giá long môn", name: "Camera quan sát toàn cảnh (thẻ nhớ 128GB)", units: LANES_GLM_2 },
+      { id: "I.1.5", group: "Giá long môn", name: "Camera quan sát biển số xe", units: LANES_GLM_2 },
+      { id: "I.1.6", group: "Giá long môn", name: "Camera quan sát làn xe (thẻ nhớ 128GB)", units: LANES_GLM_2 },
+      { id: "I.1.7", group: "Giá long môn", name: "Đèn báo tình trạng làn", units: LANES_GLM_2 },
+      { id: "I.1.8", group: "Giá long môn", name: "Tủ điều khiển ETC", units: LANES_GLM_2 },
+      { id: "I.1.9", group: "Giá long môn", name: "Thiết bị chuyển mạch, hộp phối quang, định tuyến mạng", units: LANES_GLM_2 },
+      { id: "I.1.10", group: "Giá long môn", name: "Mô-đun SFP quang Single mode Gbps", units: LANES_GLM_2 },
+      { id: "I.1.11", group: "Giá long môn", name: "Thiết bị chuyển đổi tín hiệu I/O sang Ethernet", units: LANES_GLM_2 },
+      { id: "I.1.12", group: "Giá long môn", name: "Giá treo ăng ten RFID", units: LANES_GLM_2 },
+      { id: "I.1.13", group: "Giá long môn", name: "Tủ chứa thiết bị đọc RFID", units: LANES_GLM_2 },
+      { id: "I.1.14", group: "Giá long môn", name: "Giá treo cảm biến laser", units: LANES_GLM_2 },
 
-      // I.2 Đảo thu phí (8 mục - trừ I.2.6 Còi đèn cảnh báo dùng chung, còn lại ở Làn 3 & Làn 4)
+      // I.2 Đảo thu phí (8 mục - trừ I.2.6 Còi đèn cảnh báo & I.2.8 Khung chống va cabin dùng chung)
       { id: "I.2.1", group: "Đảo thu phí", name: "Barrier tự động", units: LANES_OUT_2 },
       { id: "I.2.2", group: "Đảo thu phí", name: "Vòng từ", units: LANES_OUT_2 },
       { id: "I.2.3", group: "Đảo thu phí", name: "Đèn tín hiệu giao thông", units: LANES_OUT_2 },
@@ -778,7 +843,7 @@
       { id: "I.2.5", group: "Đảo thu phí", name: "Trụ gắn bảng báo điện tử và camera", units: LANES_OUT_2 },
       { id: "I.2.6", group: "Đảo thu phí", name: "Còi đèn cảnh báo", units: SINGLE_UNIT },
       { id: "I.2.7", group: "Đảo thu phí", name: "Cabin thu phí", units: LANES_OUT_2 },
-      { id: "I.2.8", group: "Đảo thu phí", name: "Khung chống va cabin và chống va đầu đảo", units: LANES_OUT_2 },
+      { id: "I.2.8", group: "Đảo thu phí", name: "Khung chống va cabin và chống va đầu đảo", units: SINGLE_UNIT },
 
       // I.3 Cabin thu phí (6 mục - không có làn)
       { id: "I.3.1", group: "Cabin thu phí", name: "Máy tính thu phí", units: SINGLE_UNIT },
@@ -806,7 +871,7 @@
       { id: "II.1", group: "Dự phòng (II)", name: "Bảo trì, bảo dưỡng Giá Long Môn", units: SINGLE_UNIT },
       { id: "II.2", group: "Dự phòng (II)", name: "Bảo dưỡng hố ga kỹ thuật", units: SINGLE_UNIT },
       { id: "II.3", group: "Dự phòng (II)", name: "Thiết bị nguồn 24VDC (Giá long môn)", units: SINGLE_UNIT },
-      { id: "II.4", group: "Dự phòng (II)", name: "Bộ PoE cho camera toàn cảnh, biển số và làn xe (GLM)", units: LANES_GLM_4 },
+      { id: "II.4", group: "Dự phòng (II)", name: "Bộ PoE cho camera toàn cảnh, biển số và làn xe (GLM)", units: LANES_GLM_2 },
       { id: "II.5", group: "Dự phòng (II)", name: "Tủ điện cho giá long môn", units: SINGLE_UNIT },
       { id: "II.6", group: "Dự phòng (II)", name: "Các tủ điện Cabin và trên đảo thu phí", units: LANES_OUT_2 },
       { id: "II.7", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch Ethernet 24 cổng (Nhà điều hành)", units: SINGLE_UNIT },
@@ -828,16 +893,237 @@
 
     const GROUPS = ["Tất cả", "Giá long môn", "Đảo thu phí", "Cabin thu phí", "Nhà điều hành", "Cáp & Chống sét", "Dự phòng (II)"];
 
+    // IndexedDB để lưu ảnh gốc chất lượng cao phục vụ xuất ZIP cuối buổi
+    const DB_NAME = "etc_maintenance_photos_db";
+    const STORE_NAME = "photos";
+
+    function openPhotoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "key" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function makePhotoKey(itemId, unit, stageIdx) {
+      return `${itemId}__${unit}__${stageIdx}`;
+    }
+
+    async function dbPutPhoto(key, fileName, blob) {
+      try {
+        const db = await openPhotoDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).put({ key, fileName, blob, createdAt: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn("IndexedDB save error:", e);
+      }
+    }
+
+    async function dbDeletePhoto(key) {
+      try {
+        const db = await openPhotoDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn("IndexedDB delete error:", e);
+      }
+    }
+
+    async function dbClearAllPhotos() {
+      try {
+        const db = await openPhotoDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn("IndexedDB clear error:", e);
+      }
+    }
+
+    async function dbGetAllPhotos() {
+      try {
+        const db = await openPhotoDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    // Bộ tạo file ZIP không nén (STORE) thuần JS - chạy offline 100%, không cần thư viện ngoài
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c;
+      }
+      return table;
+    })();
+
+    function crc32(uint8) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < uint8.length; i++) {
+        crc = CRC32_TABLE[(crc ^ uint8[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    async function buildZipBlob(entries) {
+      const encoder = new TextEncoder();
+      const fileParts = [];
+      const centralDir = [];
+      let offset = 0;
+
+      const now = new Date();
+      const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+      const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = new Uint8Array(await entry.blob.arrayBuffer());
+        const fileCrc = crc32(dataBytes);
+        const size = dataBytes.length;
+
+        const localHeader = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(localHeader);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8 flag
+        lv.setUint16(8, 0, true);      // STORE (no compression needed for JPEG)
+        lv.setUint16(10, dosTime, true);
+        lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, fileCrc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(localHeader, 30).set(nameBytes);
+
+        fileParts.push(localHeader, dataBytes);
+
+        const cdHeader = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(cdHeader);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, dosTime, true);
+        cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, fileCrc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(cdHeader, 46).set(nameBytes);
+
+        centralDir.push(cdHeader);
+        offset += localHeader.byteLength + size;
+      }
+
+      const cdSize = centralDir.reduce((sum, b) => sum + b.byteLength, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...fileParts, ...centralDir, eocd], { type: "application/zip" });
+    }
+
+    async function exportAllZip() {
+      const btn = document.getElementById("exportZipBtn");
+      const oldText = btn.textContent;
+      btn.textContent = "⏳ Đang nén...";
+      btn.disabled = true;
+
+      try {
+        const photos = await dbGetAllPhotos();
+        if (!photos.length) {
+          alert("Chưa có ảnh gốc nào trong kho để xuất ZIP. Hãy chụp ít nhất 1 ảnh trước nhé.");
+          return;
+        }
+
+        // Sắp xếp theo tên file để gọn gàng theo từng hạng mục
+        photos.sort((a, b) => a.fileName.localeCompare(b.fileName));
+        const usedNames = new Set();
+        const entries = photos.map((p, idx) => {
+          let name = p.fileName || `anh_${idx + 1}.jpg`;
+          if (usedNames.has(name)) {
+            name = name.replace(/\.jpg$/i, `_${idx + 1}.jpg`);
+          }
+          usedNames.add(name);
+          return { name, blob: p.blob };
+        });
+
+        const zipBlob = await buildZipBlob(entries);
+        const ts = formatNow().file;
+        const zipFileName = `${slugify(state.station)}_BaoDuong_ETC_${ts}.zip`;
+
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.href = url;
+        a.download = zipFileName;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 3000);
+      } catch (err) {
+        alert("Có lỗi khi tạo file ZIP: " + err.message);
+      } finally {
+        btn.textContent = oldText;
+        btn.disabled = false;
+      }
+    }
+
+    // App State
     let state = {
-      station: localStorage.getItem("etc_station_v4") || "Trạm QL12A",
-      items: JSON.parse(localStorage.getItem("etc_items_v4") || "null") || DEFAULT_ITEMS,
-      records: JSON.parse(localStorage.getItem("etc_records_v4") || "{}"),
+      station: localStorage.getItem("etc_station_v5") || "Trạm QL12A",
+      items: JSON.parse(localStorage.getItem("etc_items_v5") || "null") || DEFAULT_ITEMS,
+      records: JSON.parse(localStorage.getItem("etc_records_v5") || "{}"),
       selectedUnitByItem: {},
       activeGroup: "Tất cả",
       statusFilter: "all",
       currentItem: null,
       currentStage: 0,
-      currentUnit: "Làn 1 (Vào)",
+      currentUnit: "Làn Vào",
       facingMode: "environment",
       stream: null,
       fallbackImgObj: null,
@@ -851,12 +1137,12 @@
     };
 
     function saveState() {
-      localStorage.setItem("etc_station_v4", state.station);
-      localStorage.setItem("etc_items_v4", JSON.stringify(state.items));
+      localStorage.setItem("etc_station_v5", state.station);
+      localStorage.setItem("etc_items_v5", JSON.stringify(state.items));
       try {
-        localStorage.setItem("etc_records_v4", JSON.stringify(state.records));
+        localStorage.setItem("etc_records_v5", JSON.stringify(state.records));
       } catch (e) {
-        console.warn("Bộ nhớ trình duyệt đầy.");
+        console.warn("Bộ nhớ localStorage đầy.");
       }
     }
 
@@ -871,6 +1157,51 @@
 
     function isItemFullyComplete(item) {
       return item.units.every(u => isUnitComplete(item.id, u));
+    }
+
+    async function removeStageRecord(itemId, unit, stageIdx, skipConfirm = false) {
+      const stgLabel = STAGES[stageIdx] ? STAGES[stageIdx].label : "";
+      const unitLabel = unit === "Chung" ? "" : ` (${unit})`;
+      if (!skipConfirm && !confirm(`Xóa ảnh đã chụp của mục ${itemId}${unitLabel} - ${stgLabel}?`)) {
+        return false;
+      }
+      if (state.records[itemId] && state.records[itemId][unit]) {
+        delete state.records[itemId][unit][stageIdx];
+        if (Object.keys(state.records[itemId][unit]).length === 0) {
+          delete state.records[itemId][unit];
+        }
+        if (Object.keys(state.records[itemId]).length === 0) {
+          delete state.records[itemId];
+        }
+      }
+      saveState();
+      await dbDeletePhoto(makePhotoKey(itemId, unit, stageIdx));
+      return true;
+    }
+
+    async function deletePhotoFromCard(event, itemId, unit, stageIdx) {
+      event.stopPropagation();
+      const ok = await removeStageRecord(itemId, unit, stageIdx, false);
+      if (ok) renderList();
+    }
+
+    async function deleteCurrentStagePhoto() {
+      if (!state.currentItem) return;
+      const ok = await removeStageRecord(state.currentItem.id, state.currentUnit, state.currentStage, false);
+      if (ok) {
+        syncCameraUI();
+        renderList();
+      }
+    }
+
+    async function deleteJustCapturedPhoto() {
+      if (!state.currentItem) return;
+      const ok = await removeStageRecord(state.currentItem.id, state.currentUnit, state.currentStage, false);
+      if (ok) {
+        closeResultModal();
+        syncCameraUI();
+        renderList();
+      }
     }
 
     function editStationName() {
@@ -928,6 +1259,7 @@
       document.getElementById("doneUnitsCount").textContent = doneUnits;
       document.getElementById("totalUnitsCount").textContent = totalUnits;
       document.getElementById("photoCount").textContent = totalPhotos;
+      document.getElementById("exportZipBtn").textContent = totalPhotos > 0 ? `📦 Xuất ZIP (${totalPhotos})` : "📦 Xuất ZIP";
 
       const filtered = state.items.filter(it => {
         if (state.activeGroup !== "Tất cả" && it.group !== state.activeGroup) return false;
@@ -977,7 +1309,7 @@
                 <div class="item-title">${it.name}</div>
               </div>
               <span class="unit-progress-badge ${fullDone ? 'complete' : ''}">
-                ${it.units.length > 1 ? `${doneSubCount}/${it.units.length} làn` : `${[0,1,2].filter(s => rec[s]).length}/3 ảnh`}${fullDone ? ' ✓' : ''}
+                ${it.units.length > 1 ? `${doneSubCount}/${it.units.length} phần` : `${[0,1,2].filter(s => rec[s]).length}/3 ảnh`}${fullDone ? ' ✓' : ''}
               </span>
             </div>
 
@@ -987,10 +1319,13 @@
               ${[0, 1, 2].map(s => {
                 const entry = rec[s];
                 return `
-                  <button class="stage-btn ${entry ? 'captured' : ''}" onclick="openCamera('${it.id}', '${activeUnit}', ${s})">
-                    <span>${entry ? '✓ ' : ''}${STAGES[s].label}</span>
-                    ${entry && entry.thumb ? `<img class="stage-thumb" src="${entry.thumb}" alt="thumb" />` : ''}
-                  </button>
+                  <div class="stage-cell">
+                    <button class="stage-btn ${entry ? 'captured' : ''}" onclick="openCamera('${it.id}', '${activeUnit}', ${s})">
+                      <span>${entry ? '✓ ' : ''}${STAGES[s].label}</span>
+                      ${entry && entry.thumb ? `<img class="stage-thumb" src="${entry.thumb}" alt="thumb" />` : ''}
+                    </button>
+                    ${entry ? `<button class="stage-del-btn" onclick="deletePhotoFromCard(event, '${it.id}', '${activeUnit}', ${s})" title="Xóa ảnh này">✕</button>` : ''}
+                  </div>
                 `;
               }).join("")}
             </div>
@@ -1149,9 +1484,9 @@
       document.getElementById("camSubHeader").textContent = `${state.station} • ${it.group}${unitLabel}`;
       document.getElementById("camItemTitle").textContent = `${it.id} - ${it.name}`;
 
+      const rec = getUnitRecord(it.id, state.currentUnit);
       document.querySelectorAll("#stageSelector .seg-btn").forEach(btn => {
         const sIdx = Number(btn.dataset.stage);
-        const rec = getUnitRecord(it.id, state.currentUnit);
         btn.classList.toggle("active", sIdx === state.currentStage);
         btn.textContent = `${rec[sIdx] ? '✓ ' : ''}${STAGES[sIdx].label}`;
       });
@@ -1162,6 +1497,14 @@
         btn.classList.toggle("active", u === state.currentUnit);
         btn.textContent = `${u}${uDone ? ' ✓' : ''}`;
       });
+
+      // Hiển thị nút xóa nếu bước hiện tại đã có ảnh chụp
+      const delBtn = document.getElementById("camDeleteStageBtn");
+      if (rec[state.currentStage]) {
+        delBtn.classList.remove("hidden");
+      } else {
+        delBtn.classList.add("hidden");
+      }
 
       const btnUnit = state.currentUnit === "Chung" ? "" : ` (${state.currentUnit})`;
       document.getElementById("shutterBtn").textContent = `📸 CHỤP: ${STAGES[state.currentStage].tag}${btnUnit}`;
@@ -1399,10 +1742,13 @@
       state.lastFileName = fileName;
       state.lastDataUrl = canvas.toDataURL("image/jpeg", 0.92);
 
-      canvas.toBlob(blob => {
+      canvas.toBlob(async blob => {
         state.lastBlob = blob;
         saveRecordThumbnail(canvas);
+        await dbPutPhoto(makePhotoKey(it.id, state.currentUnit, state.currentStage), fileName, blob);
         syncCameraUI();
+        renderList();
+
         document.getElementById("resultFileName").textContent = fileName;
         document.getElementById("resultImg").src = state.lastDataUrl;
 
@@ -1414,7 +1760,7 @@
           const curIdx = it.units.indexOf(state.currentUnit);
           if (curIdx >= 0 && curIdx < it.units.length - 1) {
             nextBtn.style.display = "block";
-            nextBtn.textContent = `Sang ${it.units[curIdx + 1]} (Trước làm) →`;
+            nextBtn.textContent = `Sang ${it.units[curIdx + 1]} →`;
           } else {
             nextBtn.style.display = "none";
           }
@@ -1509,7 +1855,7 @@
       const name = document.getElementById("newItemName").value.trim();
       if (!name) return alert("Vui lòng nhập tên thiết bị / hạng mục.");
       let units = SINGLE_UNIT;
-      if (splitMode === "glm_4") units = LANES_GLM_4;
+      if (splitMode === "glm_2") units = LANES_GLM_2;
       if (splitMode === "out_2") units = LANES_OUT_2;
       state.items.push({ id: code, group, name, units });
       saveState();
@@ -1519,10 +1865,11 @@
       renderList();
     }
 
-    function confirmReset() {
-      if (confirm("Xóa toàn bộ dấu tích và ảnh thu nhỏ đã chụp để bắt đầu đợt bảo dưỡng mới?")) {
+    async function confirmReset() {
+      if (confirm("Xóa toàn bộ dấu tích và toàn bộ ảnh gốc trong kho ZIP để bắt đầu đợt bảo dưỡng mới?")) {
         state.records = {};
         saveState();
+        await dbClearAllPhotos();
         renderList();
       }
     }
