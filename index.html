@@ -291,7 +291,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
     .stage-btn.captured {
       border-color: var(--success);
@@ -299,31 +299,43 @@
       background: rgba(16, 185, 129, 0.12);
       padding-bottom: 6px;
     }
+    .stage-label-text {
+      display: block;
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-thumb-wrap {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
     .stage-thumb {
       width: 100%;
-      height: 46px;
+      height: 100%;
       object-fit: cover;
-      border-radius: 6px;
-      margin-top: 2px;
+      display: block;
     }
     .stage-del-btn {
       position: absolute;
-      top: 4px;
-      right: 4px;
+      top: 3px;
+      right: 3px;
       width: 20px;
       height: 20px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(239, 68, 68, 0.9);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(4px);
+      color: #f87171;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+      z-index: 2;
     }
 
     /* Camera View */
@@ -491,6 +503,9 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .opt-pill.on {
       border-color: var(--success);
@@ -513,6 +528,10 @@
       font-weight: 800;
       cursor: pointer;
       margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
     }
 
     /* Modals */
@@ -572,9 +591,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
       text-align: center;
       line-height: 1.2;
-      padding: 8px 5px;
+      padding: 8px 6px;
       font-size: clamp(11.5px, 3.1vw, 13px);
       word-break: break-word;
     }
@@ -702,16 +722,25 @@
     <div class="header">
       <div class="header-top">
         <button class="station-badge" onclick="editStationName()" title="Chạm để đổi tên trạm">
-          📍 <span id="stationTitle">Trạm QL12A</span> ✎
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="stationTitle">Trạm QL12A</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
         </button>
         <button class="stats-pill" onclick="openSummaryModal()" title="Bấm để xem chi tiết các mục đã hoàn thành">
-          📊 Xong: <strong id="doneUnitsCount">0</strong>/<span id="totalUnitsCount">0</span> (<span id="photoCount">0</span> ảnh) ▾
+          Xong: <strong id="doneUnitsCount">0</strong>/<span id="totalUnitsCount">0</span> (<span id="photoCount">0</span> ảnh)
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
       </div>
       <div class="search-row">
-        <input type="text" id="searchInput" class="search-input" placeholder="Tìm mã (I.1.1, II.12) hoặc tên..." oninput="renderList()" />
-        <button class="btn-icon btn-zip" id="exportZipBtn" onclick="exportAllZip()" title="Tải toàn bộ ảnh đã chụp thành 1 file ZIP">📦 Xuất ZIP</button>
-        <button class="btn-icon" onclick="openAddModal()">+ Mục</button>
+        <input type="text" id="searchInput" class="search-input" placeholder="Tìm mã hoặc tên..." oninput="renderList()" />
+        <button class="btn-icon btn-zip" id="exportZipBtn" onclick="exportAllZip()" title="Tải toàn bộ ảnh đã chụp thành 1 file ZIP">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+          <span id="exportZipLabel">Xuất ZIP</span>
+        </button>
+        <button class="btn-icon" onclick="openAddModal()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          Mục
+        </button>
         <button class="btn-icon" onclick="confirmReset()">Reset</button>
       </div>
     </div>
@@ -730,12 +759,17 @@
   <!-- CAMERA VIEW -->
   <div id="camView" class="cam-view hidden">
     <div class="cam-topbar">
-      <button class="btn-icon" style="padding:7px 10px;" onclick="closeCamera()">← Danh sách</button>
+      <button class="btn-icon" style="padding:7px 10px;" onclick="closeCamera()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        Danh sách
+      </button>
       <div class="cam-title-box">
         <div class="sub" id="camSubHeader">Trạm QL12A • Giá long môn</div>
         <div class="main" id="camItemTitle">I.1.1 - Hệ thống thiết bị đọc thẻ RFID</div>
       </div>
-      <button class="btn-icon" style="padding:7px 10px;" onclick="switchCamera()" title="Đổi camera">🔄</button>
+      <button class="btn-icon" style="padding:7px 10px;" onclick="switchCamera()" title="Đổi camera">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+      </button>
     </div>
 
     <div class="cam-selectors">
@@ -752,7 +786,9 @@
       <img id="fallbackPreviewImg" class="hidden" alt="Ảnh đã chọn" />
 
       <div id="camErrorBox" class="cam-error-box hidden">
-        <div style="font-size:28px;">📷</div>
+        <div style="color:#64748b; margin-bottom:6px;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </div>
         <strong>Không mở được Camera trực tiếp</strong>
         <p>Hãy đảm bảo bạn mở link bằng Safari (không qua Zalo) và đã bấm Cho phép Camera.</p>
         <div style="display:flex; gap:8px; justify-content:center;">
@@ -764,23 +800,38 @@
       <div class="watermark-preview" id="wmPreview">
         <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn Vào</div>
         <div class="wm-l2" id="wmLine2"></div>
-        <div class="wm-l3" id="wmLine3">🕒 04/12/2026 20:23:00</div>
+        <div class="wm-l3" id="wmLine3">04/12/2026 20:23:00</div>
         <div class="wm-l4 hidden" id="wmLine4"></div>
       </div>
     </div>
 
     <div class="cam-controls">
-      <input type="text" id="extraNoteInput" class="note-input" placeholder="Ghi chú thêm (VD: Vệ sinh bụi, siết lại cosse, đèn báo xanh...)" oninput="updateWatermarkPreview()" />
+      <input type="text" id="extraNoteInput" class="note-input" placeholder="Ghi chú thêm (VD: Vệ sinh bụi, siết lại cosse...)" oninput="updateWatermarkPreview()" />
       <div class="opts-row">
-        <button class="opt-pill" id="gpsToggleBtn" onclick="toggleGPS()">📍 Vị trí: TẮT</button>
+        <button class="opt-pill" id="gpsToggleBtn" onclick="toggleGPS()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="gpsToggleLabel">Vị trí: TẮT</span>
+        </button>
         <button class="opt-pill" id="sizeToggleBtn" onclick="cycleFontSize()">Cỡ chữ: Vừa</button>
         <button class="opt-pill" id="alignToggleBtn" onclick="toggleAlign()">Căn: Trái</button>
-        <button class="opt-pill" onclick="triggerFileInput()">🖼 Thư viện</button>
-        <button class="opt-pill on hidden" id="camViewStageBtn" onclick="previewCurrentStagePhoto()">👁 Xem ảnh đã chụp</button>
-        <button class="opt-pill danger hidden" id="camDeleteStageBtn" onclick="deleteCurrentStagePhoto()">🗑 Xóa ảnh</button>
+        <button class="opt-pill" onclick="triggerFileInput()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          Thư viện
+        </button>
+        <button class="opt-pill on hidden" id="camViewStageBtn" onclick="previewCurrentStagePhoto()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Xem ảnh
+        </button>
+        <button class="opt-pill danger hidden" id="camDeleteStageBtn" onclick="deleteCurrentStagePhoto()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          Xóa ảnh
+        </button>
       </div>
       <input type="file" id="hiddenFileInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelected(event)" />
-      <button class="shutter-btn" id="shutterBtn" onclick="capturePhoto()">📸 CHỤP: TRƯỚC KHI LÀM</button>
+      <button class="shutter-btn" id="shutterBtn" onclick="capturePhoto()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <span id="shutterLabel">CHỤP: TRƯỚC KHI LÀM</span>
+      </button>
     </div>
   </div>
 
@@ -789,18 +840,32 @@
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:15px;" id="resultModalTitle">Ảnh báo cáo đã đóng dấu</strong>
-        <button class="btn-icon" style="padding:4px 9px;" onclick="closeResultModal()">✕</button>
+        <button class="btn-icon" style="padding:5px 8px;" onclick="closeResultModal()" aria-label="Đóng">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div class="file-name-tag" id="resultFileName" style="margin-top:8px;"></div>
       <img id="resultImg" class="result-img" alt="Kết quả" />
-      <div class="save-hint" id="resultSaveHint">✅ Đã lưu tự động vào kho ZIP! Cuối buổi bấm <b>📦 Xuất ZIP</b> ở trang chính để tải hết 1 lần.</div>
+      <div class="save-hint" id="resultSaveHint">Đã lưu tự động vào kho ZIP. Cuối buổi bấm <b>Xuất ZIP</b> ở trang chính để tải toàn bộ.</div>
       <div class="btn-row">
-        <button class="btn-primary" onclick="backToMainListFromResult()">🏠 Quay lại trang chính</button>
-        <button class="btn-success" onclick="downloadFileBlob()">⬇ Tải lẻ về Tệp</button>
+        <button class="btn-primary" onclick="backToMainListFromResult()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Trang chính
+        </button>
+        <button class="btn-success" onclick="downloadFileBlob()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          Tải lẻ về Tệp
+        </button>
       </div>
       <div class="btn-row-3">
-        <button class="btn-danger" onclick="deleteJustCapturedPhoto()">🗑 Xóa ảnh này</button>
-        <button class="btn-secondary" onclick="retakeFromViewer()">📷 Chụp lại</button>
+        <button class="btn-danger" onclick="deleteJustCapturedPhoto()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          Xóa ảnh
+        </button>
+        <button class="btn-secondary" onclick="retakeFromViewer()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          Chụp lại
+        </button>
         <button class="btn-secondary" id="nextStageBtn" onclick="goNextStage()">Bước tiếp →</button>
       </div>
     </div>
@@ -814,16 +879,21 @@
           <strong style="font-size:16px;">Tiến độ chi tiết - <span id="sumStationName">Trạm QL12A</span></strong>
           <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="sumOverviewText">Đã hoàn thành 0/0 hạng mục</div>
         </div>
-        <button class="btn-icon" style="padding:5px 10px;" onclick="closeSummaryModal()">✕</button>
+        <button class="btn-icon" style="padding:5px 8px;" onclick="closeSummaryModal()" aria-label="Đóng">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
 
       <div style="margin-top:10px;">
-        <button class="btn-success" style="width:100%;" onclick="closeSummaryModal(); exportAllZip();">📦 Xuất file ZIP toàn bộ ảnh đã chụp</button>
+        <button class="btn-success" style="width:100%; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="closeSummaryModal(); exportAllZip();">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+          Xuất file ZIP toàn bộ ảnh đã chụp
+        </button>
       </div>
 
       <div class="status-bar" style="padding:10px 0 4px;">
-        <button class="status-btn active" id="sumTabDone" onclick="renderSummaryContent('done')">✓ Đã hoàn thành</button>
-        <button class="status-btn" id="sumTabPartial" onclick="renderSummaryContent('partial')">⏳ Đang làm dở</button>
+        <button class="status-btn active" id="sumTabDone" onclick="renderSummaryContent('done')">Đã hoàn thành</button>
+        <button class="status-btn" id="sumTabPartial" onclick="renderSummaryContent('partial')">Đang làm dở</button>
         <button class="status-btn" id="sumTabAll" onclick="renderSummaryContent('all')">Tất cả nhóm</button>
       </div>
 
@@ -1131,10 +1201,18 @@
       return new Blob([...fileParts, ...centralDir, eocd], { type: "application/zip" });
     }
 
+    function sanitizeFolderSegment(str) {
+      return String(str || "")
+        .replace(/[\\/:*?"<>|]/g, "-")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     async function exportAllZip() {
       const btn = document.getElementById("exportZipBtn");
-      const oldText = btn.textContent;
-      btn.textContent = "⏳ Đang nén...";
+      const lbl = document.getElementById("exportZipLabel");
+      const oldText = lbl.textContent;
+      lbl.textContent = "Đang nén...";
       btn.disabled = true;
 
       try {
@@ -1144,21 +1222,55 @@
           return;
         }
 
-        // Sắp xếp theo tên file để gọn gàng theo từng hạng mục
-        photos.sort((a, b) => a.fileName.localeCompare(b.fileName));
-        const usedNames = new Set();
+        const now = new Date();
+        const monthStr = String(now.getMonth() + 1).padStart(2, "0");
+        const yearStr = String(now.getFullYear());
+        const rootFolder = sanitizeFolderSegment(`Bảo trì bảo dưỡng tuyến - Tháng ${monthStr}-${yearStr}`);
+        const stationFolder = sanitizeFolderSegment(state.station || "Trạm QL12A");
+
+        const itemMap = new Map();
+        state.items.forEach(it => itemMap.set(it.id, it));
+
+        // Sắp xếp theo key / tên file để gọn gàng theo từng hạng mục và bước
+        photos.sort((a, b) => (a.key || a.fileName).localeCompare(b.key || b.fileName));
+        const usedPaths = new Set();
+
         const entries = photos.map((p, idx) => {
-          let name = p.fileName || `anh_${idx + 1}.jpg`;
-          if (usedNames.has(name)) {
-            name = name.replace(/\.jpg$/i, `_${idx + 1}.jpg`);
+          let baseName = p.fileName || `anh_${idx + 1}.jpg`;
+          let fullPath = `${rootFolder}/${stationFolder}/${baseName}`;
+
+          // Phân tích key dạng: `${itemId}__${unit}__${stageIdx}`
+          const parts = (p.key || "").split("__");
+          if (parts.length === 3) {
+            const [itemId, unit, stageIdxStr] = parts;
+            const stageIdx = Number(stageIdxStr);
+            const item = itemMap.get(itemId);
+            const groupFolder = sanitizeFolderSegment(item ? item.group : "Khác");
+            const itemTitle = item ? `${item.id} - ${item.name}` : itemId;
+            const itemFolder = sanitizeFolderSegment(itemTitle);
+            const stageFolder = sanitizeFolderSegment(
+              (STAGES[stageIdx] && STAGES[stageIdx].label) || `Bước ${stageIdx + 1}`
+            );
+
+            // Nếu mục có chia làn (Làn Vào / Làn Ra / Làn 3 (Ra) / Làn 4 (Ra)), thêm thư mục làn hoặc giữ gọn
+            if (unit && unit !== "Chung") {
+              const unitFolder = sanitizeFolderSegment(unit);
+              fullPath = `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${unitFolder}/${stageFolder}/${baseName}`;
+            } else {
+              fullPath = `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${stageFolder}/${baseName}`;
+            }
           }
-          usedNames.add(name);
-          return { name, blob: p.blob };
+
+          if (usedPaths.has(fullPath)) {
+            fullPath = fullPath.replace(/\.jpg$/i, `_${idx + 1}.jpg`);
+          }
+          usedPaths.add(fullPath);
+          return { name: fullPath, blob: p.blob };
         });
 
         const zipBlob = await buildZipBlob(entries);
         const ts = formatNow().file;
-        const zipFileName = `${slugify(state.station)}_BaoDuong_ETC_${ts}.zip`;
+        const zipFileName = `${slugify(state.station)}_BaoTriBaoDuong_T${monthStr}_${yearStr}_${ts}.zip`;
 
         const url = URL.createObjectURL(zipBlob);
         const a = document.createElement("a");
@@ -1174,7 +1286,7 @@
       } catch (err) {
         alert("Có lỗi khi tạo file ZIP: " + err.message);
       } finally {
-        btn.textContent = oldText;
+        lbl.textContent = oldText;
         btn.disabled = false;
       }
     }
@@ -1251,10 +1363,30 @@
       if (ok) renderList();
     }
 
+    function restoreLiveCamera() {
+      state.fallbackImgObj = null;
+      const prev = document.getElementById("fallbackPreviewImg");
+      if (prev) {
+        prev.src = "";
+        prev.classList.add("hidden");
+      }
+      const video = document.getElementById("videoEl");
+      if (video) {
+        video.classList.remove("hidden");
+      }
+      const hasLiveTrack = state.stream && state.stream.getVideoTracks().some(t => t.readyState === "live");
+      if (!hasLiveTrack) {
+        startCamera();
+      } else if (video) {
+        video.play().catch(() => startCamera());
+      }
+    }
+
     async function deleteCurrentStagePhoto() {
       if (!state.currentItem) return;
       const ok = await removeStageRecord(state.currentItem.id, state.currentUnit, state.currentStage, false);
       if (ok) {
+        restoreLiveCamera();
         syncCameraUI();
         renderList();
       }
@@ -1265,7 +1397,10 @@
       const ok = await removeStageRecord(state.currentItem.id, state.currentUnit, state.currentStage, false);
       if (ok) {
         closeResultModal();
-        syncCameraUI();
+        if (!document.getElementById("camView").classList.contains("hidden")) {
+          restoreLiveCamera();
+          syncCameraUI();
+        }
         renderList();
       }
     }
@@ -1325,7 +1460,7 @@
       document.getElementById("doneUnitsCount").textContent = doneUnits;
       document.getElementById("totalUnitsCount").textContent = totalUnits;
       document.getElementById("photoCount").textContent = totalPhotos;
-      document.getElementById("exportZipBtn").textContent = totalPhotos > 0 ? `📦 Xuất ZIP (${totalPhotos})` : "📦 Xuất ZIP";
+      document.getElementById("exportZipLabel").textContent = totalPhotos > 0 ? `Xuất ZIP (${totalPhotos})` : "Xuất ZIP";
 
       const filtered = state.items.filter(it => {
         if (state.activeGroup !== "Tất cả" && it.group !== state.activeGroup) return false;
@@ -1390,10 +1525,18 @@
                 return `
                   <div class="stage-cell">
                     <button class="stage-btn ${entry ? 'captured' : ''}" onclick="${clickAction}">
-                      <span>${entry ? '👁 ' : ''}${STAGES[s].label}</span>
-                      ${entry && entry.thumb ? `<img class="stage-thumb" src="${entry.thumb}" alt="thumb" />` : ''}
+                      <span class="stage-label-text">${STAGES[s].label}</span>
+                      ${entry && entry.thumb ? `
+                        <div class="stage-thumb-wrap">
+                          <img class="stage-thumb" src="${entry.thumb}" alt="thumb" />
+                        </div>
+                      ` : ''}
                     </button>
-                    ${entry ? `<button class="stage-del-btn" onclick="deletePhotoFromCard(event, '${it.id}', '${activeUnit}', ${s})" title="Xóa ảnh này">✕</button>` : ''}
+                    ${entry ? `
+                      <button class="stage-del-btn" onclick="deletePhotoFromCard(event, '${it.id}', '${activeUnit}', ${s})" title="Xóa ảnh này" aria-label="Xóa ảnh">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      </button>
+                    ` : ''}
                   </div>
                 `;
               }).join("")}
@@ -1579,7 +1722,7 @@
       }
 
       const btnUnit = state.currentUnit === "Chung" ? "" : ` (${state.currentUnit})`;
-      document.getElementById("shutterBtn").textContent = `📸 CHỤP: ${STAGES[state.currentStage].tag}${btnUnit}`;
+      document.getElementById("shutterLabel").textContent = `CHỤP: ${STAGES[state.currentStage].tag}${btnUnit}`;
       updateWatermarkPreview();
     }
 
@@ -1681,9 +1824,10 @@
     function toggleGPS() {
       state.gpsEnabled = !state.gpsEnabled;
       const btn = document.getElementById("gpsToggleBtn");
+      const lbl = document.getElementById("gpsToggleLabel");
       if (state.gpsEnabled) {
         btn.classList.add("on");
-        btn.textContent = "📍 Vị trí: Đang định vị...";
+        lbl.textContent = "Vị trí: Đang định vị...";
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
             async pos => {
@@ -1691,31 +1835,31 @@
               const lon = pos.coords.longitude;
               const coordStr = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
               state.gpsText = coordStr;
-              btn.textContent = "📍 Đang dịch địa chỉ...";
+              lbl.textContent = "Đang dịch địa chỉ...";
               updateWatermarkPreview();
 
               const addr = await reverseGeocode(lat, lon);
               if (state.gpsEnabled) {
                 state.gpsText = addr ? `${addr} (${coordStr})` : coordStr;
-                btn.textContent = addr ? "📍 Vị trí: BẬT" : "📍 GPS: BẬT";
+                lbl.textContent = addr ? "Vị trí: BẬT" : "GPS: BẬT";
                 updateWatermarkPreview();
               }
             },
             () => {
               state.gpsText = "Không lấy được GPS";
-              btn.textContent = "📍 GPS: Lỗi";
+              lbl.textContent = "GPS: Lỗi";
               updateWatermarkPreview();
             },
             { enableHighAccuracy: true, timeout: 10000 }
           );
         } else {
           state.gpsText = "Thiết bị không hỗ trợ GPS";
-          btn.textContent = "📍 GPS: Lỗi";
+          lbl.textContent = "GPS: Lỗi";
           updateWatermarkPreview();
         }
       } else {
         btn.classList.remove("on");
-        btn.textContent = "📍 Vị trí: TẮT";
+        lbl.textContent = "Vị trí: TẮT";
         state.gpsText = "";
         updateWatermarkPreview();
       }
@@ -1974,7 +2118,7 @@
         renderList();
 
         document.getElementById("resultModalTitle").textContent = "Ảnh báo cáo đã đóng dấu";
-        document.getElementById("resultSaveHint").innerHTML = "✅ Đã lưu tự động vào kho ZIP! Cuối buổi bấm <b>📦 Xuất ZIP</b> ở trang chính để tải hết 1 lần.";
+        document.getElementById("resultSaveHint").innerHTML = "Đã lưu tự động vào kho ZIP. Cuối buổi bấm <b>Xuất ZIP</b> ở trang chính để tải toàn bộ.";
         document.getElementById("resultFileName").textContent = fileName;
         document.getElementById("resultImg").src = state.lastDataUrl;
 
@@ -2066,6 +2210,8 @@
       closeResultModal();
       if (wasCamHidden && state.currentItem) {
         openCamera(state.currentItem.id, state.currentUnit, state.currentStage);
+      } else {
+        restoreLiveCamera();
       }
     }
 
@@ -2106,8 +2252,8 @@
       document.getElementById("resultFileName").textContent = state.lastFileName;
       document.getElementById("resultImg").src = state.lastDataUrl;
       document.getElementById("resultSaveHint").innerHTML = stored
-        ? `🕒 Chụp lúc: <b>${rec && rec.time ? rec.time : ''}</b> • Đã nằm sẵn trong kho <b>📦 Xuất ZIP</b>.`
-        : `⚠️ Chỉ còn ảnh thu nhỏ (bộ nhớ trình duyệt đã dọn ảnh gốc), hãy bấm <b>📷 Chụp lại</b> nếu cần xuất ZIP.`;
+        ? `Chụp lúc: <b>${rec && rec.time ? rec.time : ''}</b> • Đã nằm sẵn trong kho <b>Xuất ZIP</b>.`
+        : `Chỉ còn ảnh thu nhỏ (bộ nhớ trình duyệt đã dọn ảnh gốc), hãy bấm <b>Chụp lại</b> nếu cần xuất ZIP.`;
 
       const nextBtn = document.getElementById("nextStageBtn");
       if (stageIdx < 2) {
@@ -2139,6 +2285,7 @@
         if (wasCamHidden) {
           openCamera(it.id, state.currentUnit, state.currentStage + 1);
         } else {
+          restoreLiveCamera();
           selectStage(state.currentStage + 1);
         }
       } else {
@@ -2149,6 +2296,7 @@
           if (wasCamHidden) {
             openCamera(it.id, nextUnit, 0);
           } else {
+            restoreLiveCamera();
             state.currentUnit = nextUnit;
             selectStage(0);
           }
