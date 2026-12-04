@@ -429,9 +429,10 @@
       border-left: none;
       border-right: 3px solid var(--accent);
     }
-    .wm-l1 { color: #fbbf24; font-weight: 700; font-size: 12px; }
-    .wm-l2 { color: #ffffff; font-weight: 700; font-size: 12px; margin-top: 1px; }
-    .wm-l3 { color: #e2e8f0; font-size: 11px; margin-top: 2px; }
+    .wm-l1 { color: #e2e8f0; font-weight: 700; font-size: 11.5px; }
+    .wm-l2 { color: #ffffff; font-weight: 700; font-size: 12px; margin-top: 2px; }
+    .wm-l3 { color: #ffffff; font-weight: 800; font-size: 13px; margin-top: 3px; letter-spacing: 0.2px; }
+    .wm-l4 { color: #cbd5e1; font-size: 11px; margin-top: 2px; }
 
     .cam-error-box {
       padding: 20px;
@@ -713,8 +714,9 @@
 
       <div class="watermark-preview" id="wmPreview">
         <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn Vào</div>
-        <div class="wm-l2" id="wmLine2">I.1.1 - Hệ thống thiết bị đọc thẻ RFID [TRƯỚC KHI LÀM]</div>
-        <div class="wm-l3" id="wmLine3">04/12/2026 20:23:00</div>
+        <div class="wm-l2" id="wmLine2"></div>
+        <div class="wm-l3" id="wmLine3">🕒 04/12/2026 20:23:00</div>
+        <div class="wm-l4 hidden" id="wmLine4"></div>
       </div>
     </div>
 
@@ -886,9 +888,9 @@
     ];
 
     const STAGES = [
-      { label: "1. Trước làm", tag: "TRƯỚC KHI LÀM", slug: "Truoc_khi_lam" },
-      { label: "2. Trong làm", tag: "TRONG KHI LÀM", slug: "Trong_khi_lam" },
-      { label: "3. Sau làm", tag: "SAU KHI LÀM", slug: "Sau_khi_lam" }
+      { label: "1. Trước làm", tag: "TRƯỚC KHI LÀM", slug: "Truoc_khi_lam", color: "#facc15", border: "#eab308" },
+      { label: "2. Trong làm", tag: "TRONG KHI LÀM", slug: "Trong_khi_lam", color: "#38bdf8", border: "#0ea5e9" },
+      { label: "3. Sau làm", tag: "SAU KHI LÀM", slug: "Sau_khi_lam", color: "#4ade80", border: "#22c55e" }
     ];
 
     const GROUPS = ["Tất cả", "Giá long môn", "Đảo thu phí", "Cabin thu phí", "Nhà điều hành", "Cáp & Chống sét", "Dự phòng (II)"];
@@ -1622,7 +1624,7 @@
       };
     }
 
-    function getWatermarkLines() {
+    function getWatermarkData() {
       const it = state.currentItem;
       const stg = STAGES[state.currentStage];
       const now = formatNow().display;
@@ -1630,20 +1632,54 @@
 
       const unitPart = state.currentUnit === "Chung" ? "" : ` • ${state.currentUnit}`;
       const line1 = `${state.station} • ${it.group}${unitPart}`;
-      const line2 = `${it.id} - ${it.name} [${stg.tag}]`;
-      let line3 = now;
-      if (state.gpsEnabled && state.gpsText) line3 += ` | GPS: ${state.gpsText}`;
-      const lines = [line1, line2, line3];
-      if (note) lines.push(`Ghi chú: ${note}`);
-      return lines;
+      const itemTitle = `${it.id} - ${it.name} `;
+      const stageTag = `[${stg.tag}]`;
+      let timeLine = `🕒 ${now}`;
+      if (state.gpsEnabled && state.gpsText) timeLine += `  |  📍 ${state.gpsText}`;
+
+      return {
+        line1,
+        itemTitle,
+        stageTag,
+        stageColor: stg.color,
+        stageBorder: stg.border,
+        timeLine,
+        noteLine: note ? `Ghi chú: ${note}` : ""
+      };
     }
 
     function updateWatermarkPreview() {
       if (!state.currentItem) return;
-      const lines = getWatermarkLines();
-      document.getElementById("wmLine1").textContent = lines[0];
-      document.getElementById("wmLine2").textContent = lines[1];
-      document.getElementById("wmLine3").textContent = lines[2] + (lines[3] ? ` | ${lines[3]}` : "");
+      const d = getWatermarkData();
+      const box = document.getElementById("wmPreview");
+      if (state.alignRight) {
+        box.style.borderLeft = "none";
+        box.style.borderRight = `4px solid ${d.stageBorder}`;
+      } else {
+        box.style.borderRight = "none";
+        box.style.borderLeft = `4px solid ${d.stageBorder}`;
+      }
+
+      document.getElementById("wmLine1").textContent = d.line1;
+
+      const l2 = document.getElementById("wmLine2");
+      l2.innerHTML = "";
+      l2.appendChild(document.createTextNode(d.itemTitle));
+      const span = document.createElement("span");
+      span.style.color = d.stageColor;
+      span.style.fontWeight = "800";
+      span.textContent = d.stageTag;
+      l2.appendChild(span);
+
+      document.getElementById("wmLine3").textContent = d.timeLine;
+
+      const l4 = document.getElementById("wmLine4");
+      if (d.noteLine) {
+        l4.textContent = d.noteLine;
+        l4.classList.remove("hidden");
+      } else {
+        l4.classList.add("hidden");
+      }
     }
 
     setInterval(() => {
@@ -1695,42 +1731,98 @@
       const ctx = canvas.getContext("2d");
       ctx.drawImage(source, 0, 0, w, h);
 
-      const scaleFactors = [0.021, 0.026, 0.032];
-      const baseFont = Math.max(16, Math.round(Math.min(w, h) * scaleFactors[state.fontSizeIndex]));
-      const lineHeight = Math.round(baseFont * 1.38);
+      const scaleFactors = [0.022, 0.027, 0.033];
+      const baseFont = Math.max(18, Math.round(Math.min(w, h) * scaleFactors[state.fontSizeIndex]));
+      const timeFont = Math.round(baseFont * 1.24); // Ngày tháng năm & giờ to rõ hơn để nộp Cục Đường bộ
+      const noteFont = Math.round(baseFont * 0.92);
       const pad = Math.round(baseFont * 0.75);
       const maxBoxWidth = w - pad * 2;
+      const innerMaxWidth = maxBoxWidth - pad * 2;
 
-      const rawLines = getWatermarkLines();
-      const renderedLines = [];
+      const wm = getWatermarkData();
+      const blocks = [];
 
-      rawLines.forEach((txt, idx) => {
-        ctx.font = idx <= 1 ? `bold ${baseFont}px sans-serif` : `${Math.round(baseFont * 0.92)}px sans-serif`;
-        const wrapped = wrapText(ctx, txt, maxBoxWidth - pad * 2);
-        wrapped.forEach(wl => renderedLines.push({ text: wl, idx }));
+      // Dòng 1: Tên trạm & nhóm
+      ctx.font = `bold ${baseFont}px sans-serif`;
+      wrapText(ctx, wm.line1, innerMaxWidth).forEach(txt => {
+        blocks.push({ type: "station", text: txt, font: `bold ${baseFont}px sans-serif`, lh: Math.round(baseFont * 1.35) });
       });
 
-      const boxHeight = renderedLines.length * lineHeight + pad * 1.6;
+      // Dòng 2: Mã + Tên thiết bị (trắng) + [CÔNG ĐOẠN] (màu riêng theo bước)
+      ctx.font = `bold ${baseFont}px sans-serif`;
+      const fullLine2 = wm.itemTitle + wm.stageTag;
+      const wrappedL2 = wrapText(ctx, fullLine2, innerMaxWidth);
+      wrappedL2.forEach((txt, idx) => {
+        const isLast = idx === wrappedL2.length - 1;
+        blocks.push({
+          type: isLast ? "item_with_tag" : "item",
+          text: txt,
+          stageTag: wm.stageTag,
+          stageColor: wm.stageColor,
+          font: `bold ${baseFont}px sans-serif`,
+          lh: Math.round(baseFont * 1.38)
+        });
+      });
+
+      // Dòng 3: Ngày tháng năm & giờ (in đậm, cỡ chữ lớn hơn hẳn)
+      ctx.font = `bold ${timeFont}px sans-serif`;
+      wrapText(ctx, wm.timeLine, innerMaxWidth).forEach(txt => {
+        blocks.push({ type: "time", text: txt, font: `bold ${timeFont}px sans-serif`, lh: Math.round(timeFont * 1.38) });
+      });
+
+      // Dòng 4: Ghi chú (nếu có)
+      if (wm.noteLine) {
+        ctx.font = `${noteFont}px sans-serif`;
+        wrapText(ctx, wm.noteLine, innerMaxWidth).forEach(txt => {
+          blocks.push({ type: "note", text: txt, font: `${noteFont}px sans-serif`, lh: Math.round(noteFont * 1.35) });
+        });
+      }
+
+      const totalTextHeight = blocks.reduce((acc, b) => acc + b.lh, 0);
+      const boxHeight = totalTextHeight + pad * 1.5;
       const boxY = h - boxHeight - pad;
 
-      ctx.fillStyle = "rgba(15, 23, 42, 0.74)";
+      // Nền tối tăng độ tương phản khi in hoặc xem trên máy tính
+      ctx.fillStyle = "rgba(10, 15, 28, 0.80)";
       ctx.beginPath();
       ctx.roundRect(pad, boxY, maxBoxWidth, boxHeight, Math.round(baseFont * 0.45));
       ctx.fill();
 
-      ctx.fillStyle = "#f59e0b";
-      const barW = Math.max(5, Math.round(baseFont * 0.22));
+      // Thanh dọc bên cạnh đổi màu đồng bộ theo công đoạn
+      ctx.fillStyle = wm.stageBorder;
+      const barW = Math.max(6, Math.round(baseFont * 0.25));
       const barX = state.alignRight ? (pad + maxBoxWidth - barW) : pad;
       ctx.fillRect(barX, boxY, barW, boxHeight);
 
-      ctx.textAlign = state.alignRight ? "right" : "left";
-      const textX = state.alignRight ? (pad + maxBoxWidth - pad) : (pad * 2);
+      let cursorY = boxY + pad * 0.75;
+      blocks.forEach(b => {
+        ctx.font = b.font;
+        const y = cursorY + Math.round(b.lh * 0.78);
 
-      renderedLines.forEach((item, i) => {
-        ctx.font = item.idx <= 1 ? `bold ${baseFont}px sans-serif` : `${Math.round(baseFont * 0.92)}px sans-serif`;
-        ctx.fillStyle = item.idx === 0 ? "#fbbf24" : "#ffffff";
-        const y = boxY + pad + (i + 0.82) * lineHeight;
-        ctx.fillText(item.text, textX, y);
+        if (b.type === "item_with_tag" && b.text.endsWith(b.stageTag)) {
+          const prefix = b.text.slice(0, b.text.length - b.stageTag.length);
+          const prefixW = ctx.measureText(prefix).width;
+          const tagW = ctx.measureText(b.stageTag).width;
+
+          ctx.textAlign = "left";
+          let startX = state.alignRight ? (pad + maxBoxWidth - pad - (prefixW + tagW)) : (pad * 2);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(prefix, startX, y);
+
+          ctx.fillStyle = b.stageColor;
+          ctx.fillText(b.stageTag, startX + prefixW, y);
+        } else {
+          ctx.textAlign = state.alignRight ? "right" : "left";
+          const textX = state.alignRight ? (pad + maxBoxWidth - pad) : (pad * 2);
+          if (b.type === "station") ctx.fillStyle = "#cbd5e1";
+          else if (b.type === "time") ctx.fillStyle = "#ffffff";
+          else if (b.type === "note") ctx.fillStyle = "#e2e8f0";
+          else ctx.fillStyle = "#ffffff";
+          ctx.fillText(b.text, textX, y);
+        }
+
+        cursorY += b.lh;
       });
 
       const it = state.currentItem;
