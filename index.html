@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Camera Bảo Dưỡng ETC - Trạm QL12A</title>
   <style>
     :root {
@@ -24,7 +24,8 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
-      padding-bottom: 32px;
+      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
     }
     button, input, select { font-family: inherit; }
     .hidden { display: none !important; }
@@ -37,7 +38,7 @@
       background: rgba(15, 23, 42, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
     }
     .header-top {
       display: flex;
@@ -76,18 +77,28 @@
     /* Search & Action Row */
     .search-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .search-input {
-      flex: 1;
+      flex: 1 1 140px;
       min-width: 0;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
       padding: 9px 10px;
-      font-size: 13.5px;
+      font-size: 16px; /* Tránh Safari iOS tự động zoom khi chạm vào ô nhập liệu */
+    }
+    @media (max-width: 389px) {
+      .search-input {
+        flex-basis: 100%;
+      }
+      .search-row .btn-icon {
+        flex: 1;
+        min-height: 36px;
+      }
     }
     .btn-icon {
       background: var(--surface);
@@ -319,20 +330,26 @@
     .cam-view {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: -webkit-fill-available;
       z-index: 50;
       background: #000;
       display: flex;
       flex-direction: column;
       overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     .cam-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      background: rgba(15, 23, 42, 0.92);
+      padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+      background: rgba(15, 23, 42, 0.94);
       border-bottom: 1px solid var(--border);
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .cam-title-box {
       flex: 1;
@@ -398,8 +415,9 @@
     .viewport-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 46vh;
+      flex: 1 1 auto;
+      min-height: 220px;
+      max-height: 48dvh;
       background: #090d16;
       display: flex;
       align-items: center;
@@ -456,7 +474,7 @@
       color: var(--text);
       border-radius: 10px;
       padding: 9px 11px;
-      font-size: 13px;
+      font-size: 16px; /* Ngăn iOS Safari phóng to màn hình khi gõ ghi chú */
     }
     .opts-row {
       display: flex;
@@ -485,12 +503,13 @@
     }
     .shutter-btn {
       width: 100%;
+      flex-shrink: 0;
       background: var(--accent);
       color: #0f172a;
       border: none;
       border-radius: 14px;
-      padding: 14px;
-      font-size: 15px;
+      padding: 13px 10px;
+      font-size: clamp(13.5px, 3.8vw, 15px);
       font-weight: 800;
       cursor: pointer;
       margin-top: auto;
@@ -500,42 +519,72 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100dvh;
       z-index: 60;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.86);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+      overflow: hidden;
     }
     .modal-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 460px;
-      padding: 14px;
-      max-height: 90vh;
+      max-width: 440px;
+      padding: 12px;
+      max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
     }
     .result-img {
       width: 100%;
+      max-height: 44dvh;
+      object-fit: contain;
+      background: #090d16;
       border-radius: 10px;
       border: 1px solid var(--border);
-      margin: 10px 0;
+      margin: 8px 0;
       display: block;
       -webkit-touch-callout: default;
     }
     .btn-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 7px;
     }
     .btn-row-3 {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 7px;
+    }
+    .btn-row button, .btn-row-3 button {
+      min-width: 0;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.2;
+      padding: 8px 5px;
+      font-size: clamp(11.5px, 3.1vw, 13px);
+      word-break: break-word;
+    }
+    @media (max-width: 360px) {
+      .btn-row-3 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .btn-row-3 button:last-child {
+        grid-column: span 2;
+      }
     }
     .btn-primary {
       background: var(--primary);
@@ -723,7 +772,7 @@
     <div class="cam-controls">
       <input type="text" id="extraNoteInput" class="note-input" placeholder="Ghi chú thêm (VD: Vệ sinh bụi, siết lại cosse, đèn báo xanh...)" oninput="updateWatermarkPreview()" />
       <div class="opts-row">
-        <button class="opt-pill" id="gpsToggleBtn" onclick="toggleGPS()">📍 GPS: TẮT</button>
+        <button class="opt-pill" id="gpsToggleBtn" onclick="toggleGPS()">📍 Vị trí: TẮT</button>
         <button class="opt-pill" id="sizeToggleBtn" onclick="cycleFontSize()">Cỡ chữ: Vừa</button>
         <button class="opt-pill" id="alignToggleBtn" onclick="toggleAlign()">Căn: Trái</button>
         <button class="opt-pill" onclick="triggerFileInput()">🖼 Thư viện</button>
@@ -1574,30 +1623,78 @@
       e.target.value = "";
     }
 
+    async function reverseGeocode(lat, lon) {
+      const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+      try {
+        const cached = JSON.parse(localStorage.getItem("etc_geo_cache_v1") || "{}");
+        if (cached[cacheKey]) return cached[cacheKey];
+
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=vi&zoom=16`;
+        const resp = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!resp.ok) throw new Error("Geocode HTTP " + resp.status);
+        const data = await resp.json();
+        const a = data.address || {};
+
+        const road = a.road || a.highway || "";
+        const ward = a.suburb || a.quarter || a.village || a.town || a.city_district || "";
+        const district = a.county || a.district || a.town || a.city || "";
+        const province = a.state || a.province || "";
+
+        const parts = [];
+        if (road) parts.push(road);
+        if (ward && !parts.includes(ward)) parts.push(ward);
+        if (district && !parts.includes(district)) parts.push(district);
+        if (province && !parts.includes(province)) parts.push(province);
+
+        const addrText = parts.length ? parts.join(", ") : (data.display_name ? data.display_name.split(",").slice(0, 3).join(",").trim() : "");
+        if (addrText) {
+          cached[cacheKey] = addrText;
+          localStorage.setItem("etc_geo_cache_v1", JSON.stringify(cached));
+        }
+        return addrText;
+      } catch (e) {
+        return "";
+      }
+    }
+
     function toggleGPS() {
       state.gpsEnabled = !state.gpsEnabled;
       const btn = document.getElementById("gpsToggleBtn");
       if (state.gpsEnabled) {
         btn.classList.add("on");
-        btn.textContent = "📍 GPS: Đang lấy...";
+        btn.textContent = "📍 Vị trí: Đang định vị...";
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
-            pos => {
-              state.gpsText = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-              btn.textContent = "📍 GPS: BẬT";
+            async pos => {
+              const lat = pos.coords.latitude;
+              const lon = pos.coords.longitude;
+              const coordStr = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+              state.gpsText = coordStr;
+              btn.textContent = "📍 Đang dịch địa chỉ...";
               updateWatermarkPreview();
+
+              const addr = await reverseGeocode(lat, lon);
+              if (state.gpsEnabled) {
+                state.gpsText = addr ? `${addr} (${coordStr})` : coordStr;
+                btn.textContent = addr ? "📍 Vị trí: BẬT" : "📍 GPS: BẬT";
+                updateWatermarkPreview();
+              }
             },
             () => {
               state.gpsText = "Không lấy được GPS";
               btn.textContent = "📍 GPS: Lỗi";
               updateWatermarkPreview();
             },
-            { enableHighAccuracy: true, timeout: 8000 }
+            { enableHighAccuracy: true, timeout: 10000 }
           );
+        } else {
+          state.gpsText = "Thiết bị không hỗ trợ GPS";
+          btn.textContent = "📍 GPS: Lỗi";
+          updateWatermarkPreview();
         }
       } else {
         btn.classList.remove("on");
-        btn.textContent = "📍 GPS: TẮT";
+        btn.textContent = "📍 Vị trí: TẮT";
         state.gpsText = "";
         updateWatermarkPreview();
       }
@@ -1634,8 +1731,8 @@
       const line1 = `${state.station} • ${it.group}${unitPart}`;
       const itemTitle = `${it.id} - ${it.name} `;
       const stageTag = `[${stg.tag}]`;
-      let timeLine = `🕒 ${now}`;
-      if (state.gpsEnabled && state.gpsText) timeLine += `  |  📍 ${state.gpsText}`;
+      const timeLine = `🕒 ${now}`;
+      const gpsLine = (state.gpsEnabled && state.gpsText) ? `📍 ${state.gpsText}` : "";
 
       return {
         line1,
@@ -1644,6 +1741,7 @@
         stageColor: stg.color,
         stageBorder: stg.border,
         timeLine,
+        gpsLine,
         noteLine: note ? `Ghi chú: ${note}` : ""
       };
     }
@@ -1673,9 +1771,13 @@
 
       document.getElementById("wmLine3").textContent = d.timeLine;
 
+      const extraParts = [];
+      if (d.gpsLine) extraParts.push(d.gpsLine);
+      if (d.noteLine) extraParts.push(d.noteLine);
+
       const l4 = document.getElementById("wmLine4");
-      if (d.noteLine) {
-        l4.textContent = d.noteLine;
+      if (extraParts.length) {
+        l4.textContent = extraParts.join("  |  ");
         l4.classList.remove("hidden");
       } else {
         l4.classList.add("hidden");
@@ -1770,6 +1872,14 @@
         blocks.push({ type: "time", text: txt, font: `bold ${timeFont}px sans-serif`, lh: Math.round(timeFont * 1.38) });
       });
 
+      // Dòng địa chỉ GPS bằng chữ (nếu bật)
+      if (wm.gpsLine) {
+        ctx.font = `600 ${noteFont}px sans-serif`;
+        wrapText(ctx, wm.gpsLine, innerMaxWidth).forEach(txt => {
+          blocks.push({ type: "gps", text: txt, font: `600 ${noteFont}px sans-serif`, lh: Math.round(noteFont * 1.38) });
+        });
+      }
+
       // Dòng 4: Ghi chú (nếu có)
       if (wm.noteLine) {
         ctx.font = `${noteFont}px sans-serif`;
@@ -1817,6 +1927,7 @@
           const textX = state.alignRight ? (pad + maxBoxWidth - pad) : (pad * 2);
           if (b.type === "station") ctx.fillStyle = "#cbd5e1";
           else if (b.type === "time") ctx.fillStyle = "#ffffff";
+          else if (b.type === "gps") ctx.fillStyle = "#93c5fd";
           else if (b.type === "note") ctx.fillStyle = "#e2e8f0";
           else ctx.fillStyle = "#ffffff";
           ctx.fillText(b.text, textX, y);
