@@ -550,9 +550,20 @@
       border-left: none;
       border-right: 3px solid var(--accent);
     }
+    .wm-l1, .wm-l2, .wm-l3, .wm-l4 {
+      display: block;
+      width: 100%;
+      white-space: normal;
+      line-height: 1.35;
+    }
     .wm-l1 { color: #e2e8f0; font-weight: 700; font-size: 11.5px; }
-    .wm-l2 { color: #ffffff; font-weight: 700; font-size: 12px; margin-top: 2px; }
-    .wm-l3 { color: #ffffff; font-weight: 800; font-size: 13px; margin-top: 3px; letter-spacing: 0.2px; }
+    .wm-l2 { color: #ffffff; font-weight: 700; font-size: 11.5px; margin-top: 2px; }
+    .wm-stage-tag {
+      display: inline-block;
+      white-space: nowrap;
+      font-weight: 800;
+    }
+    .wm-l3 { color: #ffffff; font-weight: 700; font-size: 11.5px; margin-top: 2px; }
     .wm-l4 { color: #cbd5e1; font-size: 11px; margin-top: 2px; }
 
     .cam-error-box {
@@ -2134,18 +2145,32 @@
         box.style.borderLeft = `4px solid ${d.stageBorder}`;
       }
 
-      document.getElementById("wmLine1").textContent = d.line1;
+      const availW = box.clientWidth - 24;
+
+      const l1 = document.getElementById("wmLine1");
+      l1.textContent = d.line1;
 
       const l2 = document.getElementById("wmLine2");
+      l2.style.whiteSpace = "nowrap";
       l2.innerHTML = "";
       l2.appendChild(document.createTextNode(d.itemTitle));
       const span = document.createElement("span");
+      span.className = "wm-stage-tag";
       span.style.color = d.stageColor;
-      span.style.fontWeight = "800";
       span.textContent = d.stageTag;
       l2.appendChild(span);
 
-      document.getElementById("wmLine3").textContent = d.timeLine;
+      // Nếu cụm "Mã - Tên thiết bị + [NHÃN]" dài hơn chiều rộng khung -> đẩy nguyên cụm nhãn xuống dòng riêng
+      if (availW > 0 && l2.scrollWidth > availW) {
+        l2.style.whiteSpace = "normal";
+        l2.innerHTML = "";
+        l2.appendChild(document.createTextNode(d.itemTitle.trim()));
+        l2.appendChild(document.createElement("br"));
+        l2.appendChild(span);
+      }
+
+      const l3 = document.getElementById("wmLine3");
+      l3.textContent = d.timeLine;
 
       const extraParts = [];
       if (d.gpsLine) extraParts.push(d.gpsLine);
@@ -2211,8 +2236,8 @@
 
       const scaleFactors = [0.022, 0.027, 0.033];
       const baseFont = Math.max(18, Math.round(Math.min(w, h) * scaleFactors[state.fontSizeIndex]));
-      const timeFont = Math.round(baseFont * 1.24); // Ngày tháng năm & giờ to rõ hơn để nộp Cục Đường bộ
-      const noteFont = Math.round(baseFont * 0.92);
+      const timeFont = baseFont;
+      const noteFont = Math.round(baseFont * 0.94);
       const pad = Math.round(baseFont * 0.75);
       const maxBoxWidth = w - pad * 2;
       const innerMaxWidth = maxBoxWidth - pad * 2;
@@ -2223,36 +2248,52 @@
       // Dòng 1: Tên trạm & nhóm
       ctx.font = `bold ${baseFont}px sans-serif`;
       wrapText(ctx, wm.line1, innerMaxWidth).forEach(txt => {
-        blocks.push({ type: "station", text: txt, font: `bold ${baseFont}px sans-serif`, lh: Math.round(baseFont * 1.35) });
+        blocks.push({ type: "station", text: txt, font: `bold ${baseFont}px sans-serif`, lh: Math.round(baseFont * 1.36) });
       });
 
-      // Dòng 2: Mã + Tên thiết bị (trắng) + [CÔNG ĐOẠN] (màu riêng theo bước)
+      // Dòng 2: Mã + Tên thiết bị + [CÔNG ĐOẠN]
+      // Nếu vừa 1 dòng thì để chung 1 dòng; nếu dài quá thì đẩy nguyên cụm [CÔNG ĐOẠN] xuống dòng dưới (không bao giờ tách rời cụm nhãn)
       ctx.font = `bold ${baseFont}px sans-serif`;
       const fullLine2 = wm.itemTitle + wm.stageTag;
-      const wrappedL2 = wrapText(ctx, fullLine2, innerMaxWidth);
-      wrappedL2.forEach((txt, idx) => {
-        const isLast = idx === wrappedL2.length - 1;
+      if (ctx.measureText(fullLine2).width <= innerMaxWidth) {
         blocks.push({
-          type: isLast ? "item_with_tag" : "item",
-          text: txt,
+          type: "item_with_tag",
+          text: fullLine2,
           stageTag: wm.stageTag,
           stageColor: wm.stageColor,
           font: `bold ${baseFont}px sans-serif`,
           lh: Math.round(baseFont * 1.38)
         });
-      });
+      } else {
+        wrapText(ctx, wm.itemTitle.trim(), innerMaxWidth).forEach(txt => {
+          blocks.push({
+            type: "item",
+            text: txt,
+            font: `bold ${baseFont}px sans-serif`,
+            lh: Math.round(baseFont * 1.36)
+          });
+        });
+        blocks.push({
+          type: "item_with_tag",
+          text: wm.stageTag,
+          stageTag: wm.stageTag,
+          stageColor: wm.stageColor,
+          font: `bold ${baseFont}px sans-serif`,
+          lh: Math.round(baseFont * 1.38)
+        });
+      }
 
-      // Dòng 3: Ngày tháng năm & giờ (in đậm, cỡ chữ lớn hơn hẳn)
+      // Dòng 3: Thời gian (cùng cỡ chữ với các dòng khác)
       ctx.font = `bold ${timeFont}px sans-serif`;
       wrapText(ctx, wm.timeLine, innerMaxWidth).forEach(txt => {
-        blocks.push({ type: "time", text: txt, font: `bold ${timeFont}px sans-serif`, lh: Math.round(timeFont * 1.38) });
+        blocks.push({ type: "time", text: txt, font: `bold ${timeFont}px sans-serif`, lh: Math.round(timeFont * 1.36) });
       });
 
       // Dòng địa chỉ GPS bằng chữ (nếu bật)
       if (wm.gpsLine) {
         ctx.font = `600 ${noteFont}px sans-serif`;
         wrapText(ctx, wm.gpsLine, innerMaxWidth).forEach(txt => {
-          blocks.push({ type: "gps", text: txt, font: `600 ${noteFont}px sans-serif`, lh: Math.round(noteFont * 1.38) });
+          blocks.push({ type: "gps", text: txt, font: `600 ${noteFont}px sans-serif`, lh: Math.round(noteFont * 1.36) });
         });
       }
 
