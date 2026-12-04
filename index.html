@@ -2176,7 +2176,9 @@
           if (isUnitComplete(it.id, u)) doneUnits++;
         });
       });
-      document.getElementById("sumOverviewText").textContent = `Đã hoàn thành ${doneUnits}/${totalUnits} đầu mục chi tiết`;
+      const modeLabels = { month: "Theo Tháng", quarter: "Theo Quý", other: "Kỳ khác" };
+      const modeText = modeLabels[state.cycleMode] || "";
+      document.getElementById("sumOverviewText").textContent = `${modeText} • Đã hoàn thành ${doneUnits}/${totalUnits} đầu mục chi tiết`;
 
       const groupNames = GROUPS.filter(g => g !== "Tất cả");
       let html = "";
@@ -2217,12 +2219,13 @@
           }
         });
 
-        if (rowsHtml.length > 0 || mode === "all") {
+        if (groupTotalUnits > 0 && (rowsHtml.length > 0 || mode === "all")) {
+          const isGroupComplete = groupTotalUnits > 0 && groupDoneUnits === groupTotalUnits;
           html += `
             <div class="summary-group">
               <div class="summary-group-head">
                 <span>${gName}</span>
-                <span style="color:${groupDoneUnits === groupTotalUnits ? '#34d399' : '#f8fafc'}">${groupDoneUnits}/${groupTotalUnits} xong</span>
+                <span style="color:${isGroupComplete ? '#34d399' : '#f8fafc'}">${groupDoneUnits}/${groupTotalUnits} xong</span>
               </div>
               ${rowsHtml.length > 0 ? rowsHtml.join("") : '<div style="font-size:12px; color:#94a3b8;">Chưa có ảnh chụp nào trong nhóm này.</div>'}
             </div>
