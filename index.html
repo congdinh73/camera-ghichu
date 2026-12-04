@@ -30,6 +30,193 @@
     button, input, select { font-family: inherit; }
     .hidden { display: none !important; }
 
+    /* Start Screen (Màn hình bắt đầu) */
+    .start-view {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      background: radial-gradient(circle at top right, rgba(14, 165, 233, 0.16), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.10), transparent 45%),
+                  var(--bg);
+    }
+    .start-hero {
+      text-align: center;
+      margin-top: 8px;
+    }
+    .start-logo {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(14, 165, 233, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.18);
+    }
+    .start-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      letter-spacing: -0.2px;
+    }
+    .start-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 4px 0 0;
+    }
+    .start-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    .start-field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .station-opt {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+    .station-opt small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .station-opt.active {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.35);
+    }
+    .station-opt.active small {
+      color: #7dd3fc;
+    }
+    .custom-station-row {
+      margin-top: 8px;
+    }
+    .cycle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .cycle-opt {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 6px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .cycle-opt .cycle-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .cycle-opt .cycle-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+    .cycle-opt.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--accent);
+      color: #fbbf24;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
+    .cycle-opt.active .cycle-desc {
+      color: #fde68a;
+    }
+    .start-submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 18px 16px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(14, 165, 233, 0.38);
+      text-transform: uppercase;
+    }
+    .start-submit-btn:active {
+      transform: scale(0.985);
+    }
+    .cycle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .item-cycle-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-left: 4px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .item-cycle-tag.month {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
     /* Header */
     .header {
       position: sticky;
@@ -519,8 +706,7 @@
       position: relative;
       width: 100%;
       flex: 1 1 auto;
-      min-height: 220px;
-      max-height: 48dvh;
+      min-height: 240px;
       background: #090d16;
       display: flex;
       align-items: center;
@@ -574,12 +760,13 @@
     .cam-error-box p { font-size: 13px; color: var(--text-muted); margin: 8px 0 14px; }
 
     .cam-controls {
-      padding: 12px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
       background: var(--bg);
-      flex: 1;
+      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
+      border-top: 1px solid var(--border);
     }
     .note-input {
       width: 100%;
@@ -828,15 +1015,90 @@
 </head>
 <body>
 
+  <!-- START / SETUP VIEW -->
+  <div id="startView" class="start-view">
+    <div>
+      <div class="start-hero">
+        <div class="start-logo">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </div>
+        <h1 class="start-title">BẢO DƯỠNG HỆ THỐNG ETC</h1>
+        <p class="start-subtitle">Chọn trạm thu phí &amp; kỳ thực hiện trước khi vào danh mục</p>
+      </div>
+
+      <div class="start-card">
+        <div>
+          <label class="start-field-label">1. Chọn trạm thu phí</label>
+          <div class="station-grid" id="stationGrid">
+            <button type="button" class="station-opt" data-station="Trạm Tiến Châu - Văn Hóa" onclick="selectStartStation(this)">
+              <span>Tiến Châu - Văn Hóa</span>
+              <small>Tuyến Vũng Áng – Bùng</small>
+            </button>
+            <button type="button" class="station-opt" data-station="Trạm QL12A" onclick="selectStartStation(this)">
+              <span>Trạm QL12A</span>
+              <small>Tuyến Vũng Áng – Bùng</small>
+            </button>
+            <button type="button" class="station-opt" data-station="Trạm Cự Nẫm" onclick="selectStartStation(this)">
+              <span>Trạm Cự Nẫm</span>
+              <small>Tuyến Bùng – Vạn Ninh</small>
+            </button>
+            <button type="button" class="station-opt" data-station="Trạm Việt Trung" onclick="selectStartStation(this)">
+              <span>Trạm Việt Trung</span>
+              <small>Tuyến Bùng – Vạn Ninh</small>
+            </button>
+            <button type="button" class="station-opt" data-station="Trạm Nhật Lệ 2" onclick="selectStartStation(this)">
+              <span>Trạm Nhật Lệ 2</span>
+              <small>Tuyến Bùng – Vạn Ninh</small>
+            </button>
+            <button type="button" class="station-opt" data-station="Trạm QL9B" onclick="selectStartStation(this)">
+              <span>Trạm QL9B</span>
+              <small>Tuyến Bùng – Vạn Ninh</small>
+            </button>
+          </div>
+          <div class="custom-station-row">
+            <input type="text" id="customStationInput" class="note-input" placeholder="Hoặc nhập tên trạm khác..." oninput="onCustomStationInput(this.value)" />
+          </div>
+        </div>
+
+        <div>
+          <label class="start-field-label">2. Chọn kỳ bảo trì, bảo dưỡng</label>
+          <div class="cycle-grid">
+            <button type="button" class="cycle-opt" id="cycleOptMonth" onclick="selectStartCycle('month')">
+              <span class="cycle-name">Theo Tháng</span>
+              <span class="cycle-desc" id="monthCountHint">4 mục (12 lần/năm)</span>
+            </button>
+            <button type="button" class="cycle-opt" id="cycleOptQuarter" onclick="selectStartCycle('quarter')">
+              <span class="cycle-name">Theo Quý</span>
+              <span class="cycle-desc" id="quarterCountHint">39 mục (4 lần/năm)</span>
+            </button>
+            <button type="button" class="cycle-opt" id="cycleOptOther" onclick="selectStartCycle('other')">
+              <span class="cycle-name">Kỳ khác</span>
+              <span class="cycle-desc" id="otherCountHint">10 mục (2T/6T/Năm)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="start-submit-btn" onclick="enterWorkView()">
+      <span>BẮT ĐẦU LÀM VIỆC</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </button>
+  </div>
+
   <!-- MAIN LIST VIEW -->
-  <div id="listView">
+  <div id="listView" class="hidden">
     <div class="header">
       <div class="header-top">
-        <button class="station-badge" onclick="editStationName()" title="Chạm để đổi tên trạm">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span id="stationTitle">Trạm QL12A</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-        </button>
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; min-width:0;">
+          <button class="station-badge" onclick="backToStartView()" title="Chạm để đổi trạm hoặc kỳ bảo dưỡng">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span id="stationTitle">Trạm QL12A</span>
+          </button>
+          <button class="cycle-pill" onclick="backToStartView()" title="Đổi kỳ Tháng / Quý">
+            <span id="cycleBadgeLabel">Theo Quý</span>
+          </button>
+        </div>
         <button class="stats-pill" onclick="openSummaryModal()" title="Bấm để xem chi tiết các mục đã hoàn thành">
           Xong: <strong id="doneUnitsCount">0</strong>/<span id="totalUnitsCount">0</span> (<span id="photoCount">0</span> ảnh)
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -1028,6 +1290,11 @@
           <option value="Cáp & Chống sét">Cáp & Chống sét (I.5 - I.6)</option>
           <option value="Dự phòng (II)">Dự phòng thực hiện (II)</option>
         </select>
+        <select id="newItemCycle" class="note-input">
+          <option value="quarter">Kỳ bảo dưỡng: Theo Quý (4 lần/năm)</option>
+          <option value="month">Kỳ bảo dưỡng: Theo Tháng (12 lần/năm)</option>
+          <option value="other">Kỳ bảo dưỡng: Kỳ khác (2 tháng / 6 tháng / Năm)</option>
+        </select>
         <select id="newItemSplitMode" class="note-input">
           <option value="single">Dùng chung (1 bộ 3 ảnh - không chia làn)</option>
           <option value="glm_2">Giá long môn: Làn Vào & Làn Ra</option>
@@ -1056,69 +1323,69 @@
 
     const DEFAULT_ITEMS = [
       // I.1 Giá long môn (14 mục - gom thành Làn Vào & Làn Ra)
-      { id: "I.1.1", group: "Giá long môn", name: "Hệ thống thiết bị đọc thẻ RFID + giá treo", units: LANES_GLM_2 },
-      { id: "I.1.2", group: "Giá long môn", name: "Thiết bị chuyển mạch cho đầu đọc dự phòng", units: LANES_GLM_2 },
-      { id: "I.1.3", group: "Giá long môn", name: "Cảm biến laser phát hiện xe và giá treo", units: LANES_GLM_2 },
-      { id: "I.1.4", group: "Giá long môn", name: "Camera quan sát toàn cảnh (thẻ nhớ 128GB)", units: LANES_GLM_2 },
-      { id: "I.1.5", group: "Giá long môn", name: "Camera quan sát biển số xe", units: LANES_GLM_2 },
-      { id: "I.1.6", group: "Giá long môn", name: "Camera quan sát làn xe (thẻ nhớ 128GB)", units: LANES_GLM_2 },
-      { id: "I.1.7", group: "Giá long môn", name: "Đèn báo tình trạng làn", units: LANES_GLM_2 },
-      { id: "I.1.8", group: "Giá long môn", name: "Tủ điều khiển ETC", units: LANES_GLM_2 },
-      { id: "I.1.9", group: "Giá long môn", name: "Thiết bị chuyển mạch, hộp phối quang, định tuyến mạng", units: LANES_GLM_2 },
-      { id: "I.1.10", group: "Giá long môn", name: "Mô-đun SFP quang Single mode Gbps", units: LANES_GLM_2 },
-      { id: "I.1.11", group: "Giá long môn", name: "Thiết bị chuyển đổi tín hiệu I/O sang Ethernet", units: LANES_GLM_2 },
-      { id: "I.1.12", group: "Giá long môn", name: "Giá treo ăng ten RFID", units: LANES_GLM_2 },
-      { id: "I.1.13", group: "Giá long môn", name: "Tủ chứa thiết bị đọc RFID", units: LANES_GLM_2 },
-      { id: "I.1.14", group: "Giá long môn", name: "Giá treo cảm biến laser", units: LANES_GLM_2 },
+      { id: "I.1.1", group: "Giá long môn", name: "Hệ thống thiết bị đọc thẻ RFID + giá treo", units: LANES_GLM_2, cycle: "quarter" },
+      { id: "I.1.2", group: "Giá long môn", name: "Thiết bị chuyển mạch cho đầu đọc dự phòng", units: LANES_GLM_2, cycle: "quarter" },
+      { id: "I.1.3", group: "Giá long môn", name: "Cảm biến laser phát hiện xe và giá treo", units: LANES_GLM_2, cycle: "quarter" },
+      { id: "I.1.4", group: "Giá long môn", name: "Camera quan sát toàn cảnh (thẻ nhớ 128GB)", units: LANES_GLM_2, cycle: "month" },
+      { id: "I.1.5", group: "Giá long môn", name: "Camera quan sát biển số xe", units: LANES_GLM_2, cycle: "month" },
+      { id: "I.1.6", group: "Giá long môn", name: "Camera quan sát làn xe (thẻ nhớ 128GB)", units: LANES_GLM_2, cycle: "month" },
+      { id: "I.1.7", group: "Giá long môn", name: "Đèn báo tình trạng làn", units: LANES_GLM_2, cycle: "quarter" },
+      { id: "I.1.8", freqLabel: "2 tháng/lần", group: "Giá long môn", name: "Tủ điều khiển ETC", units: LANES_GLM_2, cycle: "other" },
+      { id: "I.1.9", group: "Giá long môn", name: "Thiết bị chuyển mạch, hộp phối quang, định tuyến mạng", units: LANES_GLM_2, cycle: "quarter" },
+      { id: "I.1.10", group: "Giá long môn", name: "Mô-đun SFP quang Single mode Gbps", units: LANES_GLM_2, cycle: "quarter" },
+      { id: "I.1.11", group: "Giá long môn", name: "Thiết bị chuyển đổi tín hiệu I/O sang Ethernet", units: LANES_GLM_2, cycle: "quarter" },
+      { id: "I.1.12", freqLabel: "Kiểm tra kèm đợt", group: "Giá long môn", name: "Giá treo ăng ten RFID", units: LANES_GLM_2, cycle: "other" },
+      { id: "I.1.13", freqLabel: "6 tháng/lần", group: "Giá long môn", name: "Tủ chứa thiết bị đọc RFID", units: LANES_GLM_2, cycle: "other" },
+      { id: "I.1.14", freqLabel: "Kiểm tra kèm đợt", group: "Giá long môn", name: "Giá treo cảm biến laser", units: LANES_GLM_2, cycle: "other" },
 
-      // I.2 Đảo thu phí (8 mục - trừ I.2.6 Còi đèn cảnh báo & I.2.8 Khung chống va cabin dùng chung)
-      { id: "I.2.1", group: "Đảo thu phí", name: "Barrier tự động", units: LANES_OUT_2 },
-      { id: "I.2.2", group: "Đảo thu phí", name: "Vòng từ", units: LANES_OUT_2 },
-      { id: "I.2.3", group: "Đảo thu phí", name: "Đèn tín hiệu giao thông", units: LANES_OUT_2 },
-      { id: "I.2.4", group: "Đảo thu phí", name: "Bảng báo điện tử", units: LANES_OUT_2 },
-      { id: "I.2.5", group: "Đảo thu phí", name: "Trụ gắn bảng báo điện tử và camera", units: LANES_OUT_2 },
-      { id: "I.2.6", group: "Đảo thu phí", name: "Còi đèn cảnh báo", units: SINGLE_UNIT },
-      { id: "I.2.7", group: "Đảo thu phí", name: "Cabin thu phí", units: LANES_OUT_2 },
-      { id: "I.2.8", group: "Đảo thu phí", name: "Khung chống va cabin và chống va đầu đảo", units: SINGLE_UNIT },
+      // I.2 Đảo thu phí (8 mục)
+      { id: "I.2.1", freqLabel: "2 tháng/lần", group: "Đảo thu phí", name: "Barrier tự động", units: LANES_OUT_2, cycle: "other" },
+      { id: "I.2.2", freqLabel: "Kiểm tra kèm đợt", group: "Đảo thu phí", name: "Vòng từ", units: LANES_OUT_2, cycle: "other" },
+      { id: "I.2.3", group: "Đảo thu phí", name: "Đèn tín hiệu giao thông", units: LANES_OUT_2, cycle: "quarter" },
+      { id: "I.2.4", group: "Đảo thu phí", name: "Bảng báo điện tử", units: LANES_OUT_2, cycle: "quarter" },
+      { id: "I.2.5", group: "Đảo thu phí", name: "Trụ gắn bảng báo điện tử và camera", units: LANES_OUT_2, cycle: "quarter" },
+      { id: "I.2.6", group: "Đảo thu phí", name: "Còi đèn cảnh báo", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.2.7", freqLabel: "6 tháng/lần", group: "Đảo thu phí", name: "Cabin thu phí", units: LANES_OUT_2, cycle: "other" },
+      { id: "I.2.8", group: "Đảo thu phí", name: "Khung chống va cabin và chống va đầu đảo", units: SINGLE_UNIT, cycle: "quarter" },
 
       // I.3 Cabin thu phí (6 mục - không có làn)
-      { id: "I.3.1", group: "Cabin thu phí", name: "Máy tính thu phí", units: SINGLE_UNIT },
-      { id: "I.3.2", group: "Cabin thu phí", name: "Màn hình máy tính thu phí", units: SINGLE_UNIT },
-      { id: "I.3.3", group: "Cabin thu phí", name: "Bàn điều khiển thủ công", units: SINGLE_UNIT },
-      { id: "I.3.4", group: "Cabin thu phí", name: "Tủ điều khiển làn", units: SINGLE_UNIT },
-      { id: "I.3.5", group: "Cabin thu phí", name: "Chuyển mạch Ethernet công nghiệp 8 cổng Gbps", units: SINGLE_UNIT },
-      { id: "I.3.6", group: "Cabin thu phí", name: "Bộ lưu điện (UPS) tại cabin", units: SINGLE_UNIT },
+      { id: "I.3.1", group: "Cabin thu phí", name: "Máy tính thu phí", units: SINGLE_UNIT, cycle: "month" },
+      { id: "I.3.2", group: "Cabin thu phí", name: "Màn hình máy tính thu phí", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.3.3", group: "Cabin thu phí", name: "Bàn điều khiển thủ công", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.3.4", group: "Cabin thu phí", name: "Tủ điều khiển làn", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.3.5", group: "Cabin thu phí", name: "Chuyển mạch Ethernet công nghiệp 8 cổng Gbps", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.3.6", group: "Cabin thu phí", name: "Bộ lưu điện (UPS) tại cabin", units: SINGLE_UNIT, cycle: "quarter" },
 
       // I.4 Nhà điều hành (5 mục - Chung)
-      { id: "I.4.1", group: "Nhà điều hành", name: "Máy chủ dữ liệu thu phí", units: SINGLE_UNIT },
-      { id: "I.4.2", group: "Nhà điều hành", name: "Màn hình máy chủ", units: SINGLE_UNIT },
-      { id: "I.4.3", group: "Nhà điều hành", name: "Bộ chuyển đổi màn hình - bàn phím - chuột (KVM Switch)", units: SINGLE_UNIT },
-      { id: "I.4.4", group: "Nhà điều hành", name: "Firewall", units: SINGLE_UNIT },
-      { id: "I.4.5", group: "Nhà điều hành", name: "Camera quan sát phòng máy chủ", units: SINGLE_UNIT },
+      { id: "I.4.1", group: "Nhà điều hành", name: "Máy chủ dữ liệu thu phí", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.4.2", group: "Nhà điều hành", name: "Màn hình máy chủ", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.4.3", group: "Nhà điều hành", name: "Bộ chuyển đổi màn hình - bàn phím - chuột (KVM Switch)", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.4.4", group: "Nhà điều hành", name: "Firewall", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.4.5", group: "Nhà điều hành", name: "Camera quan sát phòng máy chủ", units: SINGLE_UNIT, cycle: "quarter" },
 
       // I.5 & I.6 Cáp & Chống sét (5 mục - Chung)
-      { id: "I.5.1", group: "Cáp & Chống sét", name: "Hệ thống cáp tín hiệu, điều khiển, cáp điện, cáp quang, tiếp đất", units: SINGLE_UNIT },
-      { id: "I.5.2", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 8 cổng", units: SINGLE_UNIT },
-      { id: "I.5.3", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 32 cổng dạng rack", units: SINGLE_UNIT },
-      { id: "I.6.1", group: "Cáp & Chống sét", name: "Thiết bị cắt lọc sét 1 pha 20A, 63A", units: SINGLE_UNIT },
-      { id: "I.6.2", group: "Cáp & Chống sét", name: "Hệ thống chống sét trực tiếp (hệ tiếp địa < 4 Ohm)", units: SINGLE_UNIT },
+      { id: "I.5.1", group: "Cáp & Chống sét", name: "Hệ thống cáp tín hiệu, điều khiển, cáp điện, cáp quang, tiếp đất", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.5.2", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 8 cổng", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.5.3", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 32 cổng dạng rack", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.6.1", group: "Cáp & Chống sét", name: "Thiết bị cắt lọc sét 1 pha 20A, 63A", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "I.6.2", group: "Cáp & Chống sét", name: "Hệ thống chống sét trực tiếp (hệ tiếp địa < 4 Ohm)", units: SINGLE_UNIT, cycle: "quarter" },
 
       // II Dự phòng thực hiện (15 mục)
-      { id: "II.1", group: "Dự phòng (II)", name: "Bảo trì, bảo dưỡng Giá Long Môn", units: SINGLE_UNIT },
-      { id: "II.2", group: "Dự phòng (II)", name: "Bảo dưỡng hố ga kỹ thuật", units: SINGLE_UNIT },
-      { id: "II.3", group: "Dự phòng (II)", name: "Thiết bị nguồn 24VDC (Giá long môn)", units: SINGLE_UNIT },
-      { id: "II.4", group: "Dự phòng (II)", name: "Bộ PoE cho camera toàn cảnh, biển số và làn xe (GLM)", units: LANES_GLM_2 },
-      { id: "II.5", group: "Dự phòng (II)", name: "Tủ điện cho giá long môn", units: SINGLE_UNIT },
-      { id: "II.6", group: "Dự phòng (II)", name: "Các tủ điện Cabin và trên đảo thu phí", units: LANES_OUT_2 },
-      { id: "II.7", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch Ethernet 24 cổng (Nhà điều hành)", units: SINGLE_UNIT },
-      { id: "II.8", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch (Nhà điều hành)", units: SINGLE_UNIT },
-      { id: "II.9", group: "Dự phòng (II)", name: "Tủ Rack U42 (Nhà điều hành)", units: SINGLE_UNIT },
-      { id: "II.10", group: "Dự phòng (II)", name: "Bộ lưu điện (UPS) (Nhà điều hành)", units: SINGLE_UNIT },
-      { id: "II.11", group: "Dự phòng (II)", name: "Bộ nguồn PoE (midspan) (Nhà điều hành)", units: SINGLE_UNIT },
-      { id: "II.12", group: "Dự phòng (II)", name: "Điều hòa nhiệt độ tại phòng máy chủ", units: SINGLE_UNIT },
-      { id: "II.13", group: "Dự phòng (II)", name: "Máy biến áp", units: SINGLE_UNIT },
-      { id: "II.14", group: "Dự phòng (II)", name: "Máy phát điện", units: SINGLE_UNIT },
-      { id: "II.15", group: "Dự phòng (II)", name: "Tủ ATS", units: SINGLE_UNIT }
+      { id: "II.1", freqLabel: "1 năm/lần", group: "Dự phòng (II)", name: "Bảo trì, bảo dưỡng Giá Long Môn", units: SINGLE_UNIT, cycle: "other" },
+      { id: "II.2", freqLabel: "6 tháng/lần", group: "Dự phòng (II)", name: "Bảo dưỡng hố ga kỹ thuật", units: SINGLE_UNIT, cycle: "other" },
+      { id: "II.3", group: "Dự phòng (II)", name: "Thiết bị nguồn 24VDC (Giá long môn)", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "II.4", group: "Dự phòng (II)", name: "Bộ PoE cho camera toàn cảnh, biển số và làn xe (GLM)", units: LANES_GLM_2, cycle: "quarter" },
+      { id: "II.5", group: "Dự phòng (II)", name: "Tủ điện cho giá long môn", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "II.6", group: "Dự phòng (II)", name: "Các tủ điện Cabin và trên đảo thu phí", units: LANES_OUT_2, cycle: "quarter" },
+      { id: "II.7", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch Ethernet 24 cổng (Nhà điều hành)", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "II.8", group: "Dự phòng (II)", name: "Thiết bị chuyển mạch (Nhà điều hành)", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "II.9", group: "Dự phòng (II)", name: "Tủ Rack U42 (Nhà điều hành)", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "II.10", group: "Dự phòng (II)", name: "Bộ lưu điện (UPS) (Nhà điều hành)", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "II.11", group: "Dự phòng (II)", name: "Bộ nguồn PoE (midspan) (Nhà điều hành)", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "II.12", group: "Dự phòng (II)", name: "Điều hòa nhiệt độ tại phòng máy chủ", units: SINGLE_UNIT, cycle: "quarter" },
+      { id: "II.13", freqLabel: "1 năm/lần", group: "Dự phòng (II)", name: "Máy biến áp", units: SINGLE_UNIT, cycle: "other" },
+      { id: "II.14", freqLabel: "6 tháng/lần", group: "Dự phòng (II)", name: "Máy phát điện", units: SINGLE_UNIT, cycle: "other" },
+      { id: "II.15", freqLabel: "1 năm/lần", group: "Dự phòng (II)", name: "Tủ ATS", units: SINGLE_UNIT, cycle: "other" }
     ];
 
     const STAGES = [
@@ -1425,10 +1692,26 @@
       }
     }
 
+    // Đồng bộ thuộc tính cycle (tháng/quý) cho danh sách thiết bị đã lưu trước đó
+    function loadMergedItems() {
+      const saved = JSON.parse(localStorage.getItem("etc_items_v5") || "null");
+      if (!saved) return DEFAULT_ITEMS;
+      const defaultMap = new Map(DEFAULT_ITEMS.map(d => [d.id, d]));
+      return saved.map(it => {
+        const def = defaultMap.get(it.id);
+        return {
+          ...it,
+          cycle: it.cycle || (def && def.cycle) || "quarter",
+          freqLabel: it.freqLabel || (def && def.freqLabel) || ""
+        };
+      });
+    }
+
     // App State
     let state = {
       station: localStorage.getItem("etc_station_v5") || "Trạm QL12A",
-      items: JSON.parse(localStorage.getItem("etc_items_v5") || "null") || DEFAULT_ITEMS,
+      cycleMode: localStorage.getItem("etc_cycle_mode_v1") || "month",
+      items: loadMergedItems(),
       records: JSON.parse(localStorage.getItem("etc_records_v5") || "{}"),
       selectedUnitByItem: {},
       collapsedGroups: JSON.parse(localStorage.getItem("etc_collapsed_v1") || "{}"),
@@ -1452,6 +1735,7 @@
 
     function saveState() {
       localStorage.setItem("etc_station_v5", state.station);
+      localStorage.setItem("etc_cycle_mode_v1", state.cycleMode);
       localStorage.setItem("etc_items_v5", JSON.stringify(state.items));
       try {
         localStorage.setItem("etc_records_v5", JSON.stringify(state.records));
@@ -1541,6 +1825,84 @@
       }
     }
 
+    function getCycleItems() {
+      return state.items.filter(it => it.cycle === state.cycleMode);
+    }
+
+    function initStartView() {
+      const monthCount = state.items.filter(it => it.cycle === "month").length;
+      const quarterCount = state.items.filter(it => it.cycle === "quarter").length;
+      const otherCount = state.items.filter(it => it.cycle === "other").length;
+      const mHint = document.getElementById("monthCountHint");
+      const qHint = document.getElementById("quarterCountHint");
+      const oHint = document.getElementById("otherCountHint");
+      if (mHint) mHint.textContent = `${monthCount} mục (12 lần/năm)`;
+      if (qHint) qHint.textContent = `${quarterCount} mục (4 lần/năm)`;
+      if (oHint) oHint.textContent = `${otherCount} mục (2T/6T/Năm)`;
+
+      let matchedPreset = false;
+      document.querySelectorAll("#stationGrid .station-opt").forEach(btn => {
+        const isMatch = btn.dataset.station === state.station;
+        btn.classList.toggle("active", isMatch);
+        if (isMatch) matchedPreset = true;
+      });
+      const customInput = document.getElementById("customStationInput");
+      if (customInput) {
+        customInput.value = matchedPreset ? "" : state.station;
+      }
+
+      document.getElementById("cycleOptMonth").classList.toggle("active", state.cycleMode === "month");
+      document.getElementById("cycleOptQuarter").classList.toggle("active", state.cycleMode === "quarter");
+      document.getElementById("cycleOptOther").classList.toggle("active", state.cycleMode === "other");
+    }
+
+    function selectStartStation(btn) {
+      state.station = btn.dataset.station;
+      document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const customInput = document.getElementById("customStationInput");
+      if (customInput) customInput.value = "";
+      saveState();
+    }
+
+    function onCustomStationInput(val) {
+      const trimmed = val.trim();
+      if (trimmed) {
+        state.station = trimmed;
+        document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
+        saveState();
+      }
+    }
+
+    function selectStartCycle(mode) {
+      state.cycleMode = mode;
+      document.getElementById("cycleOptMonth").classList.toggle("active", mode === "month");
+      document.getElementById("cycleOptQuarter").classList.toggle("active", mode === "quarter");
+      document.getElementById("cycleOptOther").classList.toggle("active", mode === "other");
+      saveState();
+    }
+
+    function enterWorkView() {
+      if (!state.station || !state.station.trim()) {
+        alert("Vui lòng chọn hoặc nhập tên trạm thu phí.");
+        return;
+      }
+      state.activeGroup = "Tất cả";
+      saveState();
+      document.getElementById("startView").classList.add("hidden");
+      document.getElementById("listView").classList.remove("hidden");
+      renderTabs();
+      renderList();
+      window.scrollTo(0, 0);
+    }
+
+    function backToStartView() {
+      document.getElementById("listView").classList.add("hidden");
+      document.getElementById("startView").classList.remove("hidden");
+      initStartView();
+      window.scrollTo(0, 0);
+    }
+
     function editStationName() {
       const next = prompt("Nhập tên trạm thu phí hiển thị trên ảnh:", state.station);
       if (next && next.trim()) {
@@ -1551,8 +1913,13 @@
     }
 
     function renderTabs() {
+      const cycleItems = getCycleItems();
+      const availableGroups = GROUPS.filter(g => g === "Tất cả" || cycleItems.some(it => it.group === g));
+      if (!availableGroups.includes(state.activeGroup)) {
+        state.activeGroup = "Tất cả";
+      }
       const container = document.getElementById("groupTabs");
-      container.innerHTML = GROUPS.map(g => `
+      container.innerHTML = availableGroups.map(g => `
         <button class="tab-chip ${state.activeGroup === g ? 'active' : ''}" onclick="selectGroup('${g}')">${g}</button>
       `).join("");
     }
@@ -1577,13 +1944,19 @@
 
     function renderList() {
       document.getElementById("stationTitle").textContent = state.station;
+      const cycleBadge = document.getElementById("cycleBadgeLabel");
+      if (cycleBadge) {
+        const modeLabels = { month: "Theo Tháng", quarter: "Theo Quý", other: "Kỳ khác" };
+        cycleBadge.textContent = modeLabels[state.cycleMode] || "Theo Quý";
+      }
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cycleItems = getCycleItems();
 
       let totalUnits = 0;
       let doneUnits = 0;
       let totalPhotos = 0;
 
-      state.items.forEach(it => {
+      cycleItems.forEach(it => {
         it.units.forEach(u => {
           totalUnits++;
           const rec = getUnitRecord(it.id, u);
@@ -1598,7 +1971,7 @@
       document.getElementById("photoCount").textContent = totalPhotos;
       document.getElementById("exportZipLabel").textContent = totalPhotos > 0 ? `Xuất ZIP (${totalPhotos})` : "Xuất ZIP";
 
-      const filtered = state.items.filter(it => {
+      const filtered = cycleItems.filter(it => {
         if (state.activeGroup !== "Tất cả" && it.group !== state.activeGroup) return false;
         if (q && !it.id.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q)) return false;
         const fullDone = isItemFullyComplete(it);
@@ -1642,6 +2015,7 @@
             <div class="card-header">
               <div>
                 <span class="item-code">${it.id}</span>
+                ${it.freqLabel ? `<span class="item-cycle-tag">${it.freqLabel}</span>` : ''}
                 ${showGroupTag ? `<span class="item-group-tag">${it.group}</span>` : ''}
                 <div class="item-title">${it.name}</div>
               </div>
@@ -1691,7 +2065,7 @@
           if (!itemsInGroup.length) return;
 
           // Tính tiến độ toàn nhóm (trên tổng items thuộc nhóm đó)
-          const allGroupItems = state.items.filter(it => it.group === gName);
+          const allGroupItems = getCycleItems().filter(it => it.group === gName);
           let grpTotalUnits = 0;
           let grpDoneUnits = 0;
           allGroupItems.forEach(it => {
@@ -1733,7 +2107,7 @@
     }
 
     function toggleAccordionGroup(gName) {
-      const allGroupItems = state.items.filter(it => it.group === gName);
+      const allGroupItems = getCycleItems().filter(it => it.group === gName);
       let grpTotalUnits = 0, grpDoneUnits = 0;
       allGroupItems.forEach(it => it.units.forEach(u => {
         grpTotalUnits++;
@@ -1795,7 +2169,8 @@
 
       let totalUnits = 0;
       let doneUnits = 0;
-      state.items.forEach(it => {
+      const cycleItems = getCycleItems();
+      cycleItems.forEach(it => {
         it.units.forEach(u => {
           totalUnits++;
           if (isUnitComplete(it.id, u)) doneUnits++;
@@ -1807,7 +2182,7 @@
       let html = "";
 
       groupNames.forEach(gName => {
-        const groupItems = state.items.filter(it => it.group === gName);
+        const groupItems = cycleItems.filter(it => it.group === gName);
         let groupTotalUnits = 0;
         let groupDoneUnits = 0;
         const rowsHtml = [];
@@ -2572,6 +2947,7 @@
     }
     function saveNewItem() {
       const group = document.getElementById("newItemGroup").value;
+      const cycle = document.getElementById("newItemCycle").value;
       const splitMode = document.getElementById("newItemSplitMode").value;
       const code = document.getElementById("newItemCode").value.trim() || `BS.${state.items.length + 1}`;
       const name = document.getElementById("newItemName").value.trim();
@@ -2579,7 +2955,7 @@
       let units = SINGLE_UNIT;
       if (splitMode === "glm_2") units = LANES_GLM_2;
       if (splitMode === "out_2") units = LANES_OUT_2;
-      state.items.push({ id: code, group, name, units });
+      state.items.push({ id: code, group, name, units, cycle });
       saveState();
       document.getElementById("newItemCode").value = "";
       document.getElementById("newItemName").value = "";
@@ -2596,6 +2972,7 @@
       }
     }
 
+    initStartView();
     renderTabs();
     renderList();
   </script>
