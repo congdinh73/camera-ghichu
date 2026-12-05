@@ -1126,7 +1126,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 </head>
 <body>
 
@@ -1980,9 +1979,6 @@
           fbApp = firebase.app();
         }
         fbDb = firebase.database();
-        if (firebase.storage) {
-          try { fbStorage = firebase.storage(); } catch (e) { fbStorage = null; }
-        }
         if (firebase.auth) {
           try {
             await firebase.auth().signInAnonymously();
@@ -2025,6 +2021,28 @@
         }
       });
 
+      syncAllLocalRecordsToCloud().then(() => {
+        if (fbRecordsRef) fbRecordsRef.off();
+        fbRecordsRef = fbDb.ref(`${getCycleRoomPath()}/records`);
+        fbRecordsRef.on("value", snap => {
+          const remoteData = snap.val();
+          if (remoteData && typeof remoteData === "object") {
+            state.records = remoteData;
+          } else {
+            state.records = {};
+          }
+          try {
+            localStorage.setItem("etc_records_v5", JSON.stringify(state.records));
+          } catch (e) {}
+          if (!document.getElementById("listView").classList.contains("hidden")) {
+            renderList();
+          }
+          if (!document.getElementById("camView").classList.contains("hidden") && state.currentItem) {
+            syncCameraUI();
+          }
+        });
+      });
+      return;
       fbRecordsRef = fbDb.ref(`${getCycleRoomPath()}/records`);
       fbRecordsRef.on("value", snap => {
         const remoteData = snap.val();
@@ -2049,23 +2067,11 @@
       if (!state.fbReady || !fbDb) return;
       updateCloudStatusUI("syncing", "Đang đồng bộ...");
       try {
-        let downloadUrl = entry.cloudUrl || "";
-        if (blob && fbStorage) {
-          try {
-            const storagePath = `${getCycleRoomPath()}/photos/${fileName}`;
-            const ref = fbStorage.ref(storagePath);
-            await ref.put(blob, { contentType: "image/jpeg" });
-            downloadUrl = await ref.getDownloadURL();
-          } catch (stErr) {
-            // Bỏ qua nếu dự án chưa bật Storage, vẫn đồng bộ tiến độ & ảnh thu nhỏ qua Realtime Database
-          }
-        }
         const payload = {
           done: true,
           time: entry.time,
           thumb: entry.thumb,
           fileName: fileName,
-          cloudUrl: downloadUrl,
           updatedAt: Date.now()
         };
         await fbDb.ref(`${getCycleRoomPath()}/records/${itemId}/${unit}/${stageIdx}`).set(payload);
@@ -2076,15 +2082,41 @@
       }
     }
 
+    async function syncAllLocalRecordsToCloud() {
+      if (!state.fbReady || !fbDb) return;
+      const items = Object.keys(state.records || {});
+      if (!items.length) return;
+      try {
+        const snap = await fbDb.ref(`${getCycleRoomPath()}/records`).once("value");
+        const remote = snap.val() || {};
+        let pushedAny = false;
+        for (const itemId of items) {
+          const units = state.records[itemId] || {};
+          for (const unit of Object.keys(units)) {
+            const stages = units[unit] || {};
+            for (const sIdx of Object.keys(stages)) {
+              const localEntry = stages[sIdx];
+              const remoteEntry = remote[itemId] && remote[itemId][unit] && remote[itemId][unit][sIdx];
+              if (localEntry && localEntry.done && !remoteEntry) {
+                await fbDb.ref(`${getCycleRoomPath()}/records/${itemId}/${unit}/${sIdx}`).set({
+                  done: true,
+                  time: localEntry.time || "",
+                  thumb: localEntry.thumb || "",
+                  fileName: localEntry.fileName || "",
+                  updatedAt: Date.now()
+                });
+                pushedAny = true;
+              }
+            }
+          }
+        }
+        if (pushedAny) updateCloudStatusUI("online", "Live");
+      } catch (e) {}
+    }
+
     async function deleteStageFromCloud(itemId, unit, stageIdx) {
       if (!state.fbReady || !fbDb) return;
       try {
-        const existing = getUnitRecord(itemId, unit)[stageIdx];
-        if (existing && existing.fileName && fbStorage) {
-          try {
-            await fbStorage.ref(`${getCycleRoomPath()}/photos/${existing.fileName}`).delete();
-          } catch (e) {}
-        }
         await fbDb.ref(`${getCycleRoomPath()}/records/${itemId}/${unit}/${stageIdx}`).remove();
       } catch (err) {
         console.warn("Cloud delete error:", err);
