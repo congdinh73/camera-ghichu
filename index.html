@@ -18,67 +18,105 @@
       --border: #334155;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overscroll-behavior-y: none;
+    }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
       padding-bottom: calc(32px + env(safe-area-inset-bottom));
       overflow-x: hidden;
+      width: 100%;
     }
-    button, input, select { font-family: inherit; }
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+    input, select {
+      max-width: 100%;
+      min-width: 0;
+    }
     .hidden { display: none !important; }
 
     /* Start Screen (Màn hình bắt đầu) */
     .start-view {
+      min-height: 100vh;
+      min-height: 100svh;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      gap: 10px;
+      padding: max(12px, calc(12px + env(safe-area-inset-top))) 12px max(16px, calc(16px + env(safe-area-inset-bottom)));
       background: radial-gradient(circle at top right, rgba(14, 165, 233, 0.16), transparent 45%),
                   radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.10), transparent 45%),
                   var(--bg);
     }
     .start-hero {
-      text-align: center;
-      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .start-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
     .start-logo {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 12px;
-      border-radius: 16px;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 12px;
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(14, 165, 233, 0.08));
       border: 1px solid rgba(56, 189, 248, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #38bdf8;
-      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.18);
     }
     .start-title {
-      font-size: 20px;
+      font-size: 16.5px;
       font-weight: 800;
       color: var(--text);
       margin: 0;
       letter-spacing: -0.2px;
     }
     .start-subtitle {
-      font-size: 13px;
+      font-size: 11.5px;
       color: var(--text-muted);
-      margin: 4px 0 0;
+      margin: 1px 0 0;
+    }
+    .viewer-switch-btn {
+      flex-shrink: 0;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .start-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin: 16px 0;
+      border-radius: 16px;
+      padding: 13px;
+      margin: 10px 0;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     }
     .start-field-label {
@@ -96,12 +134,13 @@
       gap: 8px;
     }
     .station-opt {
+      min-width: 0;
       background: var(--bg);
       border: 1.5px solid var(--border);
       color: var(--text);
       border-radius: 12px;
-      padding: 11px 10px;
-      font-size: 13.5px;
+      padding: 8px 8px;
+      font-size: clamp(12px, 3.4vw, 13.5px);
       font-weight: 700;
       cursor: pointer;
       text-align: left;
@@ -110,8 +149,15 @@
       gap: 2px;
       transition: all 0.15s ease;
     }
+    .station-opt span, .station-opt small {
+      display: block;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .station-opt small {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 500;
       color: var(--text-muted);
     }
@@ -133,29 +179,31 @@
       gap: 8px;
     }
     .cycle-opt {
+      min-width: 0;
       background: var(--bg);
       border: 1.5px solid var(--border);
       color: var(--text);
-      border-radius: 14px;
-      padding: 13px 6px;
+      border-radius: 12px;
+      padding: 8px 4px;
       cursor: pointer;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       transition: all 0.15s ease;
     }
     .cycle-opt .cycle-name {
-      font-size: 13.5px;
+      font-size: clamp(12px, 3.4vw, 13.5px);
       font-weight: 800;
       line-height: 1.2;
     }
     .cycle-opt .cycle-desc {
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--text-muted);
-      line-height: 1.25;
+      line-height: 1.2;
+      word-break: break-word;
     }
     .cycle-opt.active {
       background: rgba(245, 158, 11, 0.16);
@@ -172,8 +220,8 @@
       color: #ffffff;
       border: none;
       border-radius: 16px;
-      padding: 18px 16px;
-      font-size: 18px;
+      padding: 14px 16px;
+      font-size: 16.5px;
       font-weight: 800;
       letter-spacing: 0.4px;
       cursor: pointer;
@@ -231,7 +279,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .station-badge {
       display: inline-flex;
@@ -619,23 +668,27 @@
     /* Camera View */
     .cam-view {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
+      height: 100vh;
       height: 100dvh;
-      max-height: -webkit-fill-available;
       z-index: 50;
       background: #000;
       display: flex;
       flex-direction: column;
       overflow-y: auto;
       overflow-x: hidden;
-      padding-bottom: env(safe-area-inset-bottom);
+      overscroll-behavior: contain;
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
     }
     .cam-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+      padding: max(8px, calc(8px + env(safe-area-inset-top))) 10px 8px;
       background: rgba(15, 23, 42, 0.94);
       border-bottom: 1px solid var(--border);
       gap: 6px;
@@ -705,13 +758,26 @@
     .viewport-wrap {
       position: relative;
       width: 100%;
-      flex: 1 1 auto;
-      min-height: 240px;
+      flex: 1 1 200px;
+      min-height: 190px;
       background: #090d16;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+    }
+    @media (max-height: 680px) {
+      .viewport-wrap { min-height: 150px; }
+      .cam-controls { padding: 7px 10px max(8px, env(safe-area-inset-bottom)); gap: 6px; }
+      .shutter-btn { padding: 11px 10px; }
+    }
+    @media (max-width: 360px) {
+      .start-card { padding: 10px; gap: 10px; }
+      .station-grid { gap: 6px; }
+      .cycle-grid { gap: 5px; }
+      .header-top { gap: 5px; }
+      .station-badge, .cycle-pill, .cloud-pill, .stats-pill { padding: 4px 7px; font-size: 11px; }
+      .opt-pill { padding: 5px 8px; font-size: 11.5px; }
     }
     video {
       width: 100%;
@@ -833,16 +899,19 @@
     }
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
-      height: 100dvh;
+      height: 100%;
       z-index: 60;
       background: rgba(0, 0, 0, 0.86);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
-      overflow: hidden;
+      padding: max(10px, calc(10px + env(safe-area-inset-top))) 10px max(10px, calc(10px + env(safe-area-inset-bottom)));
+      overflow-y: auto;
       overscroll-behavior: contain;
     }
     .modal-card {
@@ -852,6 +921,7 @@
       width: 100%;
       max-width: 440px;
       padding: 12px;
+      max-height: 90vh;
       max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       overflow-y: auto;
       overflow-x: hidden;
@@ -859,6 +929,7 @@
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
+      margin: auto;
     }
     .result-img {
       width: 100%;
@@ -1133,11 +1204,19 @@
   <div id="startView" class="start-view">
     <div>
       <div class="start-hero">
-        <div class="start-logo">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <div class="start-hero-left">
+          <div class="start-logo">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          </div>
+          <div>
+            <h1 class="start-title">BẢO DƯỠNG ETC</h1>
+            <p class="start-subtitle" id="startRoleSubtitle">Chọn trạm &amp; kỳ bảo dưỡng</p>
+          </div>
         </div>
-        <h1 class="start-title">BẢO DƯỠNG HỆ THỐNG ETC</h1>
-        <p class="start-subtitle">Chọn trạm thu phí &amp; kỳ thực hiện trước khi vào danh mục</p>
+        <button type="button" class="viewer-switch-btn" onclick="openViewerModal()" title="Dành cho Chỉ huy / Giám sát theo dõi tiến độ">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Giám sát</span>
+        </button>
       </div>
 
       <div class="start-card">
@@ -1192,26 +1271,7 @@
           </div>
         </div>
 
-        <div>
-          <label class="start-field-label">3. Mã PIN trạm &amp; Chế độ làm việc</label>
-          <div class="pin-box">
-            <div class="pin-row">
-              <input type="password" inputmode="numeric" maxlength="6" id="stationPinInput" class="pin-input" placeholder="Nhập PIN trạm (4-6 số)" />
-              <button type="button" class="btn-icon" style="height:42px; padding:0 11px;" onclick="openPinManageModal()" title="Đặt / Đổi mã PIN riêng cho trạm này">Đổi PIN</button>
-            </div>
-            <div style="font-size:11px; color:var(--text-muted);" id="pinHintText">Mỗi trạm có mã PIN riêng để bảo vệ dữ liệu &amp; đồng bộ real-time.</div>
-            <div class="role-grid">
-              <button type="button" class="role-opt active" id="roleOptWorker" onclick="selectStartRole('worker')">
-                <span>Kỹ thuật viên</span>
-                <small>Chụp ảnh &amp; cập nhật</small>
-              </button>
-              <button type="button" class="role-opt" id="roleOptViewer" onclick="selectStartRole('viewer')">
-                <span>Giám sát / Chỉ huy</span>
-                <small>Xem tiến độ Real-time</small>
-              </button>
-            </div>
-          </div>
-        </div>
+
 
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top:2px;">
           <span style="font-size:11.5px; color:#34d399; font-weight:600;" id="startFirebaseStatus">Cloud Real-time: Đang kết nối tự động...</span>
@@ -1447,6 +1507,66 @@
       <div class="btn-row" style="margin-top:12px;">
         <button class="btn-secondary" onclick="closeAddModal()">Huỷ</button>
         <button class="btn-primary" onclick="saveNewItem()">Lưu hạng mục</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEWER / SUPERVISOR MODAL -->
+  <div id="viewerModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px;">Chế độ Giám sát / Chỉ huy</strong>
+        <button class="btn-icon" style="padding:5px 8px;" onclick="closeViewerModal()" aria-label="Đóng">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin:6px 0 10px;">
+        Theo dõi tiến độ chụp ảnh real-time từ hiện trường ở chế độ chỉ xem (không làm thay đổi dữ liệu).
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <select id="viewerStationSelect" class="note-input">
+          <option value="Trạm Tiến Châu - Văn Hóa">Trạm Tiến Châu - Văn Hóa</option>
+          <option value="Trạm QL12A">Trạm QL12A</option>
+          <option value="Trạm Cự Nẫm">Trạm Cự Nẫm</option>
+          <option value="Trạm Việt Trung">Trạm Việt Trung</option>
+          <option value="Trạm Nhật Lệ 2">Trạm Nhật Lệ 2</option>
+          <option value="Trạm QL9B">Trạm QL9B</option>
+        </select>
+        <select id="viewerCycleSelect" class="note-input">
+          <option value="month">Kỳ: Theo Tháng</option>
+          <option value="quarter">Kỳ: Theo Quý</option>
+          <option value="other">Kỳ: Kỳ khác</option>
+        </select>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn-secondary" onclick="closeViewerModal()">Đóng</button>
+        <button class="btn-primary" onclick="enterViewerModeFromModal()">Vào xem tiến độ →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL -->
+  <div id="resetModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px; color:#fca5a5;">Reset dữ liệu đợt bảo dưỡng</strong>
+        <button class="btn-icon" style="padding:5px 8px;" onclick="closeResetModal()" aria-label="Đóng">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div style="font-size:12.5px; color:#38bdf8; font-weight:700; margin-top:6px;" id="resetModalStationLabel">Trạm QL12A</div>
+      <p style="font-size:12px; color:var(--text-muted); margin:6px 0 10px;">
+        Thao tác này sẽ xóa toàn bộ ảnh và dấu tích của đợt hiện tại để bắt đầu đợt mới. Nhập mã PIN trạm để xác nhận:
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <input type="password" inputmode="numeric" maxlength="6" id="resetPinInput" class="pin-input" placeholder="Nhập mã PIN trạm (4-6 số)" />
+        <div style="text-align:right;">
+          <button type="button" class="btn-icon" style="font-size:11.5px; padding:5px 9px;" onclick="closeResetModal(); openPinManageModal();">Đổi mã PIN trạm</button>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn-secondary" onclick="closeResetModal()">Huỷ</button>
+        <button class="btn-danger" onclick="executeResetWithPin()">Xác nhận Reset</button>
       </div>
     </div>
   </div>
@@ -1865,7 +1985,7 @@
 
     let savedScrollY = 0;
     function syncBodyScrollLock() {
-      const anyOpen = ["camView", "resultModal", "summaryModal", "addModal", "pinModal"].some(
+      const anyOpen = ["camView", "resultModal", "summaryModal", "addModal", "pinModal", "viewerModal", "resetModal"].some(
         id => !document.getElementById(id).classList.contains("hidden")
       );
       if (anyOpen) {
@@ -2158,7 +2278,6 @@
       localStorage.setItem("etc_station_pins_v1", JSON.stringify(state.stationPins));
       state.unlockedStations[state.station] = newPin;
       sessionStorage.setItem("etc_unlocked_stations_v1", JSON.stringify(state.unlockedStations));
-      document.getElementById("stationPinInput").value = newPin;
 
       if (state.fbReady && fbDb) {
         try {
@@ -2172,27 +2291,56 @@
     function selectStartRole(role) {
       state.roleMode = role;
       localStorage.setItem("etc_role_mode_v1", role);
-      document.getElementById("roleOptWorker").classList.toggle("active", role === "worker");
-      document.getElementById("roleOptViewer").classList.toggle("active", role === "viewer");
-      document.getElementById("roleOptViewer").classList.toggle("viewer", role === "viewer");
-      const hint = document.getElementById("pinHintText");
-      if (hint) {
-        hint.textContent = role === "worker"
-          ? "Chế độ Kỹ thuật viên: yêu cầu đúng mã PIN của trạm để chụp & cập nhật."
-          : "Chế độ Giám sát: nhập mã PIN trạm để theo dõi tiến độ & tải ảnh real-time.";
+      const sub = document.getElementById("startRoleSubtitle");
+      if (sub) {
+        sub.textContent = role === "viewer" ? "Chế độ: Giám sát (Chỉ xem)" : "Chọn trạm & kỳ bảo dưỡng";
       }
     }
 
-    function switchToWorkerMode() {
-      const pin = prompt(`Nhập mã PIN của ${state.station} để mở quyền Chụp ảnh & Chỉnh sửa:`);
-      if (pin === null) return;
-      if (pin.trim() !== getExpectedPin(state.station)) {
-        alert("Sai mã PIN trạm!");
-        return;
+    function openViewerModal() {
+      const stSel = document.getElementById("viewerStationSelect");
+      const cySel = document.getElementById("viewerCycleSelect");
+      if (stSel) {
+        const hasOpt = Array.from(stSel.options).some(o => o.value === state.station);
+        if (!hasOpt && state.station) {
+          const opt = document.createElement("option");
+          opt.value = state.station;
+          opt.textContent = state.station;
+          stSel.appendChild(opt);
+        }
+        stSel.value = state.station;
       }
+      if (cySel) cySel.value = state.cycleMode;
+      document.getElementById("viewerModal").classList.remove("hidden");
+      syncBodyScrollLock();
+    }
+
+    function closeViewerModal() {
+      document.getElementById("viewerModal").classList.add("hidden");
+      syncBodyScrollLock();
+    }
+
+    function enterViewerModeFromModal() {
+      const station = document.getElementById("viewerStationSelect").value;
+      const cycle = document.getElementById("viewerCycleSelect").value;
+      state.station = station;
+      state.cycleMode = cycle;
+      selectStartRole("viewer");
+      closeViewerModal();
+
+      state.activeGroup = "Tất cả";
+      saveState();
+      if (state.fbReady) attachStationRealtimeListeners();
+      document.getElementById("startView").classList.add("hidden");
+      document.getElementById("listView").classList.remove("hidden");
+      document.getElementById("viewerBanner").classList.remove("hidden");
+      renderTabs();
+      renderList();
+      window.scrollTo(0, 0);
+    }
+
+    function switchToWorkerMode() {
       state.roleMode = "worker";
-      state.unlockedStations[state.station] = pin.trim();
-      sessionStorage.setItem("etc_unlocked_stations_v1", JSON.stringify(state.unlockedStations));
       localStorage.setItem("etc_role_mode_v1", "worker");
       document.getElementById("viewerBanner").classList.add("hidden");
       renderList();
@@ -2319,8 +2467,6 @@
       document.getElementById("cycleOptQuarter").classList.toggle("active", state.cycleMode === "quarter");
       document.getElementById("cycleOptOther").classList.toggle("active", state.cycleMode === "other");
       selectStartRole(state.roleMode || "worker");
-      const pinEl = document.getElementById("stationPinInput");
-      if (pinEl) pinEl.value = state.unlockedStations[state.station] || "";
     }
 
     function selectStartStation(btn) {
@@ -2330,8 +2476,6 @@
       const customInput = document.getElementById("customStationInput");
       if (customInput) customInput.value = "";
       saveState();
-      const pinEl = document.getElementById("stationPinInput");
-      if (pinEl) pinEl.value = state.unlockedStations[state.station] || "";
       if (state.fbReady) attachStationRealtimeListeners();
     }
 
@@ -2360,15 +2504,7 @@
         alert("Vui lòng chọn hoặc nhập tên trạm thu phí.");
         return;
       }
-      const enteredPin = (document.getElementById("stationPinInput").value || "").trim();
-      const expectedPin = getExpectedPin(state.station);
-      if (enteredPin !== expectedPin) {
-        alert(`Mã PIN của ${state.station} chưa đúng. Vui lòng nhập đúng mã PIN trạm (mặc định: ${DEFAULT_STATION_PINS[state.station] || '1234'}).`);
-        document.getElementById("stationPinInput").focus();
-        return;
-      }
-      state.unlockedStations[state.station] = enteredPin;
-      sessionStorage.setItem("etc_unlocked_stations_v1", JSON.stringify(state.unlockedStations));
+      selectStartRole("worker");
 
       state.activeGroup = "Tất cả";
       saveState();
@@ -2825,12 +2961,23 @@
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1600 }, height: { ideal: 1200 } },
-          audio: false
-        });
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1600 }, height: { ideal: 1200 } },
+            audio: false
+          });
+        } catch (firstErr) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.facingMode },
+            audio: false
+          });
+        }
         state.stream = stream;
         video.srcObject = stream;
+        video.setAttribute("playsinline", "true");
+        video.setAttribute("muted", "true");
+        await video.play().catch(() => {});
         video.classList.remove("hidden");
       } catch (err) {
         errBox.classList.remove("hidden");
@@ -3154,10 +3301,24 @@
       const boxHeight = totalTextHeight + pad * 1.5;
       const boxY = h - boxHeight - pad;
 
-      // Nền tối tăng độ tương phản khi in hoặc xem trên máy tính
+      // Nền tối tăng độ tương phản khi in hoặc xem trên máy tính (tương thích cả Android đời cũ không có roundRect)
       ctx.fillStyle = "rgba(10, 15, 28, 0.80)";
+      const r = Math.round(baseFont * 0.45);
       ctx.beginPath();
-      ctx.roundRect(pad, boxY, maxBoxWidth, boxHeight, Math.round(baseFont * 0.45));
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(pad, boxY, maxBoxWidth, boxHeight, r);
+      } else {
+        ctx.moveTo(pad + r, boxY);
+        ctx.lineTo(pad + maxBoxWidth - r, boxY);
+        ctx.quadraticCurveTo(pad + maxBoxWidth, boxY, pad + maxBoxWidth, boxY + r);
+        ctx.lineTo(pad + maxBoxWidth, boxY + boxHeight - r);
+        ctx.quadraticCurveTo(pad + maxBoxWidth, boxY + boxHeight, pad + maxBoxWidth - r, boxY + boxHeight);
+        ctx.lineTo(pad + r, boxY + boxHeight);
+        ctx.quadraticCurveTo(pad, boxY + boxHeight, pad, boxY + boxHeight - r);
+        ctx.lineTo(pad, boxY + r);
+        ctx.quadraticCurveTo(pad, boxY, pad + r, boxY);
+        ctx.closePath();
+      }
       ctx.fill();
 
       // Thanh dọc bên cạnh đổi màu đồng bộ theo công đoạn
@@ -3441,28 +3602,41 @@
       renderList();
     }
 
-    async function confirmReset() {
+    function confirmReset() {
       if (state.roleMode === "viewer") {
         alert("Chế độ Giám sát không được phép Reset dữ liệu trạm.");
         return;
       }
-      const pin = prompt(`Nhập mã PIN của ${state.station} để xác nhận xóa toàn bộ dữ liệu đợt bảo dưỡng hiện tại:`);
-      if (pin === null) return;
-      if (pin.trim() !== getExpectedPin(state.station)) {
-        alert("Sai mã PIN trạm! Hủy thao tác Reset.");
+      const modeLabels = { month: "Theo Tháng", quarter: "Theo Quý", other: "Kỳ khác" };
+      document.getElementById("resetModalStationLabel").textContent = `${state.station} • ${modeLabels[state.cycleMode] || ""}`;
+      document.getElementById("resetPinInput").value = "";
+      document.getElementById("resetModal").classList.remove("hidden");
+      syncBodyScrollLock();
+      setTimeout(() => document.getElementById("resetPinInput").focus(), 120);
+    }
+
+    function closeResetModal() {
+      document.getElementById("resetModal").classList.add("hidden");
+      syncBodyScrollLock();
+    }
+
+    async function executeResetWithPin() {
+      const pin = (document.getElementById("resetPinInput").value || "").trim();
+      if (pin !== getExpectedPin(state.station)) {
+        alert(`Sai mã PIN của ${state.station}! (Mặc định ban đầu: ${DEFAULT_STATION_PINS[state.station] || '1234'})`);
+        document.getElementById("resetPinInput").focus();
         return;
       }
-      if (confirm("Xác nhận xóa toàn bộ dấu tích và ảnh trong kho để bắt đầu đợt mới?")) {
-        state.records = {};
-        saveState();
-        await dbClearAllPhotos();
-        if (state.fbReady && fbDb) {
-          try {
-            await fbDb.ref(`${getCycleRoomPath()}/records`).remove();
-          } catch (e) {}
-        }
-        renderList();
+      closeResetModal();
+      state.records = {};
+      saveState();
+      await dbClearAllPhotos();
+      if (state.fbReady && fbDb) {
+        try {
+          await fbDb.ref(`${getCycleRoomPath()}/records`).remove();
+        } catch (e) {}
       }
+      renderList();
     }
 
     initStartView();
