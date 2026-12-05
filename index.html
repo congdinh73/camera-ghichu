@@ -6,16 +6,17 @@
   <title>Camera Bảo Dưỡng ETC - Trạm QL12A</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
-      --primary: #0ea5e9;
-      --accent: #f59e0b;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --primary: #f36f21;
+      --primary-dark: #d95a10;
+      --accent: #f36f21;
       --success: #10b981;
       --danger: #ef4444;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: #334155;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html {
@@ -1260,6 +1261,463 @@
       from { opacity: 0; transform: translateY(-10px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+
+    /* === ePass Brand Light Theme (Cam #F36F21 + Trắng + Xám sáng) === */
+    .start-view {
+      background: radial-gradient(circle at top right, rgba(243, 111, 33, 0.14), transparent 48%),
+                  radial-gradient(circle at bottom left, rgba(251, 146, 60, 0.10), transparent 48%),
+                  var(--bg) !important;
+    }
+    .start-logo {
+      background: linear-gradient(135deg, #f36f21, #ff8c42) !important;
+      border-color: rgba(243, 111, 33, 0.45) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(243, 111, 33, 0.28);
+    }
+    .start-title { color: #1e293b !important; }
+    .viewer-switch-btn {
+      background: rgba(243, 111, 33, 0.10) !important;
+      border-color: rgba(243, 111, 33, 0.35) !important;
+      color: #d95a10 !important;
+    }
+    .start-card {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+    }
+    .start-field-label { color: #d95a10 !important; }
+    .station-opt {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+      color: #1e293b !important;
+    }
+    .station-opt.active {
+      background: rgba(243, 111, 33, 0.09) !important;
+      border-color: #f36f21 !important;
+      color: #1e293b !important;
+      box-shadow: 0 0 0 1px rgba(243, 111, 33, 0.35) !important;
+    }
+    .station-opt.active small { color: #d95a10 !important; }
+    .cycle-opt {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+      color: #1e293b !important;
+    }
+    .cycle-opt.active {
+      background: rgba(243, 111, 33, 0.09) !important;
+      border-color: #f36f21 !important;
+      color: #d95a10 !important;
+      box-shadow: 0 0 0 1px rgba(243, 111, 33, 0.35) !important;
+    }
+    .cycle-opt.active .cycle-desc { color: #475569 !important; }
+    .start-submit-btn {
+      background: linear-gradient(135deg, #f36f21, #e05a0c) !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 20px rgba(243, 111, 33, 0.35) !important;
+    }
+    #startFirebaseStatus { color: #059669 !important; }
+
+    /* Header */
+    .header {
+      background: rgba(255, 255, 255, 0.97) !important;
+      border-bottom: 2px solid #f36f21 !important;
+      color: #1e293b !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .station-badge {
+      background: #f36f21 !important;
+      border-color: #f36f21 !important;
+      color: #ffffff !important;
+    }
+    .cycle-pill {
+      background: rgba(243, 111, 33, 0.10) !important;
+      border-color: rgba(243, 111, 33, 0.35) !important;
+      color: #d95a10 !important;
+    }
+    .cloud-pill {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #475569 !important;
+    }
+    .cloud-pill.online {
+      background: rgba(16, 185, 129, 0.12) !important;
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      color: #059669 !important;
+    }
+    .cloud-pill.syncing {
+      background: rgba(243, 111, 33, 0.12) !important;
+      border-color: rgba(243, 111, 33, 0.45) !important;
+      color: #d95a10 !important;
+    }
+    .stats-pill {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    .stats-pill strong { color: #f36f21 !important; }
+    .header .search-input {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    .header .btn-icon {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+    .header .btn-zip {
+      background: #f36f21 !important;
+      border-color: #f36f21 !important;
+      color: #ffffff !important;
+    }
+
+    /* Tabs & Filter */
+    .tab-chip {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #475569 !important;
+    }
+    .tab-chip.active {
+      background: #f36f21 !important;
+      border-color: #f36f21 !important;
+      color: #ffffff !important;
+    }
+    .status-btn {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #475569 !important;
+    }
+    .status-btn.active {
+      background: #1e293b !important;
+      border-color: #1e293b !important;
+      color: #ffffff !important;
+    }
+
+    /* Accordion & Cards */
+    .acc-group {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .acc-header {
+      background: #ffffff !important;
+      color: #1e293b !important;
+    }
+    .acc-group.open .acc-chevron { color: #f36f21 !important; }
+    .acc-badge {
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+      border-color: #cbd5e1 !important;
+    }
+    .acc-badge.done {
+      background: rgba(16, 185, 129, 0.12) !important;
+      color: #059669 !important;
+      border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    .acc-body {
+      background: #f8fafc !important;
+      border-top-color: #e2e8f0 !important;
+    }
+    .card {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card.done {
+      border-color: rgba(16, 185, 129, 0.6) !important;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05), #ffffff) !important;
+    }
+    .item-code {
+      background: rgba(243, 111, 33, 0.12) !important;
+      color: #d95a10 !important;
+    }
+    .item-cycle-tag {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      border-color: #cbd5e1 !important;
+    }
+    .unit-progress-badge {
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+      border-color: #cbd5e1 !important;
+    }
+    .unit-progress-badge.complete {
+      background: rgba(16, 185, 129, 0.14) !important;
+      color: #059669 !important;
+      border-color: rgba(16, 185, 129, 0.45) !important;
+    }
+    .sub-pill {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #475569 !important;
+    }
+    .sub-pill.active {
+      border-color: #f36f21 !important;
+      color: #d95a10 !important;
+      background: rgba(243, 111, 33, 0.09) !important;
+    }
+    .sub-pill.sub-done {
+      border-color: rgba(16, 185, 129, 0.55) !important;
+      color: #059669 !important;
+    }
+
+    /* Multi-photo stage cells & thumbnails */
+    .stage-btn {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #475569 !important;
+      justify-content: flex-start;
+      min-height: 78px;
+    }
+    .stage-btn.captured {
+      border-color: #10b981 !important;
+      color: #065f46 !important;
+      background: rgba(16, 185, 129, 0.08) !important;
+    }
+    .stage-thumbs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+      width: 100%;
+    }
+    .stage-thumbs-grid.single {
+      grid-template-columns: 1fr;
+    }
+    .stage-thumb-item {
+      position: relative;
+      width: 100%;
+      height: 44px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+    .stage-thumbs-grid.single .stage-thumb-item {
+      height: 48px;
+    }
+    .stage-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .stage-thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      border: none;
+      background: rgba(30, 41, 59, 0.85);
+      color: #fca5a5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      z-index: 3;
+    }
+    .stage-add-more-btn {
+      margin-top: 4px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px dashed #f36f21;
+      color: #d95a10;
+      border-radius: 7px;
+      padding: 4px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .stage-add-more-btn:active {
+      background: rgba(243, 111, 33, 0.12);
+    }
+
+    /* Camera View */
+    .cam-topbar {
+      background: #ffffff !important;
+      border-bottom: 2px solid #f36f21 !important;
+      color: #1e293b !important;
+    }
+    .cam-topbar .btn-icon {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    .cam-title-box .sub { color: #f36f21 !important; }
+    .cam-title-box .main { color: #1e293b !important; }
+    .cam-selectors {
+      background: #ffffff !important;
+      border-bottom-color: #e2e8f0 !important;
+    }
+    .seg-btn {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #475569 !important;
+    }
+    .seg-btn.active {
+      background: #f36f21 !important;
+      border-color: #f36f21 !important;
+      color: #ffffff !important;
+    }
+    .seg-btn.lane.active {
+      background: #1e293b !important;
+      border-color: #1e293b !important;
+      color: #ffffff !important;
+    }
+    .cam-controls {
+      background: #ffffff !important;
+      border-top-color: #e2e8f0 !important;
+    }
+    .cam-controls .note-input {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    .opt-pill {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+    .opt-pill.on {
+      background: rgba(16, 185, 129, 0.12) !important;
+      border-color: #10b981 !important;
+      color: #059669 !important;
+    }
+    .opt-pill.danger {
+      background: rgba(239, 68, 68, 0.1) !important;
+      border-color: rgba(239, 68, 68, 0.45) !important;
+      color: #dc2626 !important;
+    }
+    .shutter-btn {
+      background: linear-gradient(135deg, #f36f21, #e05a0c) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(243, 111, 33, 0.35);
+    }
+
+    /* Camera Stage Photo Strip */
+    .cam-stage-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+    .cam-stage-strip::-webkit-scrollbar { display: none; }
+    .cam-strip-thumb {
+      position: relative;
+      width: 48px;
+      height: 36px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .cam-strip-thumb.active {
+      border-color: #f36f21;
+      box-shadow: 0 0 0 1px #f36f21;
+    }
+    .cam-strip-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-strip-idx {
+      position: absolute;
+      bottom: 1px;
+      left: 2px;
+      background: rgba(30, 41, 59, 0.85);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    /* Modals & Toast Light Theme */
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55) !important;
+    }
+    .modal-card {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #1e293b !important;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+    }
+    .modal-card .btn-icon {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+    .modal-card .note-input, .modal-card select, .modal-card input {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    .file-name-tag {
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+    }
+    .save-hint {
+      background: rgba(16, 185, 129, 0.1) !important;
+      color: #065f46 !important;
+    }
+    .btn-primary {
+      background: #f36f21 !important;
+      color: #ffffff !important;
+    }
+    .btn-success {
+      background: #10b981 !important;
+      color: #ffffff !important;
+    }
+    .btn-secondary {
+      background: #e2e8f0 !important;
+      color: #1e293b !important;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12) !important;
+      color: #dc2626 !important;
+    }
+    .summary-group {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    .summary-group-head {
+      color: #1e293b !important;
+      border-bottom-color: #e2e8f0 !important;
+    }
+    .viewer-banner {
+      background: rgba(243, 111, 33, 0.08) !important;
+      border-color: rgba(243, 111, 33, 0.35) !important;
+      color: #9a3412 !important;
+    }
+    .viewer-banner .btn-icon {
+      background: #f36f21 !important;
+      border-color: #f36f21 !important;
+      color: #ffffff !important;
+    }
+    .back-top-btn {
+      background: #f36f21 !important;
+    }
+    .toast-item {
+      background: rgba(255, 255, 255, 0.98) !important;
+      border-color: #e2e8f0 !important;
+      color: #1e293b !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+    }
+    #resetModalStationLabel, #pinModalStationName {
+      color: #f36f21 !important;
+    }
+    #resetModal strong {
+      color: #dc2626 !important;
+    }
   </style>
   <!-- Firebase SDK (Compat) for Real-time Sync & Cloud Storage -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1456,6 +1914,7 @@
     </div>
 
     <div class="cam-controls">
+      <div class="cam-stage-strip hidden" id="camStageStrip"></div>
       <input type="text" id="extraNoteInput" class="note-input" placeholder="Ghi chú thêm (VD: Vệ sinh bụi, siết lại cosse...)" oninput="updateWatermarkPreview()" />
       <div class="opts-row">
         <button class="opt-pill" id="gpsToggleBtn" onclick="toggleGPS()">
@@ -1489,13 +1948,14 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
+      <div class="cam-stage-strip hidden" id="resultPhotoTabs" style="margin-top:8px;"></div>
       <div class="file-name-tag" id="resultFileName" style="margin-top:8px;"></div>
       <img id="resultImg" class="result-img" alt="Kết quả" />
-      <div class="save-hint" id="resultSaveHint">Đã lưu tự động vào kho ZIP. Cuối buổi bấm <b>Xuất ZIP</b> ở trang chính để tải toàn bộ.</div>
+      <div class="save-hint" id="resultSaveHint">Đã lưu tự động vào kho ZIP. Bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần chụp góc khác của cùng hạng mục.</div>
       <div class="btn-row">
-        <button class="btn-primary" onclick="backToMainListFromResult()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          Trang chính
+        <button class="btn-primary" onclick="captureMoreInSameStage()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          + Chụp thêm ảnh mục này
         </button>
         <button class="btn-success" onclick="downloadFileBlob()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
@@ -1505,11 +1965,11 @@
       <div class="btn-row-3">
         <button class="btn-danger" onclick="deleteJustCapturedPhoto()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-          Xóa ảnh
+          Xóa ảnh này
         </button>
-        <button class="btn-secondary" onclick="retakeFromViewer()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          Chụp lại
+        <button class="btn-secondary" onclick="backToMainListFromResult()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Trang chính
         </button>
         <button class="btn-secondary" id="nextStageBtn" onclick="goNextStage()">Bước tiếp →</button>
       </div>
@@ -1800,8 +2260,10 @@
       return `${stKey}__${ym}_${cyc}`;
     }
 
-    function makePhotoKey(itemId, unit, stageIdx) {
-      return `${getSessionScopeKey()}__${itemId}__${unit}__${stageIdx}`;
+    function makePhotoKey(itemId, unit, stageIdx, photoId = "") {
+      return photoId
+        ? `${getSessionScopeKey()}__${itemId}__${unit}__${stageIdx}__${photoId}`
+        : `${getSessionScopeKey()}__${itemId}__${unit}__${stageIdx}`;
     }
 
     async function dbPutPhoto(key, fileName, blob) {
@@ -2015,22 +2477,25 @@
         const cycleItems = getCycleItems();
         for (const it of cycleItems) {
           for (const u of it.units) {
-            const rec = getUnitRecord(it.id, u);
             for (const s of [0, 1, 2]) {
-              const entry = rec[s];
-              const k = makePhotoKey(it.id, u, s);
-              if (entry && !localMap.has(k) && entry.cloudUrl) {
-                try {
-                  const resp = await fetch(entry.cloudUrl);
-                  if (resp.ok) {
-                    const blob = await resp.blob();
-                    localMap.set(k, {
-                      key: k,
-                      fileName: entry.fileName || `${slugify(state.station)}_${slugify(it.id)}_${STAGES[s].slug}.jpg`,
-                      blob
-                    });
-                  }
-                } catch (e) {}
+              const list = getStagePhotos(it.id, u, s);
+              for (let idx = 0; idx < list.length; idx++) {
+                const entry = list[idx];
+                const k = makePhotoKey(it.id, u, s, entry.id);
+                const legacyK = makePhotoKey(it.id, u, s);
+                if (entry && !localMap.has(k) && !(idx === 0 && localMap.has(legacyK)) && entry.cloudUrl) {
+                  try {
+                    const resp = await fetch(entry.cloudUrl);
+                    if (resp.ok) {
+                      const blob = await resp.blob();
+                      localMap.set(k, {
+                        key: k,
+                        fileName: entry.fileName || `${slugify(state.station)}_${slugify(it.id)}_${STAGES[s].slug}_${idx + 1}.jpg`,
+                        blob
+                      });
+                    }
+                  } catch (e) {}
+                }
               }
             }
           }
@@ -2058,10 +2523,10 @@
           let baseName = p.fileName || `anh_${idx + 1}.jpg`;
           let fullPath = `${rootFolder}/${stationFolder}/${baseName}`;
 
-          // Phân tích key dạng: `${scope}__${itemId}__${unit}__${stageIdx}` hoặc legacy 3 phần
+          // Phân tích key dạng: `${scope}__${itemId}__${unit}__${stageIdx}[__${photoId}]` hoặc legacy
           const parts = (p.key || "").split("__");
-          if (parts.length === 4 || parts.length === 3) {
-            const [itemId, unit, stageIdxStr] = parts.length === 4 ? parts.slice(1) : parts;
+          if (parts.length >= 3) {
+            const [itemId, unit, stageIdxStr] = parts.length >= 4 ? parts.slice(1, 4) : parts.slice(0, 3);
             const stageIdx = Number(stageIdxStr);
             const item = itemMap.get(itemId);
             const groupFolder = sanitizeFolderSegment(item ? item.group : "Khác");
@@ -2343,22 +2808,27 @@
     }
 
     let lastSyncError = "";
-    async function syncStageToCloud(itemId, unit, stageIdx, entry, blob, fileName) {
+    async function syncStageToCloud(itemId, unit, stageIdx, photoList) {
       if (!state.fbReady || !fbDb) {
         updateCloudStatusUI("offline", "Chưa kết nối");
         return;
       }
       updateCloudStatusUI("syncing", "Đang đồng bộ...");
       try {
-        const payload = {
-          done: true,
-          time: entry.time,
-          thumb: entry.thumb,
-          fileName: fileName,
-          updatedAt: Date.now()
-        };
         const fbPath = `${getCycleRoomPath()}/records/${encodeFbKey(itemId)}/${encodeFbKey(unit)}/${stageIdx}`;
-        await fbDb.ref(fbPath).set(payload);
+        if (!photoList || !photoList.length) {
+          await fbDb.ref(fbPath).remove();
+        } else {
+          const cleanList = photoList.map(p => ({
+            id: p.id || `p_${Date.now()}`,
+            done: true,
+            time: p.time || "",
+            thumb: p.thumb || "",
+            fileName: p.fileName || "",
+            updatedAt: p.updatedAt || Date.now()
+          }));
+          await fbDb.ref(fbPath).set(cleanList);
+        }
         lastSyncError = "";
         updateCloudStatusUI("online", "Live");
       } catch (err) {
@@ -2510,31 +2980,73 @@
       }
     }
 
+    function normalizeStagePhotoList(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) {
+        return raw.filter(Boolean).map((p, i) => ({
+          id: p.id || `legacy_${i}`,
+          done: true,
+          time: p.time || "",
+          thumb: p.thumb || "",
+          fileName: p.fileName || "",
+          cloudUrl: p.cloudUrl || "",
+          updatedAt: p.updatedAt || 0
+        }));
+      }
+      if (typeof raw === "object" && (raw.done || raw.thumb || raw.fileName || raw.cloudUrl)) {
+        return [{
+          id: raw.id || "legacy_0",
+          done: true,
+          time: raw.time || "",
+          thumb: raw.thumb || "",
+          fileName: raw.fileName || "",
+          cloudUrl: raw.cloudUrl || "",
+          updatedAt: raw.updatedAt || 0
+        }];
+      }
+      return [];
+    }
+
     function getUnitRecord(itemId, unit) {
       return (state.records[itemId] && state.records[itemId][unit]) || {};
     }
 
-    function isUnitComplete(itemId, unit) {
+    function getStagePhotos(itemId, unit, stageIdx) {
       const rec = getUnitRecord(itemId, unit);
-      return [0, 1, 2].every(s => rec[s]);
+      return normalizeStagePhotoList(rec[stageIdx]);
+    }
+
+    function isUnitComplete(itemId, unit) {
+      return [0, 1, 2].every(s => getStagePhotos(itemId, unit, s).length > 0);
     }
 
     function isItemFullyComplete(item) {
       return item.units.every(u => isUnitComplete(item.id, u));
     }
 
-    async function removeStageRecord(itemId, unit, stageIdx, skipConfirm = false) {
+    async function removeSingleStagePhoto(itemId, unit, stageIdx, photoIdx, skipConfirm = false) {
       if (state.roleMode === "viewer") {
         showToast("Chế độ Giám sát không được phép xóa ảnh.", "warning");
         return false;
       }
+      const list = getStagePhotos(itemId, unit, stageIdx);
+      if (!list.length) return false;
+      const targetIdx = (typeof photoIdx === "number" && photoIdx >= 0 && photoIdx < list.length)
+        ? photoIdx
+        : (list.length - 1);
+      const target = list[targetIdx];
       const stgLabel = STAGES[stageIdx] ? STAGES[stageIdx].label : "";
       const unitLabel = unit === "Chung" ? "" : ` (${unit})`;
-      if (!skipConfirm && !confirm(`Xóa ảnh đã chụp của mục ${itemId}${unitLabel} - ${stgLabel}?`)) {
+      if (!skipConfirm && !confirm(`Xóa ảnh #${targetIdx + 1} của mục ${itemId}${unitLabel} - ${stgLabel}?`)) {
         return false;
       }
-      await deleteStageFromCloud(itemId, unit, stageIdx);
-      if (state.records[itemId] && state.records[itemId][unit]) {
+
+      const nextList = list.filter((_, idx) => idx !== targetIdx);
+      if (!state.records[itemId]) state.records[itemId] = {};
+      if (!state.records[itemId][unit]) state.records[itemId][unit] = {};
+      if (nextList.length > 0) {
+        state.records[itemId][unit][stageIdx] = nextList;
+      } else {
         delete state.records[itemId][unit][stageIdx];
         if (Object.keys(state.records[itemId][unit]).length === 0) {
           delete state.records[itemId][unit];
@@ -2544,15 +3056,25 @@
         }
       }
       saveState();
-      await dbDeletePhoto(makePhotoKey(itemId, unit, stageIdx));
-      showToast(`Đã xóa ảnh ${itemId} - ${stgLabel}`, "info");
+
+      await dbDeletePhoto(makePhotoKey(itemId, unit, stageIdx, target.id));
+      if (targetIdx === 0) {
+        await dbDeletePhoto(makePhotoKey(itemId, unit, stageIdx));
+      }
+      await syncStageToCloud(itemId, unit, stageIdx, nextList);
+      showToast(`Đã xóa ảnh #${targetIdx + 1} (${itemId} - ${stgLabel})`, "info");
       return true;
     }
 
-    async function deletePhotoFromCard(event, itemId, unit, stageIdx) {
+    async function deletePhotoFromCard(event, itemId, unit, stageIdx, photoIdx) {
       event.stopPropagation();
-      const ok = await removeStageRecord(itemId, unit, stageIdx, false);
+      const ok = await removeSingleStagePhoto(itemId, unit, stageIdx, photoIdx, false);
       if (ok) updateSingleCard(itemId);
+    }
+
+    function openCameraAddMore(event, itemId, unit, stageIdx) {
+      event.stopPropagation();
+      openCamera(itemId, unit, stageIdx);
     }
 
     function restoreLiveCamera() {
@@ -2570,7 +3092,9 @@
 
     async function deleteCurrentStagePhoto() {
       if (!state.currentItem) return;
-      const ok = await removeStageRecord(state.currentItem.id, state.currentUnit, state.currentStage, false);
+      const list = getStagePhotos(state.currentItem.id, state.currentUnit, state.currentStage);
+      if (!list.length) return;
+      const ok = await removeSingleStagePhoto(state.currentItem.id, state.currentUnit, state.currentStage, list.length - 1, false);
       if (ok) {
         restoreLiveCamera();
         syncCameraUI();
@@ -2580,12 +3104,22 @@
 
     async function deleteJustCapturedPhoto() {
       if (!state.currentItem) return;
-      const ok = await removeStageRecord(state.currentItem.id, state.currentUnit, state.currentStage, false);
+      const list = getStagePhotos(state.currentItem.id, state.currentUnit, state.currentStage);
+      if (!list.length) return;
+      const targetIdx = (typeof state.currentPhotoIdx === "number" && state.currentPhotoIdx >= 0 && state.currentPhotoIdx < list.length)
+        ? state.currentPhotoIdx
+        : (list.length - 1);
+      const ok = await removeSingleStagePhoto(state.currentItem.id, state.currentUnit, state.currentStage, targetIdx, false);
       if (ok) {
-        closeResultModal();
-        if (!document.getElementById("camView").classList.contains("hidden")) {
-          restoreLiveCamera();
-          syncCameraUI();
+        const remaining = getStagePhotos(state.currentItem.id, state.currentUnit, state.currentStage);
+        if (remaining.length > 0) {
+          previewCapturedPhoto(state.currentItem.id, state.currentUnit, state.currentStage, Math.min(targetIdx, remaining.length - 1));
+        } else {
+          closeResultModal();
+          if (!document.getElementById("camView").classList.contains("hidden")) {
+            restoreLiveCamera();
+            syncCameraUI();
+          }
         }
         renderList();
       }
@@ -2733,10 +3267,13 @@
       cycleItems.forEach(it => {
         it.units.forEach(u => {
           totalUnits++;
-          const rec = getUnitRecord(it.id, u);
-          const c = [0, 1, 2].filter(s => rec[s]).length;
-          totalPhotos += c;
-          if (c === 3) doneUnits++;
+          let stagesDone = 0;
+          [0, 1, 2].forEach(s => {
+            const cnt = getStagePhotos(it.id, u, s).length;
+            totalPhotos += cnt;
+            if (cnt > 0) stagesDone++;
+          });
+          if (stagesDone === 3) doneUnits++;
         });
       });
 
@@ -2812,18 +3349,21 @@
         const unitPillsHtml = it.units.length > 1 ? `
           <div class="subunit-pills">
             ${it.units.map(u => {
-              const uRec = getUnitRecord(it.id, u);
-              const uCnt = [0, 1, 2].filter(s => uRec[s]).length;
+              const uCnt = [0, 1, 2].filter(s => getStagePhotos(it.id, u, s).length > 0).length;
+              const uPhotos = [0, 1, 2].reduce((acc, s) => acc + getStagePhotos(it.id, u, s).length, 0);
               const uDone = uCnt === 3;
               return `
                 <button class="sub-pill ${activeUnit === u ? 'active' : ''} ${uDone ? 'sub-done' : ''}"
                         onclick="selectCardUnit('${it.id}', '${u}')">
-                  ${u} (${uCnt}/3)${uDone ? ' ✓' : ''}
+                  ${u} (${uCnt}/3${uPhotos > uCnt ? ` • ${uPhotos} ảnh` : ''})${uDone ? ' ✓' : ''}
                 </button>
               `;
             }).join("")}
           </div>
         ` : "";
+
+        const activeStagesDone = [0, 1, 2].filter(s => getStagePhotos(it.id, activeUnit, s).length > 0).length;
+        const activeTotalPhotos = [0, 1, 2].reduce((acc, s) => acc + getStagePhotos(it.id, activeUnit, s).length, 0);
 
         const safeCardDomId = `card_${slugify(it.id)}`;
         return `
@@ -2836,7 +3376,7 @@
                 <div class="item-title">${escapeHtml(it.name)}</div>
               </div>
               <span class="unit-progress-badge ${fullDone ? 'complete' : ''}">
-                ${it.units.length > 1 ? `${doneSubCount}/${it.units.length} phần` : `${[0,1,2].filter(s => rec[s]).length}/3 ảnh`}${fullDone ? ' ✓' : ''}
+                ${it.units.length > 1 ? `${doneSubCount}/${it.units.length} phần` : `${activeStagesDone}/3 bước (${activeTotalPhotos} ảnh)`}${fullDone ? ' ✓' : ''}
               </span>
             </div>
 
@@ -2844,25 +3384,29 @@
 
             <div class="stage-grid">
               ${[0, 1, 2].map(s => {
-                const entry = rec[s];
-                const clickAction = entry
-                  ? `previewCapturedPhoto('${it.id}', '${activeUnit}', ${s})`
-                  : `openCamera('${it.id}', '${activeUnit}', ${s})`;
+                const photos = getStagePhotos(it.id, activeUnit, s);
+                const hasPhotos = photos.length > 0;
+                const openCamAction = `openCamera('${it.id}', '${activeUnit}', ${s})`;
                 return `
                   <div class="stage-cell">
-                    <button class="stage-btn ${entry ? 'captured' : ''}" onclick="${clickAction}">
-                      <span class="stage-label-text">${STAGES[s].label}</span>
-                      ${entry && entry.thumb ? `
-                        <div class="stage-thumb-wrap">
-                          <img class="stage-thumb" src="${entry.thumb}" alt="thumb" />
+                    <div class="stage-btn ${hasPhotos ? 'captured' : ''}" onclick="${hasPhotos ? `previewCapturedPhoto('${it.id}', '${activeUnit}', ${s}, ${photos.length - 1})` : openCamAction}" style="cursor:pointer;">
+                      <span class="stage-label-text">${STAGES[s].label}${hasPhotos ? ` (${photos.length})` : ''}</span>
+                      ${hasPhotos ? `
+                        <div class="stage-thumbs-grid ${photos.length === 1 ? 'single' : ''}">
+                          ${photos.map((p, pIdx) => `
+                            <div class="stage-thumb-item" onclick="event.stopPropagation(); previewCapturedPhoto('${it.id}', '${activeUnit}', ${s}, ${pIdx})" title="Xem ảnh #${pIdx + 1}">
+                              <img src="${p.thumb || p.cloudUrl || ''}" alt="ảnh ${pIdx + 1}" />
+                              <button class="stage-thumb-del" onclick="deletePhotoFromCard(event, '${it.id}', '${activeUnit}', ${s}, ${pIdx})" title="Xóa ảnh #${pIdx + 1}" aria-label="Xóa ảnh">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                              </button>
+                            </div>
+                          `).join("")}
                         </div>
+                        <button type="button" class="stage-add-more-btn" onclick="openCameraAddMore(event, '${it.id}', '${activeUnit}', ${s})">
+                          + Chụp thêm
+                        </button>
                       ` : ''}
-                    </button>
-                    ${entry ? `
-                      <button class="stage-del-btn" onclick="deletePhotoFromCard(event, '${it.id}', '${activeUnit}', ${s})" title="Xóa ảnh này" aria-label="Xóa ảnh">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                      </button>
-                    ` : ''}
+                    </div>
                   </div>
                 `;
               }).join("")}
@@ -3035,15 +3579,15 @@
 
           const unitBadges = [];
           it.units.forEach(u => {
-            const rec = getUnitRecord(it.id, u);
-            const cnt = [0, 1, 2].filter(s => rec[s]).length;
+            const cnt = [0, 1, 2].filter(s => getStagePhotos(it.id, u, s).length > 0).length;
+            const totalP = [0, 1, 2].reduce((acc, s) => acc + getStagePhotos(it.id, u, s).length, 0);
             if (mode === "done" && cnt === 3) {
-              unitBadges.push(`<span class="mini-badge done" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? 'Đủ 3/3 ảnh ✓' : u + ' (3/3) ✓'}</span>`);
+              unitBadges.push(`<span class="mini-badge done" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? `Đủ 3/3 (${totalP} ảnh) ✓` : `${u} (3/3 • ${totalP} ảnh) ✓`}</span>`);
             } else if (mode === "partial" && cnt > 0 && cnt < 3) {
-              unitBadges.push(`<span class="mini-badge partial" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? 'Mới chụp ' + cnt + '/3' : u + ' (' + cnt + '/3)'}</span>`);
+              unitBadges.push(`<span class="mini-badge partial" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? `Mới chụp ${cnt}/3 (${totalP} ảnh)` : `${u} (${cnt}/3 • ${totalP} ảnh)`}</span>`);
             } else if (mode === "all" && cnt > 0) {
               const cls = cnt === 3 ? "done" : "partial";
-              unitBadges.push(`<span class="mini-badge ${cls}" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? cnt + '/3 ảnh' : u + ' (' + cnt + '/3)'}${cnt === 3 ? ' ✓' : ''}</span>`);
+              unitBadges.push(`<span class="mini-badge ${cls}" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? `${cnt}/3 (${totalP} ảnh)` : `${u} (${cnt}/3 • ${totalP} ảnh)`}${cnt === 3 ? ' ✓' : ''}</span>`);
             }
           });
 
@@ -3163,11 +3707,11 @@
       document.getElementById("camSubHeader").textContent = `${state.station} • ${it.group}${unitLabel}`;
       document.getElementById("camItemTitle").textContent = `${it.id} - ${it.name}`;
 
-      const rec = getUnitRecord(it.id, state.currentUnit);
       document.querySelectorAll("#stageSelector .seg-btn").forEach(btn => {
         const sIdx = Number(btn.dataset.stage);
+        const cnt = getStagePhotos(it.id, state.currentUnit, sIdx).length;
         btn.classList.toggle("active", sIdx === state.currentStage);
-        btn.textContent = `${rec[sIdx] ? '✓ ' : ''}${STAGES[sIdx].label}`;
+        btn.textContent = `${cnt > 0 ? `✓ (${cnt}) ` : ''}${STAGES[sIdx].label}`;
       });
 
       document.querySelectorAll("#laneSelector .seg-btn").forEach(btn => {
@@ -3177,19 +3721,35 @@
         btn.textContent = `${u}${uDone ? ' ✓' : ''}`;
       });
 
-      // Hiển thị nút xem & nút xóa nếu bước hiện tại đã có ảnh chụp
+      const curStageList = getStagePhotos(it.id, state.currentUnit, state.currentStage);
       const delBtn = document.getElementById("camDeleteStageBtn");
       const viewBtn = document.getElementById("camViewStageBtn");
-      if (rec[state.currentStage]) {
+      const stripEl = document.getElementById("camStageStrip");
+
+      if (curStageList.length > 0) {
         delBtn.classList.remove("hidden");
         viewBtn.classList.remove("hidden");
+        if (stripEl) {
+          stripEl.classList.remove("hidden");
+          stripEl.innerHTML = curStageList.map((p, idx) => `
+            <div class="cam-strip-thumb" onclick="previewCapturedPhoto('${it.id}', '${state.currentUnit}', ${state.currentStage}, ${idx})" title="Xem ảnh #${idx + 1}">
+              <img src="${p.thumb || p.cloudUrl || ''}" alt="ảnh ${idx + 1}" />
+              <span class="cam-strip-idx">#${idx + 1}</span>
+            </div>
+          `).join("");
+        }
       } else {
         delBtn.classList.add("hidden");
         viewBtn.classList.add("hidden");
+        if (stripEl) {
+          stripEl.classList.add("hidden");
+          stripEl.innerHTML = "";
+        }
       }
 
       const btnUnit = state.currentUnit === "Chung" ? "" : ` (${state.currentUnit})`;
-      document.getElementById("shutterLabel").textContent = `CHỤP: ${STAGES[state.currentStage].tag}${btnUnit}`;
+      const nextNumLabel = curStageList.length > 0 ? ` (ẢNH #${curStageList.length + 1})` : "";
+      document.getElementById("shutterLabel").textContent = `CHỤP: ${STAGES[state.currentStage].tag}${btnUnit}${nextNumLabel}`;
       updateWatermarkPreview();
     }
 
@@ -3622,34 +4182,40 @@
 
       const it = state.currentItem;
       const stg = STAGES[state.currentStage];
+      const existingList = getStagePhotos(it.id, state.currentUnit, state.currentStage);
+      const photoSeq = existingList.length + 1;
+      const photoId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       const ts = formatNow().file;
       const unitSlug = state.currentUnit === "Chung" ? "" : `_${slugify(state.currentUnit)}`;
-      const fileName = `${slugify(state.station)}_${slugify(it.id)}${unitSlug}_${stg.slug}_${ts}.jpg`;
+      const seqSlug = photoSeq > 1 ? `_Anh${photoSeq}` : "";
+      const fileName = `${slugify(state.station)}_${slugify(it.id)}${unitSlug}_${stg.slug}${seqSlug}_${ts}.jpg`;
 
       state.lastFileName = fileName;
       state.lastDataUrl = canvas.toDataURL("image/jpeg", 0.82);
 
       canvas.toBlob(async blob => {
         state.lastBlob = blob;
-        const savedEntry = saveRecordThumbnail(canvas, fileName);
-        await dbPutPhoto(makePhotoKey(it.id, state.currentUnit, state.currentStage), fileName, blob);
-        syncStageToCloud(it.id, state.currentUnit, state.currentStage, savedEntry, blob, fileName);
+        const { list: updatedList, index: newIndex } = saveRecordThumbnail(canvas, fileName, photoId);
+        state.currentPhotoIdx = newIndex;
+        await dbPutPhoto(makePhotoKey(it.id, state.currentUnit, state.currentStage, photoId), fileName, blob);
+        syncStageToCloud(it.id, state.currentUnit, state.currentStage, updatedList);
         syncCameraUI();
         updateSingleCard(it.id);
 
-        document.getElementById("resultModalTitle").textContent = "Ảnh báo cáo đã đóng dấu";
-        document.getElementById("resultSaveHint").innerHTML = "Đã lưu tự động vào kho ZIP. Cuối buổi bấm <b>Xuất ZIP</b> ở trang chính để tải toàn bộ.";
+        renderResultPhotoTabs(it.id, state.currentUnit, state.currentStage, newIndex);
+        document.getElementById("resultModalTitle").textContent = `Ảnh #${newIndex + 1} (${updatedList.length} ảnh) - Đã đóng dấu`;
+        document.getElementById("resultSaveHint").innerHTML = "Đã lưu vào kho ZIP. Bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần chụp góc khác của cùng hạng mục.";
         document.getElementById("resultFileName").textContent = fileName;
         document.getElementById("resultImg").src = state.lastDataUrl;
 
         const nextBtn = document.getElementById("nextStageBtn");
         if (state.currentStage < 2) {
-          nextBtn.style.display = "block";
+          nextBtn.style.display = "inline-flex";
           nextBtn.textContent = `Sang ${STAGES[state.currentStage + 1].label} →`;
         } else {
           const curIdx = it.units.indexOf(state.currentUnit);
           if (curIdx >= 0 && curIdx < it.units.length - 1) {
-            nextBtn.style.display = "block";
+            nextBtn.style.display = "inline-flex";
             nextBtn.textContent = `Sang ${it.units[curIdx + 1]} →`;
           } else {
             nextBtn.style.display = "none";
@@ -3660,7 +4226,7 @@
       }, "image/jpeg", 0.82);
     }
 
-    function saveRecordThumbnail(sourceCanvas, fileName = "") {
+    function saveRecordThumbnail(sourceCanvas, fileName = "", photoId = "") {
       const thumbCanvas = document.createElement("canvas");
       thumbCanvas.width = 160;
       thumbCanvas.height = 120;
@@ -3669,17 +4235,21 @@
 
       const id = state.currentItem.id;
       const unit = state.currentUnit;
+      const currentList = getStagePhotos(id, unit, state.currentStage);
       if (!state.records[id]) state.records[id] = {};
       if (!state.records[id][unit]) state.records[id][unit] = {};
       const entry = {
+        id: photoId || `p_${Date.now()}`,
         done: true,
         time: formatNow().display,
         thumb: thumbUrl,
-        fileName: fileName
+        fileName: fileName,
+        updatedAt: Date.now()
       };
-      state.records[id][unit][state.currentStage] = entry;
+      const updatedList = [...currentList, entry];
+      state.records[id][unit][state.currentStage] = updatedList;
       saveState();
-      return entry;
+      return { entry, list: updatedList, index: updatedList.length - 1 };
     }
 
     async function shareOrSaveImage() {
@@ -3731,30 +4301,64 @@
       closeCamera();
     }
 
-    function retakeFromViewer() {
+    function captureMoreInSameStage() {
       const wasCamHidden = document.getElementById("camView").classList.contains("hidden");
       closeResultModal();
       if (wasCamHidden && state.currentItem) {
         openCamera(state.currentItem.id, state.currentUnit, state.currentStage);
       } else {
         restoreLiveCamera();
+        syncCameraUI();
       }
     }
 
-    async function previewCapturedPhoto(itemId, unit, stageIdx) {
+    function retakeFromViewer() {
+      captureMoreInSameStage();
+    }
+
+    function renderResultPhotoTabs(itemId, unit, stageIdx, activeIdx) {
+      const tabsEl = document.getElementById("resultPhotoTabs");
+      if (!tabsEl) return;
+      const list = getStagePhotos(itemId, unit, stageIdx);
+      if (list.length <= 1) {
+        tabsEl.classList.add("hidden");
+        tabsEl.innerHTML = "";
+        return;
+      }
+      tabsEl.classList.remove("hidden");
+      tabsEl.innerHTML = list.map((p, idx) => `
+        <div class="cam-strip-thumb ${idx === activeIdx ? 'active' : ''}"
+             onclick="previewCapturedPhoto('${itemId}', '${unit}', ${stageIdx}, ${idx})"
+             title="Xem ảnh #${idx + 1}">
+          <img src="${p.thumb || p.cloudUrl || ''}" alt="ảnh ${idx + 1}" />
+          <span class="cam-strip-idx">#${idx + 1}</span>
+        </div>
+      `).join("");
+    }
+
+    async function previewCapturedPhoto(itemId, unit, stageIdx, photoIdx) {
       const item = state.items.find(x => x.id === itemId);
       if (!item) return;
       state.currentItem = item;
       state.currentUnit = unit;
       state.currentStage = stageIdx;
 
-      const key = makePhotoKey(itemId, unit, stageIdx);
-      const stored = await dbGetPhoto(key);
-      const rec = getUnitRecord(itemId, unit)[stageIdx];
-
-      if (!stored && !rec) {
+      const list = getStagePhotos(itemId, unit, stageIdx);
+      if (!list.length) {
         openCamera(itemId, unit, stageIdx);
         return;
+      }
+
+      const targetIdx = (typeof photoIdx === "number" && photoIdx >= 0 && photoIdx < list.length)
+        ? photoIdx
+        : (list.length - 1);
+      state.currentPhotoIdx = targetIdx;
+      const rec = list[targetIdx];
+
+      const key = makePhotoKey(itemId, unit, stageIdx, rec.id);
+      let stored = await dbGetPhoto(key);
+      if (!stored && targetIdx === 0) {
+        stored = await dbGetPhoto(makePhotoKey(itemId, unit, stageIdx));
       }
 
       if (previewObjectUrl) {
@@ -3773,17 +4377,20 @@
         state.lastDataUrl = rec.cloudUrl;
       } else {
         state.lastBlob = null;
-        state.lastFileName = `${slugify(state.station)}_${slugify(itemId)}_${STAGES[stageIdx].slug}.jpg`;
+        state.lastFileName = rec.fileName || `${slugify(state.station)}_${slugify(itemId)}_${STAGES[stageIdx].slug}.jpg`;
         state.lastDataUrl = rec.thumb || "";
       }
 
+      renderResultPhotoTabs(itemId, unit, stageIdx, targetIdx);
+
       const unitLabel = unit === "Chung" ? "" : ` (${unit})`;
-      document.getElementById("resultModalTitle").textContent = `Xem lại: ${itemId}${unitLabel} - ${STAGES[stageIdx].label}`;
+      const countLabel = list.length > 1 ? ` • Ảnh ${targetIdx + 1}/${list.length}` : "";
+      document.getElementById("resultModalTitle").textContent = `Xem lại: ${itemId}${unitLabel} - ${STAGES[stageIdx].label}${countLabel}`;
       document.getElementById("resultFileName").textContent = state.lastFileName;
       document.getElementById("resultImg").src = state.lastDataUrl;
       document.getElementById("resultSaveHint").innerHTML = stored
         ? `Chụp lúc: <b>${rec && rec.time ? rec.time : ''}</b> • Đã nằm sẵn trong kho <b>Xuất ZIP</b>.`
-        : `Chỉ còn ảnh thu nhỏ (bộ nhớ trình duyệt đã dọn ảnh gốc), hãy bấm <b>Chụp lại</b> nếu cần xuất ZIP.`;
+        : `Chỉ còn ảnh thu nhỏ (bộ nhớ trình duyệt đã dọn ảnh gốc), hãy bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần xuất ZIP.`;
 
       const nextBtn = document.getElementById("nextStageBtn");
       if (stageIdx < 2) {
@@ -3800,12 +4407,13 @@
       }
 
       document.getElementById("resultModal").classList.remove("hidden");
-        syncBodyScrollLock();
+      syncBodyScrollLock();
     }
 
     function previewCurrentStagePhoto() {
       if (!state.currentItem) return;
-      previewCapturedPhoto(state.currentItem.id, state.currentUnit, state.currentStage);
+      const list = getStagePhotos(state.currentItem.id, state.currentUnit, state.currentStage);
+      previewCapturedPhoto(state.currentItem.id, state.currentUnit, state.currentStage, Math.max(0, list.length - 1));
     }
 
     function goNextStage() {
