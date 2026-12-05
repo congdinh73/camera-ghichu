@@ -1700,8 +1700,16 @@
       });
     }
 
+    function getSessionScopeKey() {
+      const now = new Date();
+      const ym = `${now.getFullYear()}_${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const stKey = (typeof slugify === "function") ? slugify(state.station || "tram_default").toLowerCase() : "tram_default";
+      const cyc = (state && state.cycleMode) ? state.cycleMode : "month";
+      return `${stKey}__${ym}_${cyc}`;
+    }
+
     function makePhotoKey(itemId, unit, stageIdx) {
-      return `${itemId}__${unit}__${stageIdx}`;
+      return `${getSessionScopeKey()}__${itemId}__${unit}__${stageIdx}`;
     }
 
     async function dbPutPhoto(key, fileName, blob) {
@@ -1748,10 +1756,21 @@
 
     async function dbClearAllPhotos() {
       try {
+        const prefix = getSessionScopeKey() + "__";
         const db = await openPhotoDB();
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, "readwrite");
-          tx.objectStore(STORE_NAME).clear();
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.openCursor();
+          req.onsuccess = e => {
+            const cursor = e.target.result;
+            if (cursor) {
+              if (String(cursor.key).startsWith(prefix)) {
+                cursor.delete();
+              }
+              cursor.continue();
+            }
+          };
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => reject(tx.error);
         });
@@ -1762,11 +1781,15 @@
 
     async function dbGetAllPhotos() {
       try {
+        const prefix = getSessionScopeKey() + "__";
         const db = await openPhotoDB();
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, "readonly");
           const req = tx.objectStore(STORE_NAME).getAll();
-          req.onsuccess = () => resolve(req.result || []);
+          req.onsuccess = () => {
+            const all = req.result || [];
+            resolve(all.filter(item => String(item.key || "").startsWith(prefix)));
+          };
           req.onerror = () => reject(req.error);
         });
       } catch (e) {
@@ -1795,9 +1818,9 @@
       return (crc ^ 0xFFFFFFFF) >>> 0;
     }
 
-    async function buildZipBlob(entries) {
+    async function buildZipBlob(entries, onProgress) {
       const encoder = new TextEncoder();
-      const fileParts = [];
+      const blobParts = [];
       const centralDir = [];
       let offset = 0;
 
@@ -1805,11 +1828,14 @@
       const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
       const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
 
-      for (const entry of entries) {
+      for (let idx = 0; idx < entries.length; idx++) {
+        const entry = entries[idx];
         const nameBytes = encoder.encode(entry.name);
-        const dataBytes = new Uint8Array(await entry.blob.arrayBuffer());
+        let dataBytes = new Uint8Array(await entry.blob.arrayBuffer());
         const fileCrc = crc32(dataBytes);
         const size = dataBytes.length;
+        // Giải phóng Uint8Array khỏi JS heap ngay sau khi tính CRC32; dùng thẳng entry.blob để tránh tràn RAM iOS
+        dataBytes = null;
 
         const localHeader = new ArrayBuffer(30 + nameBytes.length);
         const lv = new DataView(localHeader);
@@ -1826,7 +1852,7 @@
         lv.setUint16(28, 0, true);
         new Uint8Array(localHeader, 30).set(nameBytes);
 
-        fileParts.push(localHeader, dataBytes);
+        blobParts.push(localHeader, entry.blob);
 
         const cdHeader = new ArrayBuffer(46 + nameBytes.length);
         const cv = new DataView(cdHeader);
@@ -1851,6 +1877,11 @@
 
         centralDir.push(cdHeader);
         offset += localHeader.byteLength + size;
+
+        if (onProgress && (idx % 8 === 0 || idx === entries.length - 1)) {
+          onProgress(idx + 1, entries.length);
+          await new Promise(r => setTimeout(r, 0));
+        }
       }
 
       const cdSize = centralDir.reduce((sum, b) => sum + b.byteLength, 0);
@@ -1865,7 +1896,7 @@
       ev.setUint32(16, offset, true);
       ev.setUint16(20, 0, true);
 
-      return new Blob([...fileParts, ...centralDir, eocd], { type: "application/zip" });
+      return new Blob([...blobParts, ...centralDir, eocd], { type: "application/zip" });
     }
 
     function sanitizeFolderSegment(str) {
@@ -1876,6 +1907,10 @@
     }
 
     async function exportAllZip() {
+      if (state.roleMode === "viewer") {
+        alert("Bạn đang ở chế độ Giám sát từ xa. Ảnh gốc được lưu trực tiếp trên máy kỹ thuật viên ngoài hiện trường để nén ZIP.");
+        return;
+      }
       const btn = document.getElementById("exportZipBtn");
       const lbl = document.getElementById("exportZipLabel");
       const oldText = lbl.textContent;
@@ -1931,10 +1966,10 @@
           let baseName = p.fileName || `anh_${idx + 1}.jpg`;
           let fullPath = `${rootFolder}/${stationFolder}/${baseName}`;
 
-          // Phân tích key dạng: `${itemId}__${unit}__${stageIdx}`
+          // Phân tích key dạng: `${scope}__${itemId}__${unit}__${stageIdx}` hoặc legacy 3 phần
           const parts = (p.key || "").split("__");
-          if (parts.length === 3) {
-            const [itemId, unit, stageIdxStr] = parts;
+          if (parts.length === 4 || parts.length === 3) {
+            const [itemId, unit, stageIdxStr] = parts.length === 4 ? parts.slice(1) : parts;
             const stageIdx = Number(stageIdxStr);
             const item = itemMap.get(itemId);
             const groupFolder = sanitizeFolderSegment(item ? item.group : "Khác");
@@ -1960,7 +1995,9 @@
           return { name: fullPath, blob: p.blob };
         });
 
-        const zipBlob = await buildZipBlob(entries);
+        const zipBlob = await buildZipBlob(entries, (cur, tot) => {
+          lbl.textContent = `Đang nén ${cur}/${tot}...`;
+        });
         const ts = formatNow().file;
         const zipFileName = `${slugify(state.station)}_BaoTriBaoDuong_T${monthStr}_${yearStr}_${ts}.zip`;
 
@@ -2045,7 +2082,7 @@
       stationPins: Object.assign({}, DEFAULT_STATION_PINS, JSON.parse(localStorage.getItem("etc_station_pins_v1") || "{}")),
       unlockedStations: JSON.parse(sessionStorage.getItem("etc_unlocked_stations_v1") || "{}"),
       items: loadMergedItems(),
-      records: JSON.parse(localStorage.getItem("etc_records_v5") || "{}"),
+      records: {},
       selectedUnitByItem: {},
       collapsedGroups: JSON.parse(localStorage.getItem("etc_collapsed_v1") || "{}"),
       userToggledGroups: {},
@@ -2166,6 +2203,7 @@
     }
 
     function attachStationRealtimeListeners() {
+      state.records = loadLocalRecordsForCurrentScope();
       if (!state.fbReady || !fbDb) return;
       if (fbRecordsRef) fbRecordsRef.off();
       if (fbPinRef) fbPinRef.off();
@@ -2180,20 +2218,30 @@
         }
       });
 
+      let fbRenderTimer = null;
+      let lastRemoteSnapshotHash = "";
       fbRecordsRef = fbDb.ref(`${getCycleRoomPath()}/records`);
       fbRecordsRef.on("value", snap => {
         const rawRemote = snap.val();
         const remoteData = (rawRemote && typeof rawRemote === "object") ? decodeRecordsFromFb(rawRemote) : {};
+        const nextHash = JSON.stringify(remoteData);
+        if (nextHash === lastRemoteSnapshotHash) return;
+        lastRemoteSnapshotHash = nextHash;
+
         state.records = remoteData;
         try {
-          localStorage.setItem("etc_records_v5", JSON.stringify(state.records));
+          localStorage.setItem(getLocalRecordsStorageKey(), nextHash);
         } catch (e) {}
-        if (!document.getElementById("listView").classList.contains("hidden")) {
-          renderList();
-        }
-        if (!document.getElementById("camView").classList.contains("hidden") && state.currentItem) {
-          syncCameraUI();
-        }
+
+        clearTimeout(fbRenderTimer);
+        fbRenderTimer = setTimeout(() => {
+          if (!document.getElementById("listView").classList.contains("hidden")) {
+            renderList();
+          }
+          if (!document.getElementById("camView").classList.contains("hidden") && state.currentItem) {
+            syncCameraUI();
+          }
+        }, 140);
       }, err => {
         console.warn("Firebase read error:", err);
         lastSyncError = (err && (err.code || err.message)) || "READ_ERROR";
@@ -2330,7 +2378,7 @@
 
       state.activeGroup = "Tất cả";
       saveState();
-      if (state.fbReady) attachStationRealtimeListeners();
+      state.records = loadLocalRecordsForCurrentScope(); if (state.fbReady) attachStationRealtimeListeners();
       document.getElementById("startView").classList.add("hidden");
       document.getElementById("listView").classList.remove("hidden");
       document.getElementById("viewerBanner").classList.remove("hidden");
@@ -2346,12 +2394,24 @@
       renderList();
     }
 
+    function getLocalRecordsStorageKey() {
+      return `etc_records_v6_${getSessionScopeKey()}`;
+    }
+
+    function loadLocalRecordsForCurrentScope() {
+      try {
+        return JSON.parse(localStorage.getItem(getLocalRecordsStorageKey()) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
     function saveState() {
       localStorage.setItem("etc_station_v5", state.station);
       localStorage.setItem("etc_cycle_mode_v1", state.cycleMode);
       localStorage.setItem("etc_items_v5", JSON.stringify(state.items));
       try {
-        localStorage.setItem("etc_records_v5", JSON.stringify(state.records));
+        localStorage.setItem(getLocalRecordsStorageKey(), JSON.stringify(state.records));
       } catch (e) {
         console.warn("Bộ nhớ localStorage đầy.");
       }
@@ -2398,7 +2458,7 @@
     async function deletePhotoFromCard(event, itemId, unit, stageIdx) {
       event.stopPropagation();
       const ok = await removeStageRecord(itemId, unit, stageIdx, false);
-      if (ok) renderList();
+      if (ok) updateSingleCard(itemId);
     }
 
     function restoreLiveCamera() {
@@ -2420,7 +2480,7 @@
       if (ok) {
         restoreLiveCamera();
         syncCameraUI();
-        renderList();
+        updateSingleCard(it.id);
       }
     }
 
@@ -2476,7 +2536,7 @@
       const customInput = document.getElementById("customStationInput");
       if (customInput) customInput.value = "";
       saveState();
-      if (state.fbReady) attachStationRealtimeListeners();
+      state.records = loadLocalRecordsForCurrentScope(); if (state.fbReady) attachStationRealtimeListeners();
     }
 
     function onCustomStationInput(val) {
@@ -2496,7 +2556,7 @@
       document.getElementById("cycleOptQuarter").classList.toggle("active", mode === "quarter");
       document.getElementById("cycleOptOther").classList.toggle("active", mode === "other");
       saveState();
-      if (state.fbReady) attachStationRealtimeListeners();
+      state.records = loadLocalRecordsForCurrentScope(); if (state.fbReady) attachStationRealtimeListeners();
     }
 
     function enterWorkView() {
@@ -2508,7 +2568,7 @@
 
       state.activeGroup = "Tất cả";
       saveState();
-      if (state.fbReady) attachStationRealtimeListeners();
+      state.records = loadLocalRecordsForCurrentScope(); if (state.fbReady) attachStationRealtimeListeners();
       document.getElementById("startView").classList.add("hidden");
       document.getElementById("listView").classList.remove("hidden");
       document.getElementById("viewerBanner").classList.toggle("hidden", state.roleMode !== "viewer");
@@ -2558,21 +2618,14 @@
       renderList();
     }
 
-    function selectCardUnit(itemId, unit) {
-      state.selectedUnitByItem[itemId] = unit;
-      renderList();
-    }
-
-    function renderList() {
+    function updateHeaderStats() {
       document.getElementById("stationTitle").textContent = state.station;
       const cycleBadge = document.getElementById("cycleBadgeLabel");
       if (cycleBadge) {
         const modeLabels = { month: "Theo Tháng", quarter: "Theo Quý", other: "Kỳ khác" };
         cycleBadge.textContent = modeLabels[state.cycleMode] || "Theo Quý";
       }
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const cycleItems = getCycleItems();
-
       let totalUnits = 0;
       let doneUnits = 0;
       let totalPhotos = 0;
@@ -2590,24 +2643,65 @@
       document.getElementById("doneUnitsCount").textContent = doneUnits;
       document.getElementById("totalUnitsCount").textContent = totalUnits;
       document.getElementById("photoCount").textContent = totalPhotos;
-      document.getElementById("exportZipLabel").textContent = totalPhotos > 0 ? `Xuất ZIP (${totalPhotos})` : "Xuất ZIP";
+      const zipBtn = document.getElementById("exportZipBtn");
+      if (state.roleMode === "viewer") {
+        document.getElementById("exportZipLabel").textContent = "ZIP (Tại máy chụp)";
+        if (zipBtn) zipBtn.style.opacity = "0.65";
+      } else {
+        document.getElementById("exportZipLabel").textContent = totalPhotos > 0 ? `Xuất ZIP (${totalPhotos})` : "Xuất ZIP";
+        if (zipBtn) zipBtn.style.opacity = "1";
+      }
+    }
 
-      const filtered = cycleItems.filter(it => {
-        if (state.activeGroup !== "Tất cả" && it.group !== state.activeGroup) return false;
-        if (q && !it.id.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q)) return false;
-        const fullDone = isItemFullyComplete(it);
-        if (state.statusFilter === "done" && !fullDone) return false;
-        if (state.statusFilter === "pending" && fullDone) return false;
-        return true;
+    function updateGroupAccordionBadge(groupName) {
+      const accEl = document.querySelector(`.acc-group[data-group="${escapeHtml(groupName)}"]`);
+      if (!accEl) return;
+      const allGroupItems = getCycleItems().filter(it => it.group === groupName);
+      let grpTotalUnits = 0;
+      let grpDoneUnits = 0;
+      allGroupItems.forEach(it => {
+        it.units.forEach(u => {
+          grpTotalUnits++;
+          if (isUnitComplete(it.id, u)) grpDoneUnits++;
+        });
       });
+      const grpAllDone = grpTotalUnits > 0 && grpDoneUnits === grpTotalUnits;
+      accEl.classList.toggle("all-done", grpAllDone);
+      const badgeEl = accEl.querySelector(".acc-badge");
+      if (badgeEl) {
+        badgeEl.classList.toggle("done", grpAllDone);
+        badgeEl.textContent = `${grpDoneUnits}/${grpTotalUnits} xong${grpAllDone ? ' ✓' : ''}`;
+      }
+    }
 
-      const listEl = document.getElementById("itemList");
-      if (!filtered.length) {
-        listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px;">Không có hạng mục phù hợp.</div>`;
+    function updateSingleCard(itemId) {
+      updateHeaderStats();
+      const it = state.items.find(x => x.id === itemId);
+      if (!it || state.statusFilter !== "all") {
+        renderList();
         return;
       }
+      const cardEl = document.getElementById(`card_${slugify(itemId)}`);
+      if (!cardEl) {
+        renderList();
+        return;
+      }
+      const q = document.getElementById("searchInput").value.trim();
+      const showGroupTag = !(state.activeGroup === "Tất cả" && !q);
+      const temp = document.createElement("div");
+      temp.innerHTML = buildItemCardHtml(it, showGroupTag).trim();
+      if (temp.firstElementChild) {
+        cardEl.replaceWith(temp.firstElementChild);
+      }
+      updateGroupAccordionBadge(it.group);
+    }
 
-      const renderCardHtml = (it, showGroupTag) => {
+    function selectCardUnit(itemId, unit) {
+      state.selectedUnitByItem[itemId] = unit;
+      updateSingleCard(itemId);
+    }
+
+    function buildItemCardHtml(it, showGroupTag) {
         const activeUnit = (state.selectedUnitByItem[it.id] && it.units.includes(state.selectedUnitByItem[it.id]))
           ? state.selectedUnitByItem[it.id]
           : it.units[0];
@@ -2631,14 +2725,15 @@
           </div>
         ` : "";
 
+        const safeCardDomId = `card_${slugify(it.id)}`;
         return `
-          <div class="card ${fullDone ? 'done' : ''}">
+          <div id="${safeCardDomId}" class="card ${fullDone ? 'done' : ''}">
             <div class="card-header">
               <div>
-                <span class="item-code">${it.id}</span>
-                ${it.freqLabel ? `<span class="item-cycle-tag">${it.freqLabel}</span>` : ''}
-                ${showGroupTag ? `<span class="item-group-tag">${it.group}</span>` : ''}
-                <div class="item-title">${it.name}</div>
+                <span class="item-code">${escapeHtml(it.id)}</span>
+                ${it.freqLabel ? `<span class="item-cycle-tag">${escapeHtml(it.freqLabel)}</span>` : ''}
+                ${showGroupTag ? `<span class="item-group-tag">${escapeHtml(it.group)}</span>` : ''}
+                <div class="item-title">${escapeHtml(it.name)}</div>
               </div>
               <span class="unit-progress-badge ${fullDone ? 'complete' : ''}">
                 ${it.units.length > 1 ? `${doneSubCount}/${it.units.length} phần` : `${[0,1,2].filter(s => rec[s]).length}/3 ảnh`}${fullDone ? ' ✓' : ''}
@@ -2674,7 +2769,27 @@
             </div>
           </div>
         `;
-      };
+    }
+
+    function renderList() {
+      updateHeaderStats();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cycleItems = getCycleItems();
+
+      const filtered = cycleItems.filter(it => {
+        if (state.activeGroup !== "Tất cả" && it.group !== state.activeGroup) return false;
+        if (q && !it.id.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q)) return false;
+        const fullDone = isItemFullyComplete(it);
+        if (state.statusFilter === "done" && !fullDone) return false;
+        if (state.statusFilter === "pending" && fullDone) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById("itemList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px;">Không có hạng mục phù hợp.</div>`;
+        return;
+      }
 
       // Nếu đang ở tab "Tất cả" và không gõ từ khóa tìm kiếm -> gom nhóm Accordion gọn nhẹ
       if (state.activeGroup === "Tất cả" && !q) {
@@ -2706,7 +2821,7 @@
           }
 
           sections.push(`
-            <div class="acc-group ${isCollapsed ? '' : 'open'} ${grpAllDone ? 'all-done' : ''}">
+            <div class="acc-group ${isCollapsed ? '' : 'open'} ${grpAllDone ? 'all-done' : ''}" data-group="${escapeHtml(gName)}">
               <button class="acc-header" onclick="toggleAccordionGroup('${gName}')">
                 <div class="acc-header-left">
                   <svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
@@ -2715,7 +2830,7 @@
                 <span class="acc-badge ${grpAllDone ? 'done' : ''}">${grpDoneUnits}/${grpTotalUnits} xong${grpAllDone ? ' ✓' : ''}</span>
               </button>
               <div class="acc-body">
-                ${itemsInGroup.map(it => renderCardHtml(it, false)).join("")}
+                ${itemsInGroup.map(it => buildItemCardHtml(it, false)).join("")}
               </div>
             </div>
           `);
@@ -2723,7 +2838,7 @@
 
         listEl.innerHTML = sections.join("");
       } else {
-        listEl.innerHTML = filtered.map(it => renderCardHtml(it, true)).join("");
+        listEl.innerHTML = filtered.map(it => buildItemCardHtml(it, true)).join("");
       }
     }
 
@@ -2833,7 +2948,7 @@
           if (unitBadges.length > 0) {
             rowsHtml.push(`
               <div class="summary-item-row">
-                <div><strong>${it.id}</strong> · ${it.name}</div>
+                <div><strong>${escapeHtml(it.id)}</strong> · ${escapeHtml(it.name)}</div>
                 <div class="summary-sub-badges">${unitBadges.join("")}</div>
               </div>
             `);
@@ -2862,6 +2977,32 @@
 
       document.getElementById("summaryBody").innerHTML = html;
     }
+
+    // Screen Wake Lock để giữ màn hình không tắt khi thao tác ngoài hiện trường
+    let wakeLockSentinel = null;
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          wakeLockSentinel.addEventListener("release", () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } catch (e) {}
+    }
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !document.getElementById("camView").classList.contains("hidden")) {
+        requestWakeLock();
+      }
+    });
 
     // Camera Flow
     function openCamera(itemId, unit, stageIdx) {
@@ -2897,6 +3038,7 @@
 
     function closeCamera() {
       stopCamera();
+      releaseWakeLock();
       document.getElementById("camView").classList.add("hidden");
       syncBodyScrollLock();
       renderList();
@@ -2979,6 +3121,7 @@
         video.setAttribute("muted", "true");
         await video.play().catch(() => {});
         video.classList.remove("hidden");
+        requestWakeLock();
       } catch (err) {
         errBox.classList.remove("hidden");
       }
@@ -3178,6 +3321,22 @@
       }
     }, 1000);
 
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeJsArg(str) {
+      return String(str == null ? "" : str)
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;");
+    }
+
     function slugify(str) {
       return str
         .normalize("NFD")
@@ -3374,7 +3533,7 @@
         await dbPutPhoto(makePhotoKey(it.id, state.currentUnit, state.currentStage), fileName, blob);
         syncStageToCloud(it.id, state.currentUnit, state.currentStage, savedEntry, blob, fileName);
         syncCameraUI();
-        renderList();
+        updateSingleCard(it.id);
 
         document.getElementById("resultModalTitle").textContent = "Ảnh báo cáo đã đóng dấu";
         document.getElementById("resultSaveHint").innerHTML = "Đã lưu tự động vào kho ZIP. Cuối buổi bấm <b>Xuất ZIP</b> ở trang chính để tải toàn bộ.";
@@ -3639,6 +3798,7 @@
       renderList();
     }
 
+    state.records = loadLocalRecordsForCurrentScope();
     initStartView();
     initFirebase();
     renderTabs();
