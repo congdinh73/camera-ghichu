@@ -363,10 +363,18 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 10px 14px 4px;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
+      padding: 10px 14px 6px;
       scrollbar-width: none;
     }
     .tabs-scroll::-webkit-scrollbar { display: none; }
+    .tabs-scroll::after {
+      content: "";
+      flex: 0 0 8px;
+    }
     .tab-chip {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -564,6 +572,8 @@
       gap: 5px;
       margin-bottom: 9px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
       scrollbar-width: none;
     }
     .subunit-pills::-webkit-scrollbar { display: none; }
@@ -728,6 +738,8 @@
       display: flex;
       gap: 5px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
       scrollbar-width: none;
     }
     .lane-row::-webkit-scrollbar { display: none; }
@@ -1192,6 +1204,62 @@
       justify-content: space-between;
       gap: 8px;
     }
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: max(14px, calc(12px + env(safe-area-inset-top)));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(92vw, 400px);
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: toastSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast-item.success { border-left-color: var(--success); }
+    .toast-item.warning { border-left-color: var(--accent); }
+    .toast-item.error { border-left-color: var(--danger); }
+    .toast-item.hiding {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    .toast-icon {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toast-msg {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
   </style>
   <!-- Firebase SDK (Compat) for Real-time Sync & Cloud Storage -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1596,9 +1664,33 @@
     </div>
   </div>
 
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
   <canvas id="renderCanvas" class="hidden"></canvas>
 
   <script>
+    function showToast(message, type = "info", duration = 2600) {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const icons = {
+        success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+        error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+        info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+      };
+      const el = document.createElement("div");
+      el.className = `toast-item ${type}`;
+      el.innerHTML = `<span class="toast-icon">${icons[type] || icons.info}</span><span class="toast-msg">${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      while (container.children.length > 3) {
+        container.removeChild(container.firstChild);
+      }
+      setTimeout(() => {
+        el.classList.add("hiding");
+        setTimeout(() => el.remove(), 220);
+      }, duration);
+    }
+
     // Cấu hình làn theo yêu cầu thực tế Trạm QL12A:
     // - Giá long môn (I.1, II.4): gom thành 2 hướng Làn Vào & Làn Ra
     // - Đảo thu phí (I.2, II.6): Làn 3 (Ra) & Làn 4 (Ra); riêng I.2.6 (Còi đèn) và I.2.8 (Khung chống va cabin và chống va đầu đảo) không chia làn 3 & 4
@@ -1908,7 +2000,7 @@
 
     async function exportAllZip() {
       if (state.roleMode === "viewer") {
-        alert("Bạn đang ở chế độ Giám sát từ xa. Ảnh gốc được lưu trực tiếp trên máy kỹ thuật viên ngoài hiện trường để nén ZIP.");
+        showToast("Chế độ Giám sát: Ảnh gốc lưu tại máy hiện trường để xuất ZIP.", "warning", 3200);
         return;
       }
       const btn = document.getElementById("exportZipBtn");
@@ -1945,7 +2037,7 @@
         }
         photos = Array.from(localMap.values());
         if (!photos.length) {
-          alert("Chưa có ảnh gốc nào trong kho để xuất ZIP. Hãy chụp ít nhất 1 ảnh trước nhé.");
+          showToast("Chưa có ảnh nào trong kho để xuất ZIP.", "warning");
           return;
         }
 
@@ -2008,12 +2100,13 @@
         a.download = zipFileName;
         document.body.appendChild(a);
         a.click();
+        showToast(`Đã xuất ${entries.length} ảnh ra file ZIP!`, "success", 3200);
         setTimeout(() => {
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
         }, 3000);
       } catch (err) {
-        alert("Có lỗi khi tạo file ZIP: " + err.message);
+        showToast("Lỗi tạo file ZIP: " + err.message, "error", 3600);
       } finally {
         lbl.textContent = oldText;
         btn.disabled = false;
@@ -2332,7 +2425,7 @@
           await fbDb.ref(`etc_stations/${getStationKey()}/pin`).set(newPin);
         } catch (e) {}
       }
-      alert(`Đã cập nhật mã PIN mới cho ${state.station}!`);
+      showToast(`Đã cập nhật mã PIN mới cho ${state.station}!`, "success");
       closePinManageModal();
     }
 
@@ -2432,7 +2525,7 @@
 
     async function removeStageRecord(itemId, unit, stageIdx, skipConfirm = false) {
       if (state.roleMode === "viewer") {
-        alert("Chế độ Giám sát không được phép xóa ảnh.");
+        showToast("Chế độ Giám sát không được phép xóa ảnh.", "warning");
         return false;
       }
       const stgLabel = STAGES[stageIdx] ? STAGES[stageIdx].label : "";
@@ -2452,6 +2545,7 @@
       }
       saveState();
       await dbDeletePhoto(makePhotoKey(itemId, unit, stageIdx));
+      showToast(`Đã xóa ảnh ${itemId} - ${stgLabel}`, "info");
       return true;
     }
 
@@ -2480,7 +2574,7 @@
       if (ok) {
         restoreLiveCamera();
         syncCameraUI();
-        updateSingleCard(it.id);
+        updateSingleCard(state.currentItem.id);
       }
     }
 
@@ -2561,7 +2655,7 @@
 
     function enterWorkView() {
       if (!state.station || !state.station.trim()) {
-        alert("Vui lòng chọn hoặc nhập tên trạm thu phí.");
+        showToast("Vui lòng chọn hoặc nhập tên trạm thu phí.", "warning");
         return;
       }
       selectStartRole("worker");
@@ -2600,9 +2694,15 @@
         state.activeGroup = "Tất cả";
       }
       const container = document.getElementById("groupTabs");
+      const prevScrollLeft = container.scrollLeft;
       container.innerHTML = availableGroups.map(g => `
         <button class="tab-chip ${state.activeGroup === g ? 'active' : ''}" onclick="selectGroup('${g}')">${g}</button>
       `).join("");
+      container.scrollLeft = prevScrollLeft;
+      const activeBtn = container.querySelector(".tab-chip.active");
+      if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+        activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
     }
 
     function selectGroup(g) {
@@ -2854,10 +2954,12 @@
         ? !!state.collapsedGroups[gName]
         : (grpAllDone || !!state.collapsedGroups[gName]);
 
+      const prevY = window.scrollY || window.pageYOffset || 0;
       state.userToggledGroups[gName] = true;
       state.collapsedGroups[gName] = !currentlyCollapsed;
       localStorage.setItem("etc_collapsed_v1", JSON.stringify(state.collapsedGroups));
       renderList();
+      window.scrollTo(0, prevY);
     }
 
     function scrollToTop() {
@@ -3007,7 +3109,7 @@
     // Camera Flow
     function openCamera(itemId, unit, stageIdx) {
       if (state.roleMode === "viewer") {
-        alert("Bạn đang ở chế độ Giám sát (Chỉ xem). Bấm 'Chuyển sang Chụp' ở thanh thông báo phía trên để chụp ảnh.");
+        showToast("Đang ở chế độ Giám sát (Chỉ xem). Bấm 'Chuyển sang Chụp' để thao tác.", "warning", 3200);
         return;
       }
       const item = state.items.find(x => x.id === itemId);
@@ -3366,7 +3468,7 @@
     function capturePhoto() {
       const video = document.getElementById("videoEl");
       if (!video || !video.videoWidth) {
-        alert("Chưa có khung hình từ camera. Hãy kiểm tra quyền truy cập Camera và bấm 'Thử lại mở Camera'.");
+        showToast("Chưa có khung hình camera. Hãy kiểm tra quyền truy cập Camera.", "error", 3200);
         return;
       }
 
@@ -3606,6 +3708,7 @@
       a.download = state.lastFileName;
       document.body.appendChild(a);
       a.click();
+      showToast("Đã tải ảnh về tệp!", "success");
       setTimeout(() => {
         document.body.removeChild(a);
         URL.revokeObjectURL(blobUrl);
@@ -3749,7 +3852,7 @@
       const splitMode = document.getElementById("newItemSplitMode").value;
       const code = document.getElementById("newItemCode").value.trim() || `BS.${state.items.length + 1}`;
       const name = document.getElementById("newItemName").value.trim();
-      if (!name) return alert("Vui lòng nhập tên thiết bị / hạng mục.");
+      if (!name) return showToast("Vui lòng nhập tên thiết bị / hạng mục.", "warning");
       let units = SINGLE_UNIT;
       if (splitMode === "glm_2") units = LANES_GLM_2;
       if (splitMode === "out_2") units = LANES_OUT_2;
@@ -3759,11 +3862,12 @@
       document.getElementById("newItemName").value = "";
       closeAddModal();
       renderList();
+      showToast(`Đã thêm mục ${code}`, "success");
     }
 
     function confirmReset() {
       if (state.roleMode === "viewer") {
-        alert("Chế độ Giám sát không được phép Reset dữ liệu trạm.");
+        showToast("Chế độ Giám sát không được phép Reset dữ liệu trạm.", "warning");
         return;
       }
       const modeLabels = { month: "Theo Tháng", quarter: "Theo Quý", other: "Kỳ khác" };
@@ -3796,6 +3900,7 @@
         } catch (e) {}
       }
       renderList();
+      showToast(`Đã Reset dữ liệu ${state.station}!`, "success");
     }
 
     state.records = loadLocalRecordsForCurrentScope();
