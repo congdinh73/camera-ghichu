@@ -1238,7 +1238,7 @@
           <button class="cycle-pill" onclick="backToStartView()" title="Đổi kỳ Tháng / Quý">
             <span id="cycleBadgeLabel">Theo Quý</span>
           </button>
-          <span class="cloud-pill" id="headerCloudPill" title="Trạng thái đồng bộ Real-time">
+          <span class="cloud-pill" id="headerCloudPill" onclick="showSyncDiagnostic()" title="Chạm để kiểm tra kết nối">
             <span class="cloud-dot"></span>
             <span id="headerCloudLabel">Offline</span>
           </span>
@@ -1952,6 +1952,14 @@
     let fbRecordsRef = null;
     let fbPinRef = null;
 
+    function showSyncDiagnostic() {
+      const path = getCycleRoomPath();
+      const msg = lastSyncError
+        ? `Trạng thái: LỖI ĐỒNG BỘ\nMã lỗi Firebase: ${lastSyncError}\nĐường dẫn ghi: ${path}\n\nNếu báo PERMISSION_DENIED: vào Firebase Console -> Realtime Database -> tab Rules và bấm PUBLISH quyền ".read": true, ".write": true.`
+        : `Trạng thái: ${state.fbReady ? "ĐÃ KẾT NỐI (Live)" : "CHƯA KẾT NỐI"}\nDatabase: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}\nĐường dẫn trạm: ${path}`;
+      alert(msg);
+    }
+
     function updateCloudStatusUI(status, text) {
       const startEl = document.getElementById("startFirebaseStatus");
       const pill = document.getElementById("headerCloudPill");
@@ -1996,6 +2004,37 @@
       }
     }
 
+    function encodeFbKey(k) {
+      return String(k || "").replace(/\./g, "_dot_").replace(/[#$\[\]\/]/g, "_");
+    }
+    function decodeFbKey(k) {
+      return String(k || "").replace(/_dot_/g, ".");
+    }
+    function encodeRecordsForFb(records) {
+      const out = {};
+      for (const itemId of Object.keys(records || {})) {
+        const encItem = encodeFbKey(itemId);
+        out[encItem] = {};
+        for (const unit of Object.keys(records[itemId] || {})) {
+          const encUnit = encodeFbKey(unit);
+          out[encItem][encUnit] = records[itemId][unit];
+        }
+      }
+      return out;
+    }
+    function decodeRecordsFromFb(remote) {
+      const out = {};
+      for (const encItem of Object.keys(remote || {})) {
+        const itemId = decodeFbKey(encItem);
+        out[itemId] = {};
+        for (const encUnit of Object.keys(remote[encItem] || {})) {
+          const unit = decodeFbKey(encUnit);
+          out[itemId][unit] = remote[encItem][encUnit];
+        }
+      }
+      return out;
+    }
+
     function getStationKey() {
       return slugify(state.station || "tram_default").toLowerCase();
     }
@@ -2021,36 +2060,11 @@
         }
       });
 
-      syncAllLocalRecordsToCloud().then(() => {
-        if (fbRecordsRef) fbRecordsRef.off();
-        fbRecordsRef = fbDb.ref(`${getCycleRoomPath()}/records`);
-        fbRecordsRef.on("value", snap => {
-          const remoteData = snap.val();
-          if (remoteData && typeof remoteData === "object") {
-            state.records = remoteData;
-          } else {
-            state.records = {};
-          }
-          try {
-            localStorage.setItem("etc_records_v5", JSON.stringify(state.records));
-          } catch (e) {}
-          if (!document.getElementById("listView").classList.contains("hidden")) {
-            renderList();
-          }
-          if (!document.getElementById("camView").classList.contains("hidden") && state.currentItem) {
-            syncCameraUI();
-          }
-        });
-      });
-      return;
       fbRecordsRef = fbDb.ref(`${getCycleRoomPath()}/records`);
       fbRecordsRef.on("value", snap => {
-        const remoteData = snap.val();
-        if (remoteData && typeof remoteData === "object") {
-          state.records = remoteData;
-        } else {
-          state.records = {};
-        }
+        const rawRemote = snap.val();
+        const remoteData = (rawRemote && typeof rawRemote === "object") ? decodeRecordsFromFb(rawRemote) : {};
+        state.records = remoteData;
         try {
           localStorage.setItem("etc_records_v5", JSON.stringify(state.records));
         } catch (e) {}
@@ -2060,11 +2074,19 @@
         if (!document.getElementById("camView").classList.contains("hidden") && state.currentItem) {
           syncCameraUI();
         }
+      }, err => {
+        console.warn("Firebase read error:", err);
+        lastSyncError = (err && (err.code || err.message)) || "READ_ERROR";
+        updateCloudStatusUI("offline", "Lỗi: " + lastSyncError);
       });
     }
 
+    let lastSyncError = "";
     async function syncStageToCloud(itemId, unit, stageIdx, entry, blob, fileName) {
-      if (!state.fbReady || !fbDb) return;
+      if (!state.fbReady || !fbDb) {
+        updateCloudStatusUI("offline", "Chưa kết nối");
+        return;
+      }
       updateCloudStatusUI("syncing", "Đang đồng bộ...");
       try {
         const payload = {
@@ -2074,50 +2096,22 @@
           fileName: fileName,
           updatedAt: Date.now()
         };
-        await fbDb.ref(`${getCycleRoomPath()}/records/${itemId}/${unit}/${stageIdx}`).set(payload);
+        const fbPath = `${getCycleRoomPath()}/records/${encodeFbKey(itemId)}/${encodeFbKey(unit)}/${stageIdx}`;
+        await fbDb.ref(fbPath).set(payload);
+        lastSyncError = "";
         updateCloudStatusUI("online", "Live");
       } catch (err) {
-        console.warn("Cloud sync error:", err);
-        updateCloudStatusUI("offline", "Lỗi đồng bộ");
+        console.error("Cloud sync error:", err);
+        lastSyncError = (err && (err.code || err.message)) || "UNKNOWN";
+        updateCloudStatusUI("offline", "Lỗi: " + lastSyncError);
       }
-    }
-
-    async function syncAllLocalRecordsToCloud() {
-      if (!state.fbReady || !fbDb) return;
-      const items = Object.keys(state.records || {});
-      if (!items.length) return;
-      try {
-        const snap = await fbDb.ref(`${getCycleRoomPath()}/records`).once("value");
-        const remote = snap.val() || {};
-        let pushedAny = false;
-        for (const itemId of items) {
-          const units = state.records[itemId] || {};
-          for (const unit of Object.keys(units)) {
-            const stages = units[unit] || {};
-            for (const sIdx of Object.keys(stages)) {
-              const localEntry = stages[sIdx];
-              const remoteEntry = remote[itemId] && remote[itemId][unit] && remote[itemId][unit][sIdx];
-              if (localEntry && localEntry.done && !remoteEntry) {
-                await fbDb.ref(`${getCycleRoomPath()}/records/${itemId}/${unit}/${sIdx}`).set({
-                  done: true,
-                  time: localEntry.time || "",
-                  thumb: localEntry.thumb || "",
-                  fileName: localEntry.fileName || "",
-                  updatedAt: Date.now()
-                });
-                pushedAny = true;
-              }
-            }
-          }
-        }
-        if (pushedAny) updateCloudStatusUI("online", "Live");
-      } catch (e) {}
     }
 
     async function deleteStageFromCloud(itemId, unit, stageIdx) {
       if (!state.fbReady || !fbDb) return;
       try {
-        await fbDb.ref(`${getCycleRoomPath()}/records/${itemId}/${unit}/${stageIdx}`).remove();
+        const fbPath = `${getCycleRoomPath()}/records/${encodeFbKey(itemId)}/${encodeFbKey(unit)}/${stageIdx}`;
+        await fbDb.ref(fbPath).remove();
       } catch (err) {
         console.warn("Cloud delete error:", err);
       }
