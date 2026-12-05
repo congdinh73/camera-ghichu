@@ -1011,7 +1011,122 @@
       color: #fbbf24;
       border: 1px solid rgba(245, 158, 11, 0.4);
     }
+    /* PIN & Cloud Sync Styles */
+    .pin-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pin-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pin-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: #fbbf24;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      text-align: center;
+    }
+    .pin-input::placeholder {
+      letter-spacing: normal;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .role-opt {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .role-opt small {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .role-opt.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--success);
+      color: #34d399;
+    }
+    .role-opt.active.viewer {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: var(--primary);
+      color: #38bdf8;
+    }
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+    .cloud-pill.online {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .cloud-pill.syncing {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+    .cloud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+    .viewer-banner {
+      margin: 6px 14px 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
   </style>
+  <!-- Firebase SDK (Compat) for Real-time Sync & Cloud Storage -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 </head>
 <body>
 
@@ -1077,6 +1192,32 @@
             </button>
           </div>
         </div>
+
+        <div>
+          <label class="start-field-label">3. Mã PIN trạm &amp; Chế độ làm việc</label>
+          <div class="pin-box">
+            <div class="pin-row">
+              <input type="password" inputmode="numeric" maxlength="6" id="stationPinInput" class="pin-input" placeholder="Nhập PIN trạm (4-6 số)" />
+              <button type="button" class="btn-icon" style="height:42px; padding:0 11px;" onclick="openPinManageModal()" title="Đặt / Đổi mã PIN riêng cho trạm này">Đổi PIN</button>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted);" id="pinHintText">Mỗi trạm có mã PIN riêng để bảo vệ dữ liệu &amp; đồng bộ real-time.</div>
+            <div class="role-grid">
+              <button type="button" class="role-opt active" id="roleOptWorker" onclick="selectStartRole('worker')">
+                <span>Kỹ thuật viên</span>
+                <small>Chụp ảnh &amp; cập nhật</small>
+              </button>
+              <button type="button" class="role-opt" id="roleOptViewer" onclick="selectStartRole('viewer')">
+                <span>Giám sát / Chỉ huy</span>
+                <small>Xem tiến độ Real-time</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:2px;">
+          <span style="font-size:11.5px; color:#34d399; font-weight:600;" id="startFirebaseStatus">Cloud Real-time: Đang kết nối tự động...</span>
+          <span style="font-size:11px; color:var(--text-muted);">etc-baoduong</span>
+        </div>
       </div>
     </div>
 
@@ -1098,6 +1239,10 @@
           <button class="cycle-pill" onclick="backToStartView()" title="Đổi kỳ Tháng / Quý">
             <span id="cycleBadgeLabel">Theo Quý</span>
           </button>
+          <span class="cloud-pill" id="headerCloudPill" title="Trạng thái đồng bộ Real-time">
+            <span class="cloud-dot"></span>
+            <span id="headerCloudLabel">Offline</span>
+          </span>
         </div>
         <button class="stats-pill" onclick="openSummaryModal()" title="Bấm để xem chi tiết các mục đã hoàn thành">
           Xong: <strong id="doneUnitsCount">0</strong>/<span id="totalUnitsCount">0</span> (<span id="photoCount">0</span> ảnh)
@@ -1118,6 +1263,10 @@
       </div>
     </div>
 
+    <div id="viewerBanner" class="viewer-banner hidden">
+      <span>Chế độ <b>Giám sát (Chỉ xem)</b>: tiến độ tự cập nhật tức thì từ hiện trường.</span>
+      <button class="btn-icon" style="padding:4px 8px; font-size:11px;" onclick="switchToWorkerMode()">Chuyển sang Chụp</button>
+    </div>
     <div class="tabs-scroll" id="groupTabs"></div>
 
     <div class="status-bar">
@@ -1299,6 +1448,31 @@
       <div class="btn-row" style="margin-top:12px;">
         <button class="btn-secondary" onclick="closeAddModal()">Huỷ</button>
         <button class="btn-primary" onclick="saveNewItem()">Lưu hạng mục</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATION PIN MODAL -->
+  <div id="pinModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px;">Đặt / Đổi mã PIN trạm</strong>
+        <button class="btn-icon" style="padding:5px 8px;" onclick="closePinManageModal()" aria-label="Đóng">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div style="font-size:12.5px; color:#38bdf8; font-weight:700; margin-top:6px;" id="pinModalStationName">Trạm QL12A</div>
+      <p style="font-size:12px; color:var(--text-muted); margin:6px 0 10px;">
+        Mỗi trạm thu phí có mã PIN riêng (4–6 chữ số). Khi đổi PIN, mã mới được đồng bộ ngay lên hệ thống của trạm.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <input type="password" inputmode="numeric" maxlength="6" id="oldPinInput" class="note-input" placeholder="Mã PIN hiện tại..." />
+        <input type="password" inputmode="numeric" maxlength="6" id="newPinInput" class="note-input" placeholder="Mã PIN mới (4-6 chữ số)..." />
+        <input type="password" inputmode="numeric" maxlength="6" id="confirmPinInput" class="note-input" placeholder="Nhập lại mã PIN mới..." />
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn-secondary" onclick="closePinManageModal()">Huỷ</button>
+        <button class="btn-primary" onclick="saveStationPin()">Lưu mã PIN</button>
       </div>
     </div>
   </div>
@@ -1590,7 +1764,32 @@
       btn.disabled = true;
 
       try {
-        const photos = await dbGetAllPhotos();
+        let photos = await dbGetAllPhotos();
+        const localMap = new Map(photos.map(p => [p.key, p]));
+        const cycleItems = getCycleItems();
+        for (const it of cycleItems) {
+          for (const u of it.units) {
+            const rec = getUnitRecord(it.id, u);
+            for (const s of [0, 1, 2]) {
+              const entry = rec[s];
+              const k = makePhotoKey(it.id, u, s);
+              if (entry && !localMap.has(k) && entry.cloudUrl) {
+                try {
+                  const resp = await fetch(entry.cloudUrl);
+                  if (resp.ok) {
+                    const blob = await resp.blob();
+                    localMap.set(k, {
+                      key: k,
+                      fileName: entry.fileName || `${slugify(state.station)}_${slugify(it.id)}_${STAGES[s].slug}.jpg`,
+                      blob
+                    });
+                  }
+                } catch (e) {}
+              }
+            }
+          }
+        }
+        photos = Array.from(localMap.values());
         if (!photos.length) {
           alert("Chưa có ảnh gốc nào trong kho để xuất ZIP. Hãy chụp ít nhất 1 ảnh trước nhé.");
           return;
@@ -1667,7 +1866,7 @@
 
     let savedScrollY = 0;
     function syncBodyScrollLock() {
-      const anyOpen = ["camView", "resultModal", "summaryModal", "addModal"].some(
+      const anyOpen = ["camView", "resultModal", "summaryModal", "addModal", "pinModal"].some(
         id => !document.getElementById(id).classList.contains("hidden")
       );
       if (anyOpen) {
@@ -1700,10 +1899,32 @@
       });
     }
 
+    const DEFAULT_STATION_PINS = {
+      "Trạm Tiến Châu - Văn Hóa": "1101",
+      "Trạm QL12A": "1212",
+      "Trạm Cự Nẫm": "1303",
+      "Trạm Việt Trung": "1404",
+      "Trạm Nhật Lệ 2": "1505",
+      "Trạm QL9B": "1606"
+    };
+
+    const EMBEDDED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDhJ0EUp8VtYk-9b05k-RD984wCINI-RIU",
+      authDomain: "etc-baoduong.firebaseapp.com",
+      databaseURL: "https://etc-baoduong-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "etc-baoduong",
+      storageBucket: "etc-baoduong.firebasestorage.app",
+      messagingSenderId: "513612266123",
+      appId: "1:513612266123:web:52f193539de778598d328e"
+    };
+
     // App State
     let state = {
       station: localStorage.getItem("etc_station_v5") || "Trạm QL12A",
       cycleMode: localStorage.getItem("etc_cycle_mode_v1") || "month",
+      roleMode: localStorage.getItem("etc_role_mode_v1") || "worker",
+      stationPins: Object.assign({}, DEFAULT_STATION_PINS, JSON.parse(localStorage.getItem("etc_station_pins_v1") || "{}")),
+      unlockedStations: JSON.parse(sessionStorage.getItem("etc_unlocked_stations_v1") || "{}"),
       items: loadMergedItems(),
       records: JSON.parse(localStorage.getItem("etc_records_v5") || "{}"),
       selectedUnitByItem: {},
@@ -1722,8 +1943,234 @@
       alignRight: false,
       lastBlob: null,
       lastDataUrl: "",
-      lastFileName: ""
+      lastFileName: "",
+      fbReady: false
     };
+
+    let fbApp = null;
+    let fbDb = null;
+    let fbStorage = null;
+    let fbRecordsRef = null;
+    let fbPinRef = null;
+
+    function updateCloudStatusUI(status, text) {
+      const startEl = document.getElementById("startFirebaseStatus");
+      const pill = document.getElementById("headerCloudPill");
+      const lbl = document.getElementById("headerCloudLabel");
+      if (startEl) startEl.textContent = `Cloud Real-time: ${text}`;
+      if (pill && lbl) {
+        pill.classList.remove("online", "syncing");
+        if (status === "online") pill.classList.add("online");
+        if (status === "syncing") pill.classList.add("syncing");
+        lbl.textContent = text;
+      }
+    }
+
+    async function initFirebase() {
+      if (!EMBEDDED_FIREBASE_CONFIG || !EMBEDDED_FIREBASE_CONFIG.apiKey || typeof firebase === "undefined") {
+        state.fbReady = false;
+        updateCloudStatusUI("offline", "Offline");
+        return false;
+      }
+      try {
+        updateCloudStatusUI("syncing", "Đang kết nối...");
+        if (!firebase.apps.length) {
+          fbApp = firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
+        } else {
+          fbApp = firebase.app();
+        }
+        fbDb = firebase.database();
+        if (firebase.storage) {
+          try { fbStorage = firebase.storage(); } catch (e) { fbStorage = null; }
+        }
+        if (firebase.auth) {
+          try {
+            await firebase.auth().signInAnonymously();
+          } catch (authErr) {}
+        }
+        state.fbReady = true;
+        updateCloudStatusUI("online", "Live");
+        attachStationRealtimeListeners();
+        return true;
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+        state.fbReady = false;
+        updateCloudStatusUI("offline", "Lỗi kết nối");
+        return false;
+      }
+    }
+
+    function getStationKey() {
+      return slugify(state.station || "tram_default").toLowerCase();
+    }
+
+    function getCycleRoomPath() {
+      const now = new Date();
+      const ym = `${now.getFullYear()}_${String(now.getMonth() + 1).padStart(2, "0")}`;
+      return `etc_stations/${getStationKey()}/sessions/${ym}_${state.cycleMode}`;
+    }
+
+    function attachStationRealtimeListeners() {
+      if (!state.fbReady || !fbDb) return;
+      if (fbRecordsRef) fbRecordsRef.off();
+      if (fbPinRef) fbPinRef.off();
+
+      const stKey = getStationKey();
+      fbPinRef = fbDb.ref(`etc_stations/${stKey}/pin`);
+      fbPinRef.on("value", snap => {
+        const remotePin = snap.val();
+        if (remotePin && typeof remotePin === "string") {
+          state.stationPins[state.station] = remotePin;
+          localStorage.setItem("etc_station_pins_v1", JSON.stringify(state.stationPins));
+        }
+      });
+
+      fbRecordsRef = fbDb.ref(`${getCycleRoomPath()}/records`);
+      fbRecordsRef.on("value", snap => {
+        const remoteData = snap.val();
+        if (remoteData && typeof remoteData === "object") {
+          state.records = remoteData;
+        } else {
+          state.records = {};
+        }
+        try {
+          localStorage.setItem("etc_records_v5", JSON.stringify(state.records));
+        } catch (e) {}
+        if (!document.getElementById("listView").classList.contains("hidden")) {
+          renderList();
+        }
+        if (!document.getElementById("camView").classList.contains("hidden") && state.currentItem) {
+          syncCameraUI();
+        }
+      });
+    }
+
+    async function syncStageToCloud(itemId, unit, stageIdx, entry, blob, fileName) {
+      if (!state.fbReady || !fbDb) return;
+      updateCloudStatusUI("syncing", "Đang đồng bộ...");
+      try {
+        let downloadUrl = entry.cloudUrl || "";
+        if (blob && fbStorage) {
+          try {
+            const storagePath = `${getCycleRoomPath()}/photos/${fileName}`;
+            const ref = fbStorage.ref(storagePath);
+            await ref.put(blob, { contentType: "image/jpeg" });
+            downloadUrl = await ref.getDownloadURL();
+          } catch (stErr) {
+            // Bỏ qua nếu dự án chưa bật Storage, vẫn đồng bộ tiến độ & ảnh thu nhỏ qua Realtime Database
+          }
+        }
+        const payload = {
+          done: true,
+          time: entry.time,
+          thumb: entry.thumb,
+          fileName: fileName,
+          cloudUrl: downloadUrl,
+          updatedAt: Date.now()
+        };
+        await fbDb.ref(`${getCycleRoomPath()}/records/${itemId}/${unit}/${stageIdx}`).set(payload);
+        updateCloudStatusUI("online", "Live");
+      } catch (err) {
+        console.warn("Cloud sync error:", err);
+        updateCloudStatusUI("offline", "Lỗi đồng bộ");
+      }
+    }
+
+    async function deleteStageFromCloud(itemId, unit, stageIdx) {
+      if (!state.fbReady || !fbDb) return;
+      try {
+        const existing = getUnitRecord(itemId, unit)[stageIdx];
+        if (existing && existing.fileName && fbStorage) {
+          try {
+            await fbStorage.ref(`${getCycleRoomPath()}/photos/${existing.fileName}`).delete();
+          } catch (e) {}
+        }
+        await fbDb.ref(`${getCycleRoomPath()}/records/${itemId}/${unit}/${stageIdx}`).remove();
+      } catch (err) {
+        console.warn("Cloud delete error:", err);
+      }
+    }
+
+    function getExpectedPin(stationName) {
+      return state.stationPins[stationName] || DEFAULT_STATION_PINS[stationName] || "1234";
+    }
+
+    function openPinManageModal() {
+      document.getElementById("pinModalStationName").textContent = state.station;
+      document.getElementById("oldPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("confirmPinInput").value = "";
+      document.getElementById("pinModal").classList.remove("hidden");
+      syncBodyScrollLock();
+    }
+
+    function closePinManageModal() {
+      document.getElementById("pinModal").classList.add("hidden");
+      syncBodyScrollLock();
+    }
+
+    async function saveStationPin() {
+      const currentExpected = getExpectedPin(state.station);
+      const oldPin = document.getElementById("oldPinInput").value.trim();
+      const newPin = document.getElementById("newPinInput").value.trim();
+      const confirmPin = document.getElementById("confirmPinInput").value.trim();
+
+      if (oldPin !== currentExpected) {
+        alert(`Mã PIN hiện tại của ${state.station} không đúng (mặc định ban đầu: ${DEFAULT_STATION_PINS[state.station] || '1234'}).`);
+        return;
+      }
+      if (!/^\d{4,6}$/.test(newPin)) {
+        alert("Mã PIN mới phải gồm 4 đến 6 chữ số.");
+        return;
+      }
+      if (newPin !== confirmPin) {
+        alert("Xác nhận mã PIN mới không khớp.");
+        return;
+      }
+
+      state.stationPins[state.station] = newPin;
+      localStorage.setItem("etc_station_pins_v1", JSON.stringify(state.stationPins));
+      state.unlockedStations[state.station] = newPin;
+      sessionStorage.setItem("etc_unlocked_stations_v1", JSON.stringify(state.unlockedStations));
+      document.getElementById("stationPinInput").value = newPin;
+
+      if (state.fbReady && fbDb) {
+        try {
+          await fbDb.ref(`etc_stations/${getStationKey()}/pin`).set(newPin);
+        } catch (e) {}
+      }
+      alert(`Đã cập nhật mã PIN mới cho ${state.station}!`);
+      closePinManageModal();
+    }
+
+    function selectStartRole(role) {
+      state.roleMode = role;
+      localStorage.setItem("etc_role_mode_v1", role);
+      document.getElementById("roleOptWorker").classList.toggle("active", role === "worker");
+      document.getElementById("roleOptViewer").classList.toggle("active", role === "viewer");
+      document.getElementById("roleOptViewer").classList.toggle("viewer", role === "viewer");
+      const hint = document.getElementById("pinHintText");
+      if (hint) {
+        hint.textContent = role === "worker"
+          ? "Chế độ Kỹ thuật viên: yêu cầu đúng mã PIN của trạm để chụp & cập nhật."
+          : "Chế độ Giám sát: nhập mã PIN trạm để theo dõi tiến độ & tải ảnh real-time.";
+      }
+    }
+
+    function switchToWorkerMode() {
+      const pin = prompt(`Nhập mã PIN của ${state.station} để mở quyền Chụp ảnh & Chỉnh sửa:`);
+      if (pin === null) return;
+      if (pin.trim() !== getExpectedPin(state.station)) {
+        alert("Sai mã PIN trạm!");
+        return;
+      }
+      state.roleMode = "worker";
+      state.unlockedStations[state.station] = pin.trim();
+      sessionStorage.setItem("etc_unlocked_stations_v1", JSON.stringify(state.unlockedStations));
+      localStorage.setItem("etc_role_mode_v1", "worker");
+      document.getElementById("viewerBanner").classList.add("hidden");
+      renderList();
+    }
 
     function saveState() {
       localStorage.setItem("etc_station_v5", state.station);
@@ -1750,11 +2197,16 @@
     }
 
     async function removeStageRecord(itemId, unit, stageIdx, skipConfirm = false) {
+      if (state.roleMode === "viewer") {
+        alert("Chế độ Giám sát không được phép xóa ảnh.");
+        return false;
+      }
       const stgLabel = STAGES[stageIdx] ? STAGES[stageIdx].label : "";
       const unitLabel = unit === "Chung" ? "" : ` (${unit})`;
       if (!skipConfirm && !confirm(`Xóa ảnh đã chụp của mục ${itemId}${unitLabel} - ${stgLabel}?`)) {
         return false;
       }
+      await deleteStageFromCloud(itemId, unit, stageIdx);
       if (state.records[itemId] && state.records[itemId][unit]) {
         delete state.records[itemId][unit][stageIdx];
         if (Object.keys(state.records[itemId][unit]).length === 0) {
@@ -1840,6 +2292,9 @@
       document.getElementById("cycleOptMonth").classList.toggle("active", state.cycleMode === "month");
       document.getElementById("cycleOptQuarter").classList.toggle("active", state.cycleMode === "quarter");
       document.getElementById("cycleOptOther").classList.toggle("active", state.cycleMode === "other");
+      selectStartRole(state.roleMode || "worker");
+      const pinEl = document.getElementById("stationPinInput");
+      if (pinEl) pinEl.value = state.unlockedStations[state.station] || "";
     }
 
     function selectStartStation(btn) {
@@ -1849,6 +2304,9 @@
       const customInput = document.getElementById("customStationInput");
       if (customInput) customInput.value = "";
       saveState();
+      const pinEl = document.getElementById("stationPinInput");
+      if (pinEl) pinEl.value = state.unlockedStations[state.station] || "";
+      if (state.fbReady) attachStationRealtimeListeners();
     }
 
     function onCustomStationInput(val) {
@@ -1857,6 +2315,8 @@
         state.station = trimmed;
         document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
         saveState();
+        const pinEl = document.getElementById("stationPinInput");
+        if (pinEl) pinEl.value = state.unlockedStations[state.station] || "";
       }
     }
 
@@ -1866,6 +2326,7 @@
       document.getElementById("cycleOptQuarter").classList.toggle("active", mode === "quarter");
       document.getElementById("cycleOptOther").classList.toggle("active", mode === "other");
       saveState();
+      if (state.fbReady) attachStationRealtimeListeners();
     }
 
     function enterWorkView() {
@@ -1873,10 +2334,22 @@
         alert("Vui lòng chọn hoặc nhập tên trạm thu phí.");
         return;
       }
+      const enteredPin = (document.getElementById("stationPinInput").value || "").trim();
+      const expectedPin = getExpectedPin(state.station);
+      if (enteredPin !== expectedPin) {
+        alert(`Mã PIN của ${state.station} chưa đúng. Vui lòng nhập đúng mã PIN trạm (mặc định: ${DEFAULT_STATION_PINS[state.station] || '1234'}).`);
+        document.getElementById("stationPinInput").focus();
+        return;
+      }
+      state.unlockedStations[state.station] = enteredPin;
+      sessionStorage.setItem("etc_unlocked_stations_v1", JSON.stringify(state.unlockedStations));
+
       state.activeGroup = "Tất cả";
       saveState();
+      if (state.fbReady) attachStationRealtimeListeners();
       document.getElementById("startView").classList.add("hidden");
       document.getElementById("listView").classList.remove("hidden");
+      document.getElementById("viewerBanner").classList.toggle("hidden", state.roleMode !== "viewer");
       renderTabs();
       renderList();
       window.scrollTo(0, 0);
@@ -2230,6 +2703,10 @@
 
     // Camera Flow
     function openCamera(itemId, unit, stageIdx) {
+      if (state.roleMode === "viewer") {
+        alert("Bạn đang ở chế độ Giám sát (Chỉ xem). Bấm 'Chuyển sang Chụp' ở thanh thông báo phía trên để chụp ảnh.");
+        return;
+      }
       const item = state.items.find(x => x.id === itemId);
       if (!item) return;
       state.currentItem = item;
@@ -2706,8 +3183,9 @@
 
       canvas.toBlob(async blob => {
         state.lastBlob = blob;
-        saveRecordThumbnail(canvas);
+        const savedEntry = saveRecordThumbnail(canvas, fileName);
         await dbPutPhoto(makePhotoKey(it.id, state.currentUnit, state.currentStage), fileName, blob);
+        syncStageToCloud(it.id, state.currentUnit, state.currentStage, savedEntry, blob, fileName);
         syncCameraUI();
         renderList();
 
@@ -2734,7 +3212,7 @@
       }, "image/jpeg", 0.82);
     }
 
-    function saveRecordThumbnail(sourceCanvas) {
+    function saveRecordThumbnail(sourceCanvas, fileName = "") {
       const thumbCanvas = document.createElement("canvas");
       thumbCanvas.width = 160;
       thumbCanvas.height = 120;
@@ -2745,12 +3223,15 @@
       const unit = state.currentUnit;
       if (!state.records[id]) state.records[id] = {};
       if (!state.records[id][unit]) state.records[id][unit] = {};
-      state.records[id][unit][state.currentStage] = {
+      const entry = {
         done: true,
         time: formatNow().display,
-        thumb: thumbUrl
+        thumb: thumbUrl,
+        fileName: fileName
       };
+      state.records[id][unit][state.currentStage] = entry;
       saveState();
+      return entry;
     }
 
     async function shareOrSaveImage() {
@@ -2837,6 +3318,10 @@
         state.lastFileName = stored.fileName;
         previewObjectUrl = URL.createObjectURL(stored.blob);
         state.lastDataUrl = previewObjectUrl;
+      } else if (rec && rec.cloudUrl) {
+        state.lastBlob = null;
+        state.lastFileName = rec.fileName || `${slugify(state.station)}_${slugify(itemId)}_${STAGES[stageIdx].slug}.jpg`;
+        state.lastDataUrl = rec.cloudUrl;
       } else {
         state.lastBlob = null;
         state.lastFileName = `${slugify(state.station)}_${slugify(itemId)}_${STAGES[stageIdx].slug}.jpg`;
@@ -2931,15 +3416,31 @@
     }
 
     async function confirmReset() {
-      if (confirm("Xóa toàn bộ dấu tích và toàn bộ ảnh gốc trong kho ZIP để bắt đầu đợt bảo dưỡng mới?")) {
+      if (state.roleMode === "viewer") {
+        alert("Chế độ Giám sát không được phép Reset dữ liệu trạm.");
+        return;
+      }
+      const pin = prompt(`Nhập mã PIN của ${state.station} để xác nhận xóa toàn bộ dữ liệu đợt bảo dưỡng hiện tại:`);
+      if (pin === null) return;
+      if (pin.trim() !== getExpectedPin(state.station)) {
+        alert("Sai mã PIN trạm! Hủy thao tác Reset.");
+        return;
+      }
+      if (confirm("Xác nhận xóa toàn bộ dấu tích và ảnh trong kho để bắt đầu đợt mới?")) {
         state.records = {};
         saveState();
         await dbClearAllPhotos();
+        if (state.fbReady && fbDb) {
+          try {
+            await fbDb.ref(`${getCycleRoomPath()}/records`).remove();
+          } catch (e) {}
+        }
         renderList();
       }
     }
 
     initStartView();
+    initFirebase();
     renderTabs();
     renderList();
   </script>
