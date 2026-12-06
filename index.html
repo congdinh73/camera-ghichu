@@ -1694,7 +1694,7 @@
           <div class="guide-step-num">3</div>
           <div class="guide-step-body">
             <strong>Xem lại, kiểm tra tiến độ &amp; Xuất ZIP</strong>
-            Chạm vào ảnh thu nhỏ để xem lại, vuốt trái/phải hoặc xóa ảnh. Chạm vào ô <b>Xong: .../..</b> trên thanh đầu trang để xem chi tiết mục đã làm. Cuối buổi bấm <b>Xuất ZIP</b> trên chính điện thoại đã chụp để tải toàn bộ ảnh phân theo thư mục.
+            Chạm vào ảnh thu nhỏ để xem lại, vuốt trái/phải hoặc xóa ảnh. Chạm vào ô <b>Xong: .../..</b> trên thanh đầu trang để xem chi tiết mục đã làm. Ảnh gốc tự động đồng bộ lên Google Drive của trạm. Cuối buổi máy nào (kể cả máy Giám sát) bấm <b>Xuất ZIP</b> cũng tự gom đủ 100% ảnh từ tất cả các máy phân theo thư mục.
           </div>
         </div>
       </div>
@@ -2023,20 +2023,44 @@
     }
 
     async function exportAllZip() {
-      if (state.roleMode === "viewer") {
-        showToast("Chế độ Giám sát: Ảnh gốc lưu tại máy hiện trường để xuất ZIP.", "warning", 3200);
-        return;
-      }
       const btn = document.getElementById("exportZipBtn");
       const lbl = document.getElementById("exportZipLabel");
       const oldText = lbl.textContent;
-      lbl.textContent = "Đang nén...";
+      lbl.textContent = "Đang gom ảnh...";
       btn.disabled = true;
 
       try {
-        const photos = await dbGetAllPhotos();
-        if (!photos.length) {
-          showToast("Chưa có ảnh gốc trên máy này. Lưu ý: ảnh gốc được lưu trực tiếp trên điện thoại đã chụp, hãy xuất ZIP tại máy đó.", "warning", 3800);
+        // 1. Đẩy nốt ảnh máy này chưa kịp lên Drive (nếu có)
+        await syncPendingDrivePhotos();
+
+        // 2. Lấy ảnh lưu cục bộ trên máy hiện tại
+        const localPhotos = await dbGetAllPhotos();
+        const localByKey = new Map(localPhotos.map(p => [p.key, p]));
+
+        // 3. Quét toàn bộ danh sách ảnh của cả trạm từ state.records (đã đồng bộ tất cả máy)
+        const allManifest = [];
+        for (const itemId of Object.keys(state.records || {})) {
+          for (const unit of Object.keys(state.records[itemId] || {})) {
+            for (const stageIdxStr of Object.keys(state.records[itemId][unit] || {})) {
+              const stageIdx = Number(stageIdxStr);
+              const list = getStagePhotos(itemId, unit, stageIdx);
+              list.forEach((p, pIdx) => {
+                allManifest.push({
+                  itemId,
+                  unit,
+                  stageIdx,
+                  pIdx,
+                  photo: p,
+                  key: makePhotoKey(itemId, unit, stageIdx, p.id),
+                  legacyKey: pIdx === 0 ? makePhotoKey(itemId, unit, stageIdx) : ""
+                });
+              });
+            }
+          }
+        }
+
+        if (!allManifest.length && !localPhotos.length) {
+          showToast("Chưa có ảnh nào được chụp trong đợt bảo dưỡng này.", "warning", 3200);
           return;
         }
 
@@ -2047,31 +2071,64 @@
         const stationFolder = sanitizeFolderSegment(state.station || "Trạm QL12A");
         const itemMap = new Map(state.items.map(it => [it.id, it]));
 
-        photos.sort((a, b) => (a.key || a.fileName).localeCompare(b.key || b.fileName));
+        const entries = [];
+        const usedKeys = new Set();
         const usedPaths = new Set();
+        let missingDriveCount = 0;
 
-        const entries = photos.map((p, idx) => {
-          const baseName = p.fileName || `anh_${idx + 1}.jpg`;
-          let fullPath = `${rootFolder}/${stationFolder}/${baseName}`;
+        for (let i = 0; i < allManifest.length; i++) {
+          const m = allManifest[i];
+          lbl.textContent = `Tải ảnh ${i + 1}/${allManifest.length}...`;
 
-          const parts = (p.key || "").split("__");
-          if (parts.length >= 5) {
-            const [, , itemId, unit, stageIdxStr] = parts;
-            const stageIdx = Number(stageIdxStr);
-            const item = itemMap.get(itemId);
-            const groupFolder = sanitizeFolderSegment(item ? item.group : "Khác");
-            const itemFolder = sanitizeFolderSegment(item ? `${item.id} - ${item.name}` : itemId);
-            const stageFolder = sanitizeFolderSegment((STAGES[stageIdx] && STAGES[stageIdx].label) || `Bước ${stageIdx + 1}`);
+          let stored = localByKey.get(m.key) || (m.legacyKey ? localByKey.get(m.legacyKey) : null);
+          let blob = stored && stored.blob ? stored.blob : null;
+          let baseName = (stored && stored.fileName) || m.photo.fileName || `anh_${i + 1}.jpg`;
 
-            fullPath = (unit && unit !== "Chung")
-              ? `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${sanitizeFolderSegment(unit)}/${stageFolder}/${baseName}`
-              : `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${stageFolder}/${baseName}`;
+          if (stored && stored.key) usedKeys.add(stored.key);
+
+          // Nếu ảnh chụp từ máy khác (không có trong IndexedDB máy này), tải ảnh gốc từ Google Drive
+          if (!blob && m.photo.driveFileId) {
+            try {
+              blob = await fetchBlobFromGoogleDrive(m.photo.driveFileId);
+              if (blob) {
+                await dbPutPhoto(m.key, baseName, blob).catch(() => {});
+              }
+            } catch (e) {}
           }
 
+          if (!blob) {
+            missingDriveCount++;
+            continue;
+          }
+
+          const item = itemMap.get(m.itemId);
+          const groupFolder = sanitizeFolderSegment(item ? item.group : "Khác");
+          const itemFolder = sanitizeFolderSegment(item ? `${item.id} - ${item.name}` : m.itemId);
+          const stageFolder = sanitizeFolderSegment((STAGES[m.stageIdx] && STAGES[m.stageIdx].label) || `Bước ${m.stageIdx + 1}`);
+
+          let fullPath = (m.unit && m.unit !== "Chung")
+            ? `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${sanitizeFolderSegment(m.unit)}/${stageFolder}/${baseName}`
+            : `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${stageFolder}/${baseName}`;
+
+          if (usedPaths.has(fullPath)) fullPath = fullPath.replace(/\.jpg$/i, `_${i + 1}.jpg`);
+          usedPaths.add(fullPath);
+          entries.push({ name: fullPath, blob });
+        }
+
+        // Bổ sung ảnh cục bộ nếu có file nào nằm ngoài manifest
+        localPhotos.forEach((p, idx) => {
+          if (usedKeys.has(p.key) || !p.blob) return;
+          const baseName = p.fileName || `anh_bo_sung_${idx + 1}.jpg`;
+          let fullPath = `${rootFolder}/${stationFolder}/${baseName}`;
           if (usedPaths.has(fullPath)) fullPath = fullPath.replace(/\.jpg$/i, `_${idx + 1}.jpg`);
           usedPaths.add(fullPath);
-          return { name: fullPath, blob: p.blob };
+          entries.push({ name: fullPath, blob: p.blob });
         });
+
+        if (!entries.length) {
+          showToast("Các ảnh từ máy khác đang chờ đồng bộ lên Google Drive (do mạng yếu). Vui lòng thử lại sau ít phút.", "warning", 4200);
+          return;
+        }
 
         const zipBlob = await buildZipBlob(entries, (cur, tot) => {
           lbl.textContent = `Đang nén ${cur}/${tot}...`;
@@ -2085,7 +2142,12 @@
         a.download = zipFileName;
         document.body.appendChild(a);
         a.click();
-        showToast(`Đã xuất ${entries.length} ảnh ra file ZIP!`, "success", 3200);
+
+        if (missingDriveCount > 0) {
+          showToast(`Đã xuất ${entries.length} ảnh (còn ${missingDriveCount} ảnh ở máy khác chưa đồng bộ xong lên Drive).`, "warning", 4500);
+        } else {
+          showToast(`Đã gộp & xuất đủ ${entries.length} ảnh từ tất cả các máy ra file ZIP!`, "success", 3600);
+        }
         setTimeout(() => {
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
@@ -2205,6 +2267,89 @@
       messagingSenderId: "513612266123",
       appId: "1:513612266123:web:52f193539de778598d328e"
     };
+    
+    const GOOGLE_DRIVE_SYNC_URL = "https://script.google.com/macros/s/AKfycbzkC26DgQg98jS0QS_slIPKcnWIiLame8Tg0NpS107OYURXE19MY-zQe0B8lRUcU_A/exec";
+
+    function buildPhotoFolderSegments(itemId, unit, stageIdx) {
+      const now = new Date();
+      const monthStr = String(now.getMonth() + 1).padStart(2, "0");
+      const yearStr = String(now.getFullYear());
+      const rootFolder = sanitizeFolderSegment(`Bảo trì bảo dưỡng tuyến - Tháng ${monthStr}-${yearStr}`);
+      const stationFolder = sanitizeFolderSegment(state.station || "Trạm QL12A");
+      const item = state.items.find(it => it.id === itemId);
+      const groupFolder = sanitizeFolderSegment(item ? item.group : "Khác");
+      const itemFolder = sanitizeFolderSegment(item ? `${item.id} - ${item.name}` : itemId);
+      const stageFolder = sanitizeFolderSegment((STAGES[stageIdx] && STAGES[stageIdx].label) || `Bước ${stageIdx + 1}`);
+      return (unit && unit !== "Chung")
+        ? [rootFolder, stationFolder, groupFolder, itemFolder, sanitizeFolderSegment(unit), stageFolder]
+        : [rootFolder, stationFolder, groupFolder, itemFolder, stageFolder];
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || "");
+          const idx = res.indexOf(",");
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = () => reject(reader.error || new Error("FILE_READ_ERROR"));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function base64ToBlob(base64, mimeType = "image/jpeg") {
+      const byteChars = atob(base64);
+      const byteArrays = [];
+      for (let offset = 0; offset < byteChars.length; offset += 8192) {
+        const slice = byteChars.slice(offset, offset + 8192);
+        const byteNumbers = new Array(slice.length);
+        for (let i = 0; i < slice.length; i++) byteNumbers[i] = slice.charCodeAt(i);
+        byteArrays.push(new Uint8Array(byteNumbers));
+      }
+      return new Blob(byteArrays, { type: mimeType });
+    }
+
+    async function uploadBlobToGoogleDrive(blob, fileName, folders) {
+      if (!GOOGLE_DRIVE_SYNC_URL || !blob) return null;
+      const base64 = await blobToBase64(blob);
+      const resp = await fetch(GOOGLE_DRIVE_SYNC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "upload",
+          fileName,
+          folders,
+          base64
+        })
+      });
+      const data = await resp.json();
+      if (!data || !data.ok || !data.fileId) {
+        throw new Error((data && data.error) || "DRIVE_UPLOAD_FAILED");
+      }
+      return data.fileId;
+    }
+
+    async function fetchBlobFromGoogleDrive(fileId) {
+      if (!GOOGLE_DRIVE_SYNC_URL || !fileId) return null;
+      const url = `${GOOGLE_DRIVE_SYNC_URL}?action=get&fileId=${encodeURIComponent(fileId)}`;
+      const resp = await fetch(url);
+      const data = await resp.json();
+      if (!data || !data.ok || !data.base64) return null;
+      return base64ToBlob(data.base64, data.mimeType || "image/jpeg");
+    }
+
+    async function deleteFileFromGoogleDrive(fileId) {
+      if (!GOOGLE_DRIVE_SYNC_URL || !fileId) return;
+      try {
+        await fetch(GOOGLE_DRIVE_SYNC_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", fileId })
+        });
+      } catch (e) {}
+    }
+
     const VALID_CYCLES = ["month", "quarter", "other"];
     const VALID_GROUPS = ["Giá long môn", "Đảo thu phí", "Cabin thu phí", "Nhà điều hành", "Cáp & Chống sét", "Dự phòng (II)"];
 
@@ -2363,6 +2508,7 @@
           thumb: p.thumb || "",
           fileName: p.fileName || "",
           subLane: p.subLane || "",
+          driveFileId: p.driveFileId || "",
           updatedAt: p.updatedAt || Date.now()
         };
       });
@@ -2414,11 +2560,19 @@
             const localList = normalizeStagePhotoList(localData[itemId][unit][stg]);
             const remoteList = (merged[itemId] && merged[itemId][unit]) ? normalizeStagePhotoList(merged[itemId][unit][stg]) : [];
             const remoteIds = new Set(remoteList.map(p => p.id));
-            const unsyncedLocal = localList.filter(p => !remoteIds.has(p.id) && p.pendingSync);
-            if (unsyncedLocal.length) {
+            const localById = new Map(localList.map(p => [p.id, p]));
+            const reconciledRemote = remoteList.map(rp => {
+              const lp = localById.get(rp.id);
+              if (lp && lp.driveFileId && !rp.driveFileId) {
+                return { ...rp, driveFileId: lp.driveFileId, pendingDriveSync: false };
+              }
+              return rp;
+            });
+            const unsyncedLocal = localList.filter(p => !remoteIds.has(p.id) && (p.pendingSync || p.pendingDriveSync));
+            if (unsyncedLocal.length || reconciledRemote.some((r, i) => r !== remoteList[i])) {
               if (!merged[itemId]) merged[itemId] = {};
               if (!merged[itemId][unit]) merged[itemId][unit] = {};
-              merged[itemId][unit][stg] = [...remoteList, ...unsyncedLocal].sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+              merged[itemId][unit][stg] = [...reconciledRemote, ...unsyncedLocal].sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
             }
           }
         }
@@ -2534,7 +2688,9 @@
           for (const unit of Object.keys(state.records[itemId] || {})) {
             for (const stageIdx of Object.keys(state.records[itemId][unit] || {})) {
               for (const photo of getStagePhotos(itemId, unit, Number(stageIdx))) {
-                if (photo.pendingSync) pending.push({ itemId, unit, stageIdx: Number(stageIdx), photo });
+                if (photo.pendingSync || (photo.pendingDriveSync && !photo.driveFileId)) {
+                  pending.push({ itemId, unit, stageIdx: Number(stageIdx), photo });
+                }
               }
             }
           }
@@ -2543,6 +2699,7 @@
           await syncSinglePhotoMutation(entry.itemId, entry.unit, entry.stageIdx, entry.photo, false);
           if (!state.fbReady || lastSyncError) break;
         }
+        await syncPendingDrivePhotos();
       } finally {
         pendingSyncInProgress = false;
       }
@@ -2559,6 +2716,9 @@
         const fbPhotoPath = `${getCycleRoomPath()}/records/${encodeFbKey(itemId)}/${encodeFbKey(unit)}/${stageIdx}/${pid}`;
         if (isDelete) {
           await fbDb.ref(fbPhotoPath).remove();
+          if (photoEntry.driveFileId) {
+            deleteFileFromGoogleDrive(photoEntry.driveFileId);
+          }
         } else {
           await fbDb.ref(fbPhotoPath).set({
             id: photoEntry.id,
@@ -2567,6 +2727,7 @@
             thumb: photoEntry.thumb || "",
             fileName: photoEntry.fileName || "",
             subLane: photoEntry.subLane || "",
+            driveFileId: photoEntry.driveFileId || "",
             updatedAt: photoEntry.updatedAt || Date.now()
           });
           const list = getStagePhotos(itemId, unit, stageIdx);
@@ -2576,6 +2737,9 @@
             state.records[itemId][unit][stageIdx] = list;
             saveState();
           }
+          if (!photoEntry.driveFileId) {
+            uploadSinglePhotoToDrive(itemId, unit, stageIdx, photoEntry.id);
+          }
         }
         lastSyncError = "";
         updateCloudStatusUI("online", "Live");
@@ -2584,6 +2748,79 @@
         updateCloudStatusUI("offline", "Lỗi: " + lastSyncError);
       }
     }
+
+    
+    const activeDriveUploads = new Set();
+    async function uploadSinglePhotoToDrive(itemId, unit, stageIdx, photoId) {
+      if (!GOOGLE_DRIVE_SYNC_URL || !photoId || activeDriveUploads.has(photoId)) return false;
+      activeDriveUploads.add(photoId);
+      try {
+        const list = getStagePhotos(itemId, unit, stageIdx);
+        const idx = list.findIndex(p => p.id === photoId);
+        if (idx < 0) return false;
+        const target = list[idx];
+        if (target.driveFileId) return true;
+
+        let stored = await dbGetPhoto(makePhotoKey(itemId, unit, stageIdx, photoId));
+        if (!stored && idx === 0) stored = await dbGetPhoto(makePhotoKey(itemId, unit, stageIdx));
+        if (!stored || !stored.blob) return false;
+
+        const folders = buildPhotoFolderSegments(itemId, unit, stageIdx);
+        const fileName = target.fileName || stored.fileName || `${photoId}.jpg`;
+        const driveFileId = await uploadBlobToGoogleDrive(stored.blob, fileName, folders);
+        if (!driveFileId) return false;
+
+        const latestList = getStagePhotos(itemId, unit, stageIdx);
+        const latestIdx = latestList.findIndex(p => p.id === photoId);
+        if (latestIdx >= 0) {
+          latestList[latestIdx].driveFileId = driveFileId;
+          latestList[latestIdx].pendingDriveSync = false;
+          state.records[itemId][unit][stageIdx] = latestList;
+          saveState();
+        }
+        if (state.fbReady && fbDb) {
+          const pid = encodeFbKey(photoId);
+          const fbDrivePath = `${getCycleRoomPath()}/records/${encodeFbKey(itemId)}/${encodeFbKey(unit)}/${stageIdx}/${pid}/driveFileId`;
+          await fbDb.ref(fbDrivePath).set(driveFileId);
+        }
+        return true;
+      } catch (err) {
+        console.warn("Drive upload deferred:", err);
+        return false;
+      } finally {
+        activeDriveUploads.delete(photoId);
+      }
+    }
+
+    let driveQueueRunning = false;
+    async function syncPendingDrivePhotos() {
+      if (driveQueueRunning || !GOOGLE_DRIVE_SYNC_URL) return;
+      driveQueueRunning = true;
+      try {
+        const tasks = [];
+        for (const itemId of Object.keys(state.records || {})) {
+          for (const unit of Object.keys(state.records[itemId] || {})) {
+            for (const stageIdx of Object.keys(state.records[itemId][unit] || {})) {
+              for (const p of getStagePhotos(itemId, unit, Number(stageIdx))) {
+                if (!p.driveFileId) {
+                  tasks.push({ itemId, unit, stageIdx: Number(stageIdx), photoId: p.id });
+                }
+              }
+            }
+          }
+        }
+        for (const t of tasks) {
+          await uploadSinglePhotoToDrive(t.itemId, t.unit, t.stageIdx, t.photoId);
+        }
+      } finally {
+        driveQueueRunning = false;
+      }
+    }
+
+    window.addEventListener("online", () => {
+      syncPendingLocalPhotos();
+      syncPendingDrivePhotos();
+    });
 
     function getExpectedPin(stationName) {
       return state.stationPins[stationName] || DEFAULT_STATION_PINS[stationName] || "1234";
@@ -2730,8 +2967,10 @@
           thumb: p.thumb || "",
           fileName: p.fileName || "",
           subLane: p.subLane || "",
+          driveFileId: p.driveFileId || "",
           updatedAt: p.updatedAt || 0,
-          pendingSync: !!p.pendingSync
+          pendingSync: !!p.pendingSync,
+          pendingDriveSync: Boolean(p.pendingDriveSync && !p.driveFileId)
         }))
         .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
     }
@@ -3037,11 +3276,8 @@
       document.getElementById("photoCount").textContent = totalPhotos;
 
       const zipBtn = document.getElementById("exportZipBtn");
-      const isViewer = state.roleMode === "viewer";
-      document.getElementById("exportZipLabel").textContent = isViewer
-        ? "ZIP (Tại máy chụp)"
-        : (totalPhotos > 0 ? `Xuất ZIP (${totalPhotos})` : "Xuất ZIP");
-      if (zipBtn) zipBtn.style.opacity = isViewer ? "0.65" : "1";
+      document.getElementById("exportZipLabel").textContent = totalPhotos > 0 ? `Xuất ZIP (${totalPhotos})` : "Xuất ZIP";
+      if (zipBtn) zipBtn.style.opacity = "1";
     }
 
     function updateGroupAccordionBadge(groupName) {
@@ -3960,6 +4196,7 @@
           showToast("Ảnh đã ghi nhận nhưng chưa lưu được ảnh gốc vào kho ZIP của máy. Hãy kiểm tra dung lượng/bộ nhớ trình duyệt.", "warning", 5000);
         }
         syncSinglePhotoMutation(it.id, state.currentUnit, state.currentStage, savedEntry, false);
+        uploadSinglePhotoToDrive(it.id, state.currentUnit, state.currentStage, savedEntry.id);
         syncCameraUI();
         updateSingleCard(it.id);
 
@@ -4000,8 +4237,10 @@
         thumb: thumbUrl,
         fileName,
         subLane: subLane || "",
+        driveFileId: "",
         updatedAt: Date.now(),
-        pendingSync: true
+        pendingSync: true,
+        pendingDriveSync: true
       };
       const updatedList = [...currentList, entry];
       state.records[id][unit][state.currentStage] = updatedList;
@@ -4173,6 +4412,7 @@
       let stored = await dbGetPhoto(makePhotoKey(itemId, unit, stageIdx, rec.id));
       if (!stored && targetIdx === 0) stored = await dbGetPhoto(makePhotoKey(itemId, unit, stageIdx));
 
+      let isFromDrive = false;
       if (stored && stored.blob) {
         state.lastBlob = stored.blob;
         state.lastFileName = stored.fileName;
@@ -4181,6 +4421,19 @@
         state.lastBlob = null;
         state.lastFileName = rec.fileName || `${slugify(state.station)}_${slugify(itemId)}_${STAGES[stageIdx].slug}.jpg`;
         setResultImageFromBlob(null, rec.thumb || "", animDir);
+        if (rec.driveFileId) {
+          fetchBlobFromGoogleDrive(rec.driveFileId).then(driveBlob => {
+            if (!driveBlob) return;
+            dbPutPhoto(makePhotoKey(itemId, unit, stageIdx, rec.id), state.lastFileName, driveBlob).catch(() => {});
+            if (state.currentItem && state.currentItem.id === itemId && state.currentUnit === unit && state.currentStage === stageIdx && state.currentPhotoIdx === targetIdx) {
+              state.lastBlob = driveBlob;
+              setResultImageFromBlob(driveBlob, "", 0);
+              const hintEl = document.getElementById("resultSaveHint");
+              if (hintEl) hintEl.innerHTML = `Chụp lúc: <b>${rec && rec.time ? rec.time : ""}</b> • Đã tải ảnh gốc từ Google Drive (sẵn sàng <b>Xuất ZIP</b>).`;
+            }
+          }).catch(() => {});
+          isFromDrive = true;
+        }
       }
 
       const isViewer = state.roleMode === "viewer";
@@ -4197,7 +4450,7 @@
       document.getElementById("resultFileName").textContent = state.lastFileName;
       document.getElementById("resultSaveHint").innerHTML = stored
         ? `Chụp lúc: <b>${rec && rec.time ? rec.time : ""}</b> • ${list.length > 1 ? "Vuốt trái/phải để xem các ảnh khác." : "Đã nằm sẵn trong kho <b>Xuất ZIP</b>."}`
-        : `Đang xem ảnh thu nhỏ đồng bộ (ảnh gốc lưu tại máy đã chụp).`;
+        : (isFromDrive ? `Đang tải ảnh gốc từ Google Drive...` : `Đang xem ảnh thu nhỏ đồng bộ (ảnh gốc đang chờ đồng bộ Drive).`);
 
       updateNextStageButton(item, unit, stageIdx);
       toggleModal("resultModal", true);
@@ -4344,6 +4597,7 @@
     applyRoleUIState();
     initStartView();
     initFirebase();
+    syncPendingDrivePhotos();
     renderTabs();
     renderList();
   </script>
