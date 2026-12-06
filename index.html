@@ -829,6 +829,7 @@
       border-radius: 16px;
       width: 100%;
       max-width: 440px;
+      min-width: 0;
       padding: 12px;
       max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       overflow-y: auto;
@@ -840,7 +841,9 @@
       margin: auto;
       color: var(--text);
       box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+      touch-action: pan-y;
     }
+    .modal-card > * { min-width: 0; max-width: 100%; }
     .result-img {
       width: 100%;
       max-height: 44dvh;
@@ -879,12 +882,20 @@
     }
     .btn-secondary { background: var(--border); color: var(--text); border: none; border-radius: 10px; font-weight: 600; cursor: pointer; }
     .file-name-tag {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       font-size: 11px;
+      line-height: 1.35;
       color: var(--text-sub);
-      word-break: break-all;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
       background: #f1f5f9;
       padding: 6px 8px;
       border-radius: 6px;
+      user-select: all;
     }
     .save-hint {
       font-size: 11.5px;
@@ -1177,14 +1188,7 @@
         <button class="seg-btn" data-stage="2" onclick="selectStage(2)">3. Sau làm</button>
       </div>
       <div class="lane-row" id="laneSelector"></div>
-      <div class="sublane-row hidden" id="subLaneSelector">
-        <span class="sublane-label">Làn số:</span>
-        <button type="button" class="seg-btn sublane active" data-sublane="">Chung</button>
-        <button type="button" class="seg-btn sublane" data-sublane="Làn 1">1</button>
-        <button type="button" class="seg-btn sublane" data-sublane="Làn 2">2</button>
-        <button type="button" class="seg-btn sublane" data-sublane="Làn 3">3</button>
-        <button type="button" class="seg-btn sublane" data-sublane="Làn 4">4</button>
-      </div>
+      <div class="sublane-row hidden" id="subLaneSelector"></div>
     </div>
 
     <div class="viewport-wrap">
@@ -1234,9 +1238,9 @@
   <!-- RESULT / PHOTO VIEWER MODAL -->
   <div id="resultModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:15px;" id="resultModalTitle">Ảnh báo cáo đã đóng dấu</strong>
-        <button class="btn-icon" style="padding:5px 8px;" onclick="closeResultModal()" aria-label="Đóng">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <strong style="font-size:14.5px; line-height:1.3; flex:1; min-width:0; overflow-wrap:anywhere; word-break:break-word;" id="resultModalTitle">Ảnh báo cáo đã đóng dấu</strong>
+        <button class="btn-icon" style="padding:5px 8px; flex-shrink:0;" onclick="closeResultModal()" aria-label="Đóng">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
@@ -2866,11 +2870,20 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
       startCamera();
     }
 
+    function getAllowedSubLanes(unit) {
+      if (unit === "Làn Vào") return ["", "Làn 1", "Làn 2"];
+      if (unit === "Làn Ra") return ["", "Làn 3", "Làn 4"];
+      return [""];
+    }
+
     document.getElementById("laneSelector").addEventListener("click", e => {
       const btn = e.target.closest("[data-unit]");
       if (!btn || !state.currentItem) return;
       state.currentUnit = btn.dataset.unit;
       state.selectedUnitByItem[state.currentItem.id] = state.currentUnit;
+      if (!getAllowedSubLanes(state.currentUnit).includes(state.currentSubLane)) {
+        state.currentSubLane = "";
+      }
       syncCameraUI();
     });
 
@@ -2898,11 +2911,21 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
       const isGlm = it.group === "Giá long môn";
       const subLaneRow = document.getElementById("subLaneSelector");
       if (subLaneRow) {
-        subLaneRow.classList.toggle("hidden", !isGlm);
-        if (!isGlm) state.currentSubLane = "";
-        subLaneRow.querySelectorAll("[data-sublane]").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.sublane === state.currentSubLane);
-        });
+        const allowedSubLanes = isGlm ? getAllowedSubLanes(state.currentUnit) : [""];
+        const showSubLane = isGlm && allowedSubLanes.length > 1;
+        subLaneRow.classList.toggle("hidden", !showSubLane);
+        if (!showSubLane || !allowedSubLanes.includes(state.currentSubLane)) {
+          state.currentSubLane = "";
+        }
+        if (showSubLane) {
+          subLaneRow.innerHTML = `<span class="sublane-label">Làn số:</span>` + allowedSubLanes.map(sl => {
+            const label = sl ? sl.replace(/^Làn\s+/i, "") : "Chung";
+            const activeCls = sl === state.currentSubLane ? " active" : "";
+            return `<button type="button" class="seg-btn sublane${activeCls}" data-sublane="${escapeHtml(sl)}">${escapeHtml(label)}</button>`;
+          }).join("");
+        } else {
+          subLaneRow.innerHTML = "";
+        }
       }
       const unitLabel = state.currentUnit === "Chung" ? "" : ` • ${state.currentUnit}`;
       const subLaneLabel = (isGlm && state.currentSubLane) ? ` (${state.currentSubLane})` : "";
@@ -3544,7 +3567,12 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
           const nextUnit = it.units[curIdx + 1];
           state.selectedUnitByItem[it.id] = nextUnit;
           if (wasCamHidden) openCamera(it.id, nextUnit, 0);
-          else { restoreLiveCamera(); state.currentUnit = nextUnit; selectStage(0); }
+          else {
+            restoreLiveCamera();
+            state.currentUnit = nextUnit;
+            if (!getAllowedSubLanes(nextUnit).includes(state.currentSubLane)) state.currentSubLane = "";
+            selectStage(0);
+          }
         } else {
           closeCamera();
         }
