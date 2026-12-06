@@ -662,6 +662,27 @@
     }
     .seg-btn.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
     .seg-btn.lane.active { background: var(--text); border-color: var(--text); color: #ffffff; }
+    .sublane-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sublane-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding-right: 2px;
+    }
+    .seg-btn.sublane {
+      padding: 5px 6px;
+      font-size: 11.5px;
+    }
+    .seg-btn.sublane.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
 
     .viewport-wrap {
       position: relative;
@@ -765,6 +786,15 @@
       cursor: pointer;
     }
     .cam-strip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-strip-thumb.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2.5px rgba(243, 111, 33, 0.35);
+      transform: scale(1.04);
+    }
+    .cam-strip-thumb.active .cam-strip-idx {
+      background: var(--primary);
+      color: #ffffff;
+    }
     .cam-strip-idx {
       position: absolute;
       bottom: 1px;
@@ -1147,6 +1177,14 @@
         <button class="seg-btn" data-stage="2" onclick="selectStage(2)">3. Sau làm</button>
       </div>
       <div class="lane-row" id="laneSelector"></div>
+      <div class="sublane-row hidden" id="subLaneSelector">
+        <span class="sublane-label">Làn số:</span>
+        <button type="button" class="seg-btn sublane active" data-sublane="">Chung</button>
+        <button type="button" class="seg-btn sublane" data-sublane="Làn 1">1</button>
+        <button type="button" class="seg-btn sublane" data-sublane="Làn 2">2</button>
+        <button type="button" class="seg-btn sublane" data-sublane="Làn 3">3</button>
+        <button type="button" class="seg-btn sublane" data-sublane="Làn 4">4</button>
+      </div>
     </div>
 
     <div class="viewport-wrap">
@@ -1867,6 +1905,7 @@
       currentItem: null,
       currentStage: 0,
       currentUnit: "Làn Vào",
+      currentSubLane: "",
       currentPhotoIdx: 0,
       facingMode: "environment",
       stream: null,
@@ -2807,6 +2846,7 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
       state.currentItem = item;
       state.currentUnit = (unit && item.units.includes(unit)) ? unit : item.units[0];
       state.currentStage = stageIdx;
+      state.currentSubLane = "";
 
       const laneRow = document.getElementById("laneSelector");
       if (item.units.length > 1) {
@@ -2834,6 +2874,13 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
       syncCameraUI();
     });
 
+    document.getElementById("subLaneSelector").addEventListener("click", e => {
+      const btn = e.target.closest("[data-sublane]");
+      if (!btn || !state.currentItem) return;
+      state.currentSubLane = btn.dataset.sublane;
+      syncCameraUI();
+    });
+
     function closeCamera() {
       stopCamera();
       releaseWakeLock();
@@ -2848,8 +2895,18 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
 
     function syncCameraUI() {
       const it = state.currentItem;
+      const isGlm = it.group === "Giá long môn";
+      const subLaneRow = document.getElementById("subLaneSelector");
+      if (subLaneRow) {
+        subLaneRow.classList.toggle("hidden", !isGlm);
+        if (!isGlm) state.currentSubLane = "";
+        subLaneRow.querySelectorAll("[data-sublane]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.sublane === state.currentSubLane);
+        });
+      }
       const unitLabel = state.currentUnit === "Chung" ? "" : ` • ${state.currentUnit}`;
-      document.getElementById("camSubHeader").textContent = `${state.station} • ${it.group}${unitLabel}`;
+      const subLaneLabel = (isGlm && state.currentSubLane) ? ` (${state.currentSubLane})` : "";
+      document.getElementById("camSubHeader").textContent = `${state.station} • ${it.group}${unitLabel}${subLaneLabel}`;
       document.getElementById("camItemTitle").textContent = `${it.id} - ${it.name}`;
 
       document.querySelectorAll("#stageSelector .seg-btn").forEach(btn => {
@@ -2888,7 +2945,10 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
         stripEl.innerHTML = "";
       }
 
-      const btnUnit = state.currentUnit === "Chung" ? "" : ` (${state.currentUnit})`;
+      const subLanePart = (isGlm && state.currentSubLane) ? ` - ${state.currentSubLane}` : "";
+      const btnUnit = state.currentUnit === "Chung"
+        ? (subLanePart ? ` (${state.currentSubLane})` : "")
+        : ` (${state.currentUnit}${subLanePart})`;
       const nextNumLabel = curStageList.length > 0 ? ` (ẢNH #${curStageList.length + 1})` : "";
       document.getElementById("shutterLabel").textContent = `CHỤP: ${STAGES[state.currentStage].tag}${btnUnit}${nextNumLabel}`;
       updateWatermarkPreview();
@@ -2915,7 +2975,7 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
         let stream;
         try {
           stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1600 }, height: { ideal: 1200 } },
+            video: { facingMode: { ideal: state.facingMode }, width: { ideal: 2560 }, height: { ideal: 1920 } },
             audio: false
           });
         } catch (firstErr) {
@@ -3041,7 +3101,10 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
       const it = state.currentItem;
       const stg = STAGES[state.currentStage];
       const note = document.getElementById("extraNoteInput").value.trim();
-      const unitPart = state.currentUnit === "Chung" ? "" : ` • ${state.currentUnit}`;
+      const subLanePart = (it.group === "Giá long môn" && state.currentSubLane) ? ` - ${state.currentSubLane}` : "";
+      const unitPart = state.currentUnit === "Chung"
+        ? (subLanePart ? ` • ${state.currentSubLane}` : "")
+        : ` • ${state.currentUnit}${subLanePart}`;
       return {
         line1: `${state.station} • ${it.group}${unitPart}`,
         itemTitle: `${it.id} - ${it.name} `,
@@ -3159,7 +3222,7 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
 
       const rawW = video.videoWidth;
       const rawH = video.videoHeight;
-      const MAX_DIM = 1600;
+      const MAX_DIM = 2200;
       const scale = Math.max(rawW, rawH) > MAX_DIM ? (MAX_DIM / Math.max(rawW, rawH)) : 1;
       const w = Math.round(rawW * scale);
       const h = Math.round(rawH * scale);
@@ -3284,7 +3347,8 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
       const existingList = getStagePhotos(it.id, state.currentUnit, state.currentStage);
       const photoSeq = existingList.length + 1;
       const photoId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      const unitSlug = state.currentUnit === "Chung" ? "" : `_${slugify(state.currentUnit)}`;
+      const subLaneSlug = (it.group === "Giá long môn" && state.currentSubLane) ? `_${slugify(state.currentSubLane)}` : "";
+      const unitSlug = state.currentUnit === "Chung" ? subLaneSlug : `_${slugify(state.currentUnit)}${subLaneSlug}`;
       const seqSlug = photoSeq > 1 ? `_Anh${photoSeq}` : "";
       const fileName = `${slugify(state.station)}_${slugify(it.id)}${unitSlug}_${stg.slug}${seqSlug}_${formatNow().file}.jpg`;
 
@@ -3306,7 +3370,7 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
         setResultImageFromBlob(blob);
         updateNextStageButton(it, state.currentUnit, state.currentStage);
         toggleModal("resultModal", true);
-      }, "image/jpeg", 0.82);
+      }, "image/jpeg", 0.90);
     }
 
     function saveRecordThumbnail(sourceCanvas, fileName = "", photoId = "") {
