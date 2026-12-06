@@ -8,7 +8,6 @@
     :root {
       --bg: #f5f7fa;
       --surface: #ffffff;
-      --surface-2: #eef2f6;
       --surface-3: #f8fafc;
       --primary: #f36f21;
       --primary-dark: #d95a10;
@@ -765,7 +764,6 @@
       flex-shrink: 0;
       cursor: pointer;
     }
-    .cam-strip-thumb.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
     .cam-strip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cam-strip-idx {
       position: absolute;
@@ -1820,34 +1818,25 @@
       messagingSenderId: "513612266123",
       appId: "1:513612266123:web:52f193539de778598d328e"
     };
-
-    const PRESET_STATIONS = [
-      "Trạm Tiến Châu - Văn Hóa",
-      "Trạm QL12A",
-      "Trạm Cự Nẫm",
-      "Trạm Việt Trung",
-      "Trạm Nhật Lệ 2",
-      "Trạm QL9B"
-    ];
     const VALID_CYCLES = ["month", "quarter", "other"];
     const VALID_GROUPS = ["Giá long môn", "Đảo thu phí", "Cabin thu phí", "Nhà điều hành", "Cáp & Chống sét", "Dự phòng (II)"];
 
     function sanitizeStationName(raw) {
       if (raw == null) return "";
       const cleaned = String(raw)
-        .replace(/[ -]/g, "")
+        .replace(/[\x00-\x1f\x7f]/g, "")
         .replace(/^['"`\s]+|['"`\s]+$/g, "")
         .replace(/\s+/g, " ")
         .trim();
       // Chặn chuỗi chỉ toàn dấu câu/ký tự đặc biệt như "'", ".", "-"
-      if (!cleaned || !/[a-zA-Z0-9À-ỹ]/.test(cleaned)) return "";
+      if (!cleaned || !/[a-zA-Z0-9\u00C0-\u1EF9]/.test(cleaned)) return "";
       return cleaned;
     }
 
     function sanitizeTextInput(raw, maxLen = 140) {
       if (raw == null) return "";
       return String(raw)
-        .replace(/[ -]/g, "")
+        .replace(/[\x00-\x1f\x7f]/g, "")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, maxLen);
@@ -3120,7 +3109,7 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
     function slugify(str) {
       return String(str || "")
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .replace(/đ/g, "d").replace(/Đ/g, "D")
         .replace(/[^a-zA-Z0-9._-]+/g, "_")
         .replace(/^_+|_+$/g, "");
@@ -3513,7 +3502,7 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
       if (!VALID_CYCLES.includes(cycle)) {
         return showToast("Vui lòng chọn Kỳ bảo dưỡng hợp lệ.", "warning");
       }
-      if (!name || !/[a-zA-Z0-9À-ỹ]/.test(name)) {
+      if (!name || !/[a-zA-Z0-9\u00C0-\u1EF9]/.test(name)) {
         const nameEl = document.getElementById("newItemName");
         nameEl.classList.add("field-invalid");
         nameEl.focus();
