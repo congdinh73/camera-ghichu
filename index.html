@@ -191,6 +191,23 @@
       text-transform: uppercase;
     }
     .start-submit-btn:active { transform: scale(0.985); }
+    .start-submit-btn:disabled,
+    .start-submit-btn.disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .field-invalid {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22) !important;
+      animation: fieldShake 0.28s ease;
+    }
+    @keyframes fieldShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
     #startFirebaseStatus { font-size: 11.5px; color: var(--success-dark); font-weight: 600; }
 
     /* Header */
@@ -1049,7 +1066,7 @@
       </div>
     </div>
 
-    <button type="button" class="start-submit-btn" onclick="enterWorkView()">
+    <button type="button" id="startSubmitBtn" class="start-submit-btn" onclick="enterWorkView()">
       <span>BẮT ĐẦU LÀM VIỆC</span>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
     </button>
@@ -1804,10 +1821,52 @@
       appId: "1:513612266123:web:52f193539de778598d328e"
     };
 
+    const PRESET_STATIONS = [
+      "Trạm Tiến Châu - Văn Hóa",
+      "Trạm QL12A",
+      "Trạm Cự Nẫm",
+      "Trạm Việt Trung",
+      "Trạm Nhật Lệ 2",
+      "Trạm QL9B"
+    ];
+    const VALID_CYCLES = ["month", "quarter", "other"];
+    const VALID_GROUPS = ["Giá long môn", "Đảo thu phí", "Cabin thu phí", "Nhà điều hành", "Cáp & Chống sét", "Dự phòng (II)"];
+
+    function sanitizeStationName(raw) {
+      if (raw == null) return "";
+      const cleaned = String(raw)
+        .replace(/[ -]/g, "")
+        .replace(/^['"`\s]+|['"`\s]+$/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      // Chặn chuỗi chỉ toàn dấu câu/ký tự đặc biệt như "'", ".", "-"
+      if (!cleaned || !/[a-zA-Z0-9À-ỹ]/.test(cleaned)) return "";
+      return cleaned;
+    }
+
+    function sanitizeTextInput(raw, maxLen = 140) {
+      if (raw == null) return "";
+      return String(raw)
+        .replace(/[ -]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, maxLen);
+    }
+
+    function getInitialStation() {
+      const saved = sanitizeStationName(localStorage.getItem("etc_station_v5"));
+      return saved || "Trạm QL12A";
+    }
+
+    function getInitialCycle() {
+      const saved = String(localStorage.getItem("etc_cycle_mode_v1") || "").trim();
+      return VALID_CYCLES.includes(saved) ? saved : "month";
+    }
+
     let state = {
-      station: localStorage.getItem("etc_station_v5") || "Trạm QL12A",
-      cycleMode: localStorage.getItem("etc_cycle_mode_v1") || "month",
-      roleMode: localStorage.getItem("etc_role_mode_v1") || "worker",
+      station: getInitialStation(),
+      cycleMode: getInitialCycle(),
+      roleMode: localStorage.getItem("etc_role_mode_v1") === "viewer" ? "viewer" : "worker",
       stationPins: Object.assign({}, DEFAULT_STATION_PINS, JSON.parse(localStorage.getItem("etc_station_pins_v1") || "{}")),
       items: loadMergedItems(),
       records: {},
@@ -2058,8 +2117,18 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
     }
 
     function enterViewerModeFromModal() {
-      state.station = document.getElementById("viewerStationSelect").value;
-      state.cycleMode = document.getElementById("viewerCycleSelect").value;
+      const cleanStation = sanitizeStationName(document.getElementById("viewerStationSelect").value);
+      const rawCycle = String(document.getElementById("viewerCycleSelect").value || "").trim();
+      if (!cleanStation) {
+        showToast("Vui lòng chọn Trạm thu phí hợp lệ để giám sát.", "warning");
+        return;
+      }
+      if (!VALID_CYCLES.includes(rawCycle)) {
+        showToast("Vui lòng chọn Kỳ bảo dưỡng hợp lệ.", "warning");
+        return;
+      }
+      state.station = cleanStation;
+      state.cycleMode = rawCycle;
       selectStartRole("viewer");
       toggleModal("viewerModal", false);
       launchListView(true);
@@ -2079,8 +2148,14 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
     }
 
     function saveState() {
-      localStorage.setItem("etc_station_v5", state.station);
-      localStorage.setItem("etc_cycle_mode_v1", state.cycleMode);
+      const validStation = sanitizeStationName(state.station);
+      if (validStation) {
+        state.station = validStation;
+        localStorage.setItem("etc_station_v5", validStation);
+      }
+      const validCycle = VALID_CYCLES.includes(state.cycleMode) ? state.cycleMode : "month";
+      state.cycleMode = validCycle;
+      localStorage.setItem("etc_cycle_mode_v1", validCycle);
       localStorage.setItem("etc_items_v5", JSON.stringify(state.items));
       try { localStorage.setItem(getLocalRecordsStorageKey(), JSON.stringify(state.records)); } catch (e) {}
     }
@@ -2177,6 +2252,34 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
 
     function getCycleItems() { return state.items.filter(it => it.cycle === state.cycleMode); }
 
+    function validateStartForm(highlight = false) {
+      const cleanStation = sanitizeStationName(state.station);
+      const isStationOk = Boolean(cleanStation);
+      const isCycleOk = VALID_CYCLES.includes(state.cycleMode);
+      const isValid = isStationOk && isCycleOk;
+
+      const submitBtn = document.getElementById("startSubmitBtn");
+      if (submitBtn) {
+        submitBtn.disabled = !isValid;
+        submitBtn.classList.toggle("disabled", !isValid);
+      }
+
+      if (highlight) {
+        const gridEl = document.getElementById("stationGrid");
+        const inputEl = document.getElementById("customStationInput");
+        const cycleEl = document.querySelector(".cycle-grid");
+        [gridEl, inputEl, cycleEl].forEach(el => el && el.classList.remove("field-invalid"));
+        if (!isStationOk) {
+          if (gridEl) gridEl.classList.add("field-invalid");
+          if (inputEl) inputEl.classList.add("field-invalid");
+        }
+        if (!isCycleOk && cycleEl) {
+          cycleEl.classList.add("field-invalid");
+        }
+      }
+      return { isValid, isStationOk, isCycleOk, cleanStation };
+    }
+
     function initStartView() {
       const counts = { month: 0, quarter: 0, other: 0 };
       state.items.forEach(it => { if (counts[it.cycle] !== undefined) counts[it.cycle]++; });
@@ -2184,9 +2287,14 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
       document.getElementById("quarterCountHint").textContent = `${counts.quarter} mục (4 lần/năm)`;
       document.getElementById("otherCountHint").textContent = `${counts.other} mục (2T/6T/Năm)`;
 
+      // Ép sạch state.station (không bao giờ giữ dấu ' hoặc chuỗi rác từ localStorage cũ)
+      state.station = sanitizeStationName(state.station);
+      if (!VALID_CYCLES.includes(state.cycleMode)) state.cycleMode = "month";
+
       let matchedPreset = false;
       document.querySelectorAll("#stationGrid .station-opt").forEach(btn => {
-        const isMatch = btn.dataset.station === state.station;
+        const btnStation = sanitizeStationName(btn.dataset.station);
+        const isMatch = Boolean(state.station) && btnStation === state.station;
         btn.classList.toggle("active", isMatch);
         if (isMatch) matchedPreset = true;
       });
@@ -2196,38 +2304,69 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
       document.getElementById("cycleOptQuarter").classList.toggle("active", state.cycleMode === "quarter");
       document.getElementById("cycleOptOther").classList.toggle("active", state.cycleMode === "other");
       selectStartRole(state.roleMode || "worker");
+      validateStartForm(false);
     }
 
     function selectStartStation(btn) {
-      state.station = btn.dataset.station;
+      const picked = sanitizeStationName(btn && btn.dataset ? btn.dataset.station : "");
+      if (!picked) {
+        showToast("Tên trạm không hợp lệ.", "error");
+        return;
+      }
+      state.station = picked;
       document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById("customStationInput").value = "";
+      const inputEl = document.getElementById("customStationInput");
+      inputEl.value = "";
+      inputEl.classList.remove("field-invalid");
+      document.getElementById("stationGrid").classList.remove("field-invalid");
       saveState();
+      validateStartForm(false);
       attachStationRealtimeListeners();
     }
 
     let customStationTimer = null;
     function onCustomStationInput(val) {
-      const trimmed = val.trim();
-      if (!trimmed) return;
-      state.station = trimmed;
+      const cleaned = sanitizeStationName(val);
       document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
+      if (!cleaned) {
+        // Nếu người dùng xóa trắng ô nhập hoặc chỉ gõ ký tự rác như "'" -> khóa trạm (không để dính rác)
+        state.station = "";
+        validateStartForm(false);
+        return;
+      }
+      state.station = cleaned;
+      document.getElementById("customStationInput").classList.remove("field-invalid");
+      document.getElementById("stationGrid").classList.remove("field-invalid");
       saveState();
+      validateStartForm(false);
       clearTimeout(customStationTimer);
       customStationTimer = setTimeout(() => attachStationRealtimeListeners(), 250);
     }
 
     function selectStartCycle(mode) {
+      if (!VALID_CYCLES.includes(mode)) {
+        showToast("Kỳ bảo dưỡng không hợp lệ.", "error");
+        return;
+      }
       state.cycleMode = mode;
       document.getElementById("cycleOptMonth").classList.toggle("active", mode === "month");
       document.getElementById("cycleOptQuarter").classList.toggle("active", mode === "quarter");
       document.getElementById("cycleOptOther").classList.toggle("active", mode === "other");
+      const cycleEl = document.querySelector(".cycle-grid");
+      if (cycleEl) cycleEl.classList.remove("field-invalid");
       saveState();
+      validateStartForm(false);
       attachStationRealtimeListeners();
     }
 
     function launchListView(isViewer) {
+      const check = validateStartForm(true);
+      if (!check.isValid) {
+        showToast(!check.isStationOk ? "Bắt buộc chọn hoặc nhập tên Trạm thu phí hợp lệ!" : "Bắt buộc chọn Kỳ bảo trì, bảo dưỡng!", "warning");
+        return;
+      }
+      state.station = check.cleanStation;
       state.activeGroup = "Tất cả";
       saveState();
       attachStationRealtimeListeners();
@@ -2240,8 +2379,14 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
     }
 
     function enterWorkView() {
-      if (!state.station || !state.station.trim()) {
-        showToast("Vui lòng chọn hoặc nhập tên trạm thu phí.", "warning");
+      const check = validateStartForm(true);
+      if (!check.isStationOk) {
+        showToast("Vui lòng chọn trạm hoặc nhập tên trạm thu phí hợp lệ (không để trống/ký tự đặc biệt).", "warning", 3200);
+        document.getElementById("customStationInput").focus();
+        return;
+      }
+      if (!check.isCycleOk) {
+        showToast("Vui lòng chọn kỳ bảo trì, bảo dưỡng bắt buộc.", "warning", 3000);
         return;
       }
       selectStartRole("worker");
@@ -3013,6 +3158,10 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
     }
 
     function capturePhoto() {
+      if (!state.currentItem || !sanitizeStationName(state.station) || !STAGES[state.currentStage]) {
+        showToast("Thiếu thông tin trạm hoặc hạng mục bắt buộc. Vui lòng chọn lại.", "error", 3200);
+        return;
+      }
       const video = document.getElementById("videoEl");
       if (!video || !video.videoWidth) {
         showToast("Chưa có khung hình camera. Hãy kiểm tra quyền truy cập Camera.", "error", 3200);
@@ -3351,12 +3500,34 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
 
     // Add & Reset
     function saveNewItem() {
-      const group = document.getElementById("newItemGroup").value;
-      const cycle = document.getElementById("newItemCycle").value;
-      const splitMode = document.getElementById("newItemSplitMode").value;
-      const code = document.getElementById("newItemCode").value.trim() || `BS.${state.items.length + 1}`;
-      const name = document.getElementById("newItemName").value.trim();
-      if (!name) return showToast("Vui lòng nhập tên thiết bị / hạng mục.", "warning");
+      const group = sanitizeTextInput(document.getElementById("newItemGroup").value, 60);
+      const cycle = String(document.getElementById("newItemCycle").value || "").trim();
+      const splitMode = String(document.getElementById("newItemSplitMode").value || "single").trim();
+      const rawCode = sanitizeTextInput(document.getElementById("newItemCode").value, 30).replace(/[#$\[\]\/]/g, "-");
+      const code = rawCode || `BS.${state.items.length + 1}`;
+      const name = sanitizeTextInput(document.getElementById("newItemName").value, 180);
+
+      if (!VALID_GROUPS.includes(group)) {
+        return showToast("Vui lòng chọn Nhóm thiết bị hợp lệ.", "warning");
+      }
+      if (!VALID_CYCLES.includes(cycle)) {
+        return showToast("Vui lòng chọn Kỳ bảo dưỡng hợp lệ.", "warning");
+      }
+      if (!name || !/[a-zA-Z0-9À-ỹ]/.test(name)) {
+        const nameEl = document.getElementById("newItemName");
+        nameEl.classList.add("field-invalid");
+        nameEl.focus();
+        return showToast("Bắt buộc nhập tên thiết bị / hạng mục hợp lệ.", "warning");
+      }
+      if (state.items.some(it => it.id.toLowerCase() === code.toLowerCase())) {
+        const codeEl = document.getElementById("newItemCode");
+        codeEl.classList.add("field-invalid");
+        codeEl.focus();
+        return showToast(`Mã hạng mục "${code}" đã tồn tại. Vui lòng nhập mã khác.`, "warning");
+      }
+
+      document.getElementById("newItemName").classList.remove("field-invalid");
+      document.getElementById("newItemCode").classList.remove("field-invalid");
       const units = splitMode === "glm_2" ? LANES_GLM_2 : splitMode === "out_2" ? LANES_OUT_2 : SINGLE_UNIT;
       state.items.push({ id: code, group, name, units, cycle });
       saveState();
@@ -3381,12 +3552,21 @@ Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
     }
 
     async function executeResetWithPin() {
-      const pin = (document.getElementById("resetPinInput").value || "").trim();
-      if (pin !== getExpectedPin(state.station)) {
-        alert(`Sai mã PIN của ${state.station}! (Mặc định ban đầu: ${DEFAULT_STATION_PINS[state.station] || "1234"})`);
-        document.getElementById("resetPinInput").focus();
+      const pinInput = document.getElementById("resetPinInput");
+      const pin = (pinInput.value || "").trim();
+      if (!/^\d{4,6}$/.test(pin)) {
+        pinInput.classList.add("field-invalid");
+        showToast("Bắt buộc nhập mã PIN gồm 4–6 chữ số.", "warning");
+        pinInput.focus();
         return;
       }
+      if (pin !== getExpectedPin(state.station)) {
+        pinInput.classList.add("field-invalid");
+        alert(`Sai mã PIN của ${state.station}! (Mặc định ban đầu: ${DEFAULT_STATION_PINS[state.station] || "1234"})`);
+        pinInput.focus();
+        return;
+      }
+      pinInput.classList.remove("field-invalid");
       toggleModal("resetModal", false);
       state.records = {};
       saveState();
