@@ -1661,7 +1661,9 @@
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => reject(tx.error);
         });
-      } catch (e) {}
+      } catch (e) {
+        throw e;
+      }
     }
 
     async function dbGetPhoto(key) {
@@ -1859,8 +1861,8 @@
           let fullPath = `${rootFolder}/${stationFolder}/${baseName}`;
 
           const parts = (p.key || "").split("__");
-          if (parts.length >= 4) {
-            const [, itemId, unit, stageIdxStr] = parts;
+          if (parts.length >= 5) {
+            const [, , itemId, unit, stageIdxStr] = parts;
             const stageIdx = Number(stageIdxStr);
             const item = itemMap.get(itemId);
             const groupFolder = sanitizeFolderSegment(item ? item.group : "Khác");
@@ -2036,7 +2038,7 @@
             <div style="color:var(--danger-dark); font-weight:700; margin-bottom:6px;">Trạng thái: LỖI ĐỒNG BỘ</div>
             <div><b>Mã lỗi:</b> ${escapeHtml(lastSyncError)}</div>
             <div style="margin-top:4px;"><b>Đường dẫn:</b> ${escapeHtml(path)}</div>
-            <div style="margin-top:8px; font-size:11.5px; color:var(--text-muted);">Nếu báo <b>PERMISSION_DENIED</b>: mở Firebase Console &rarr; Realtime Database &rarr; Rules và bật quyền <code>".read": true, ".write": true</code>.</div>
+            <div style="margin-top:8px; font-size:11.5px; color:var(--text-muted);">Không bật quyền đọc/ghi công khai. Hãy kiểm tra Firebase Authentication và cấu hình Realtime Database Rules để chỉ tài khoản được phép mới truy cập dữ liệu.</div>
           `;
         } else {
           diagEl.innerHTML = `
@@ -2083,12 +2085,15 @@
       try {
         updateCloudStatusUI("syncing", "Đang kết nối...");
         if (!firebase.apps.length) firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
-        fbDb = firebase.database();
-        if (firebase.auth) {
-          try { await firebase.auth().signInAnonymously(); } catch (e) {}
+        if (typeof firebase.auth !== "function") {
+          throw new Error("AUTH_SDK_UNAVAILABLE");
         }
+        const auth = firebase.auth();
+        if (!auth.currentUser) await auth.signInAnonymously();
+        if (!auth.currentUser) throw new Error("AUTHENTICATION_FAILED");
+        fbDb = firebase.database();
         state.fbReady = true;
-        updateCloudStatusUI("online", "Live");
+        updateCloudStatusUI("syncing", "Đã xác thực, đang kiểm tra dữ liệu...");
         attachStationRealtimeListeners();
         return true;
       } catch (err) {
@@ -2157,14 +2162,13 @@
     // Hợp nhất an toàn danh sách ảnh từ server + local đang chờ đồng bộ (tránh mất ảnh khi 2 máy chụp song song)
     function mergeRemoteAndPendingLocal(remoteData, localData) {
       const merged = JSON.parse(JSON.stringify(remoteData || {}));
-      const now = Date.now();
       for (const itemId of Object.keys(localData || {})) {
         for (const unit of Object.keys(localData[itemId] || {})) {
           for (const stg of Object.keys(localData[itemId][unit] || {})) {
             const localList = normalizeStagePhotoList(localData[itemId][unit][stg]);
             const remoteList = (merged[itemId] && merged[itemId][unit]) ? normalizeStagePhotoList(merged[itemId][unit][stg]) : [];
             const remoteIds = new Set(remoteList.map(p => p.id));
-            const unsyncedLocal = localList.filter(p => !remoteIds.has(p.id) && p.pendingSync && (now - (p.updatedAt || 0) < 120000));
+            const unsyncedLocal = localList.filter(p => !remoteIds.has(p.id) && p.pendingSync);
             if (unsyncedLocal.length) {
               if (!merged[itemId]) merged[itemId] = {};
               if (!merged[itemId][unit]) merged[itemId][unit] = {};
@@ -2248,6 +2252,9 @@
 
         state.records = mergedData;
         try { localStorage.setItem(getLocalRecordsStorageKey(), nextHash); } catch (e) {}
+        lastSyncError = "";
+        updateCloudStatusUI("online", "Live");
+        syncPendingLocalPhotos();
 
         clearTimeout(fbRenderTimer);
         fbRenderTimer = setTimeout(() => {
@@ -2258,6 +2265,30 @@
         lastSyncError = (err && (err.code || err.message)) || "READ_ERROR";
         updateCloudStatusUI("offline", "Lỗi: " + lastSyncError);
       });
+    }
+
+    let pendingSyncInProgress = false;
+    async function syncPendingLocalPhotos() {
+      if (pendingSyncInProgress || !state.fbReady || !fbDb) return;
+      pendingSyncInProgress = true;
+      try {
+        const pending = [];
+        for (const itemId of Object.keys(state.records || {})) {
+          for (const unit of Object.keys(state.records[itemId] || {})) {
+            for (const stageIdx of Object.keys(state.records[itemId][unit] || {})) {
+              for (const photo of getStagePhotos(itemId, unit, Number(stageIdx))) {
+                if (photo.pendingSync) pending.push({ itemId, unit, stageIdx: Number(stageIdx), photo });
+              }
+            }
+          }
+        }
+        for (const entry of pending) {
+          await syncSinglePhotoMutation(entry.itemId, entry.unit, entry.stageIdx, entry.photo, false);
+          if (!state.fbReady || lastSyncError) break;
+        }
+      } finally {
+        pendingSyncInProgress = false;
+      }
     }
 
     async function syncSinglePhotoMutation(itemId, unit, stageIdx, photoEntry, isDelete = false) {
@@ -3613,10 +3644,20 @@
       state.lastFileName = fileName;
 
       canvas.toBlob(async blob => {
+        if (!blob) {
+          showToast("Trình duyệt không tạo được ảnh JPEG. Vui lòng chụp lại.", "error", 3500);
+          return;
+        }
         state.lastBlob = blob;
         const { entry: savedEntry, list: updatedList, index: newIndex } = saveRecordThumbnail(canvas, fileName, photoId);
         state.currentPhotoIdx = newIndex;
-        await dbPutPhoto(makePhotoKey(it.id, state.currentUnit, state.currentStage, photoId), fileName, blob);
+        let originalStored = false;
+        try {
+          originalStored = await dbPutPhoto(makePhotoKey(it.id, state.currentUnit, state.currentStage, photoId), fileName, blob);
+        } catch (storageError) {
+          console.error("Không lưu được ảnh gốc vào IndexedDB:", storageError);
+          showToast("Ảnh đã ghi nhận nhưng chưa lưu được ảnh gốc vào kho ZIP của máy. Hãy kiểm tra dung lượng/bộ nhớ trình duyệt.", "warning", 5000);
+        }
         syncSinglePhotoMutation(it.id, state.currentUnit, state.currentStage, savedEntry, false);
         syncCameraUI();
         updateSingleCard(it.id);
@@ -3627,7 +3668,9 @@
 
         renderResultPhotoTabs(it.id, state.currentUnit, state.currentStage, newIndex);
         document.getElementById("resultModalTitle").textContent = `Ảnh #${newIndex + 1} (${updatedList.length} ảnh) - Đã đóng dấu`;
-        document.getElementById("resultSaveHint").innerHTML = "Đã lưu vào kho ZIP. Bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần chụp góc khác của cùng hạng mục.";
+        document.getElementById("resultSaveHint").innerHTML = originalStored
+          ? "Đã lưu ảnh gốc vào kho ZIP. Bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần chụp góc khác của cùng hạng mục."
+          : "Ảnh xem trước đã được ghi nhận; ảnh gốc chưa lưu được vào kho ZIP của máy. Bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần chụp lại.";
         document.getElementById("resultFileName").textContent = fileName;
         setResultImageFromBlob(blob);
         updateNextStageButton(it, state.currentUnit, state.currentStage);
