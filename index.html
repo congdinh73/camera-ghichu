@@ -210,6 +210,49 @@
     }
     #startFirebaseStatus { font-size: 11.5px; color: var(--success-dark); font-weight: 600; }
 
+    .help-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #fff7ed;
+      border: 1px solid rgba(243, 111, 33, 0.45);
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .help-pill-btn:active { background: rgba(243, 111, 33, 0.16); }
+    .guide-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 9px 10px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .guide-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .guide-step-body { font-size: 12.5px; color: var(--text-sub); line-height: 1.45; }
+    .guide-step-body strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 13px; }
+
     /* Header */
     .header {
       position: sticky;
@@ -1189,10 +1232,16 @@
             <p class="start-subtitle" id="startRoleSubtitle">Chọn trạm &amp; kỳ bảo dưỡng</p>
           </div>
         </div>
-        <button type="button" class="viewer-switch-btn" onclick="openViewerModal()" title="Dành cho Chỉ huy / Giám sát theo dõi tiến độ">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span>Giám sát</span>
-        </button>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button type="button" class="help-pill-btn" onclick="toggleModal('helpModal', true)" title="Hướng dẫn sử dụng nhanh">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>Hướng dẫn</span>
+          </button>
+          <button type="button" class="viewer-switch-btn" onclick="openViewerModal()" title="Dành cho Chỉ huy / Giám sát theo dõi tiến độ">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Giám sát</span>
+          </button>
+        </div>
       </div>
 
       <div class="start-card">
@@ -1277,10 +1326,15 @@
             <span id="headerCloudLabel">Offline</span>
           </span>
         </div>
-        <button class="stats-pill" onclick="openSummaryModal()" title="Bấm để xem chi tiết các mục đã hoàn thành">
-          Xong: <strong id="doneUnitsCount">0</strong>/<span id="totalUnitsCount">0</span> (<span id="photoCount">0</span> ảnh)
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
+        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+          <button type="button" class="help-pill-btn" style="padding:6px 8px;" onclick="toggleModal('helpModal', true)" title="Hướng dẫn sử dụng nhanh" aria-label="Hướng dẫn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
+          <button class="stats-pill" onclick="openSummaryModal()" title="Bấm để xem chi tiết các mục đã hoàn thành">
+            Xong: <strong id="doneUnitsCount">0</strong>/<span id="totalUnitsCount">0</span> (<span id="photoCount">0</span> ảnh)
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
       </div>
       <div class="search-row">
         <input type="text" id="searchInput" class="search-input" placeholder="Tìm mã hoặc tên..." oninput="renderList()" />
@@ -1608,6 +1662,44 @@
       <div class="btn-row" style="margin-top:12px;">
         <button class="btn-secondary" onclick="toggleModal('diagModal', false)">Đóng</button>
         <button class="btn-primary" onclick="retryCloudSync()">Đồng bộ lại ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK HELP MODAL -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:9px;">
+        <strong style="font-size:15.5px; color:var(--primary-dark);">Hướng dẫn sử dụng nhanh</strong>
+        <button class="btn-icon" style="padding:5px 8px;" onclick="toggleModal('helpModal', false)" aria-label="Đóng">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+        <div class="guide-step">
+          <div class="guide-step-num">1</div>
+          <div class="guide-step-body">
+            <strong>Chọn Trạm &amp; Kỳ bảo dưỡng</strong>
+            Chọn đúng trạm và kỳ (Tháng / Quý / Kỳ khác) rồi bấm <b>Bắt đầu làm việc</b>. Muốn đổi lại, chạm vào tên trạm màu cam ở góc trên cùng.
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-num">2</div>
+          <div class="guide-step-body">
+            <strong>Chụp đủ 3 bước: Trước – Trong – Sau</strong>
+            Chạm vào ô <b>Chạm chụp</b> trên từng thiết bị. Ở nhóm <i>Giá long môn</i>, chọn <b>Làn Vào / Làn Ra</b> và số làn (<b>Chung / 1 / 2 / 3 / 4</b>) ngay phía trên khung camera. Có thể chụp nhiều ảnh cho cùng 1 bước bằng nút <b>+ Chụp thêm</b>.
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-num">3</div>
+          <div class="guide-step-body">
+            <strong>Xem lại, kiểm tra tiến độ &amp; Xuất ZIP</strong>
+            Chạm vào ảnh thu nhỏ để xem lại, vuốt trái/phải hoặc xóa ảnh. Chạm vào ô <b>Xong: .../..</b> trên thanh đầu trang để xem chi tiết mục đã làm. Cuối buổi bấm <b>Xuất ZIP</b> trên chính điện thoại đã chụp để tải toàn bộ ảnh phân theo thư mục.
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn-primary" style="width:100%; padding:10px;" onclick="toggleModal('helpModal', false)">Đã hiểu</button>
       </div>
     </div>
   </div>
@@ -1944,7 +2036,7 @@
       try {
         const photos = await dbGetAllPhotos();
         if (!photos.length) {
-          showToast("Chưa có ảnh gốc nào trong máy này để xuất ZIP.", "warning");
+          showToast("Chưa có ảnh gốc trên máy này. Lưu ý: ảnh gốc được lưu trực tiếp trên điện thoại đã chụp, hãy xuất ZIP tại máy đó.", "warning", 3800);
           return;
         }
 
@@ -2009,7 +2101,7 @@
     // Modal & Scroll Lock Manager
     let savedScrollY = 0;
     function syncBodyScrollLock() {
-      const anyOpen = ["camView", "resultModal", "deletePhotoModal", "summaryModal", "addModal", "pinModal", "viewerModal", "resetModal", "diagModal"].some(
+      const anyOpen = ["camView", "resultModal", "deletePhotoModal", "summaryModal", "addModal", "pinModal", "viewerModal", "resetModal", "diagModal", "helpModal"].some(
         id => !document.getElementById(id).classList.contains("hidden")
       );
       if (anyOpen) {
