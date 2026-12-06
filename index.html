@@ -596,6 +596,19 @@
     }
     .stage-thumbs-grid.single .stage-thumb-item { height: 48px; }
     .stage-thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .stage-thumb-lane {
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 3px;
+      line-height: 1.3;
+      pointer-events: none;
+    }
     .stage-thumb-del {
       position: absolute;
       top: 2px;
@@ -817,13 +830,14 @@
     .cam-stage-strip::-webkit-scrollbar { display: none; }
     .cam-strip-thumb {
       position: relative;
-      width: 48px;
-      height: 36px;
+      width: 52px;
+      height: 38px;
       border-radius: 6px;
       overflow: hidden;
       border: 2px solid var(--border-strong);
       flex-shrink: 0;
       cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
     .cam-strip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cam-strip-thumb.active {
@@ -884,18 +898,66 @@
       touch-action: pan-y;
     }
     .modal-card > * { min-width: 0; max-width: 100%; }
+
+    /* Result Photo Viewer & Swipe Stage */
+    .result-viewer-stage {
+      position: relative;
+      width: 100%;
+      margin: 8px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090d16;
+      border: 1px solid var(--border);
+      touch-action: pan-y;
+      user-select: none;
+    }
     .result-img {
       width: 100%;
       max-height: 42vh;
       max-height: calc(var(--app-vh, 100dvh) * 0.42);
       object-fit: contain;
       background: #090d16;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin: 8px 0;
+      margin: 0;
       display: block;
       -webkit-touch-callout: default;
+      transition: transform 0.16s ease-out, opacity 0.16s ease-out;
+      will-change: transform, opacity;
     }
+    .result-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.68);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+      padding: 0;
+    }
+    .result-nav-btn:active { background: var(--primary); border-color: var(--primary); }
+    .result-nav-btn.prev { left: 8px; }
+    .result-nav-btn.next { right: 8px; }
+    .result-swipe-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      pointer-events: none;
+      z-index: 3;
+    }
+
     .btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 7px; }
     .btn-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
     .btn-row button, .btn-row-3 button {
@@ -1304,7 +1366,7 @@
     </div>
   </div>
 
-  <!-- RESULT / PHOTO VIEWER MODAL -->
+  <!-- RESULT / PHOTO VIEWER MODAL (Hỗ trợ vuốt trái/phải xem nhiều ảnh) -->
   <div id="resultModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
@@ -1315,7 +1377,16 @@
       </div>
       <div class="cam-stage-strip hidden" id="resultPhotoTabs" style="margin-top:8px;"></div>
       <div class="file-name-tag" id="resultFileName" style="margin-top:8px;"></div>
-      <img id="resultImg" class="result-img" alt="Kết quả" />
+      <div class="result-viewer-stage" id="resultViewerStage">
+        <span class="result-swipe-pill hidden" id="resultSwipeCounter">1 / 1</span>
+        <button type="button" class="result-nav-btn prev hidden" id="resultPrevBtn" onclick="stepResultPhoto(-1)" aria-label="Ảnh trước">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <img id="resultImg" class="result-img" alt="Kết quả" />
+        <button type="button" class="result-nav-btn next hidden" id="resultNextBtn" onclick="stepResultPhoto(1)" aria-label="Ảnh sau">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
       <div class="save-hint" id="resultSaveHint">Đã lưu tự động vào kho ZIP. Bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần chụp góc khác của cùng hạng mục.</div>
       <div class="btn-row">
         <button class="btn-primary" id="resultMoreBtn" onclick="captureMoreInSameStage()">
@@ -1337,6 +1408,23 @@
           Trang chính
         </button>
         <button class="btn-secondary" id="nextStageBtn" onclick="goNextStage()">Bước tiếp →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE SINGLE PHOTO CONFIRM MODAL (Thay window.confirm cho iOS PWA/WebView) -->
+  <div id="deletePhotoModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:360px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px; color:var(--danger-dark);">Xác nhận xóa ảnh</strong>
+        <button class="btn-icon" style="padding:5px 8px;" onclick="resolveDeleteConfirm(false)" aria-label="Đóng">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p id="deletePhotoConfirmText" style="font-size:13px; color:var(--text-sub); margin:10px 0 12px; line-height:1.45;"></p>
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="resolveDeleteConfirm(false)">Huỷ</button>
+        <button type="button" class="btn-danger" onclick="resolveDeleteConfirm(true)">Xóa ảnh</button>
       </div>
     </div>
   </div>
@@ -1653,17 +1741,13 @@
     }
 
     async function dbPutPhoto(key, fileName, blob) {
-      try {
-        const db = await openPhotoDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readwrite");
-          tx.objectStore(STORE_NAME).put({ key, fileName, blob, createdAt: Date.now() });
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (e) {
-        throw e;
-      }
+      const db = await openPhotoDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put({ key, fileName, blob, createdAt: Date.now() });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
     }
 
     async function dbGetPhoto(key) {
@@ -1907,7 +1991,7 @@
     // Modal & Scroll Lock Manager
     let savedScrollY = 0;
     function syncBodyScrollLock() {
-      const anyOpen = ["camView", "resultModal", "summaryModal", "addModal", "pinModal", "viewerModal", "resetModal", "diagModal"].some(
+      const anyOpen = ["camView", "resultModal", "deletePhotoModal", "summaryModal", "addModal", "pinModal", "viewerModal", "resetModal", "diagModal"].some(
         id => !document.getElementById(id).classList.contains("hidden")
       );
       if (anyOpen) {
@@ -1930,18 +2014,67 @@
       syncBodyScrollLock();
     }
 
-    function loadMergedItems() {
-      const saved = JSON.parse(localStorage.getItem("etc_items_v5") || "null");
-      if (!saved) return DEFAULT_ITEMS;
-      const defaultMap = new Map(DEFAULT_ITEMS.map(d => [d.id, d]));
-      return saved.map(it => {
-        const def = defaultMap.get(it.id);
-        return {
-          ...it,
-          cycle: it.cycle || (def && def.cycle) || "quarter",
-          freqLabel: it.freqLabel || (def && def.freqLabel) || ""
-        };
+    // Custom Confirm Modal cho thao tác xóa ảnh (tránh lỗi window.confirm trên iOS PWA/WebView)
+    let pendingDeleteConfirmResolver = null;
+    function askDeletePhotoConfirm(message) {
+      if (pendingDeleteConfirmResolver) {
+        pendingDeleteConfirmResolver(false);
+        pendingDeleteConfirmResolver = null;
+      }
+      document.getElementById("deletePhotoConfirmText").textContent = message;
+      toggleModal("deletePhotoModal", true);
+      return new Promise(resolve => {
+        pendingDeleteConfirmResolver = resolve;
       });
+    }
+
+    function resolveDeleteConfirm(confirmed) {
+      toggleModal("deletePhotoModal", false);
+      if (pendingDeleteConfirmResolver) {
+        const resolve = pendingDeleteConfirmResolver;
+        pendingDeleteConfirmResolver = null;
+        resolve(Boolean(confirmed));
+      }
+    }
+
+    // Tách riêng danh mục bổ sung theo từng trạm (fix lỗi dính mục bổ sung giữa các trạm)
+    function getStationCustomItemsStorageKey(stationName) {
+      const stKey = slugify(stationName || "tram_default").toLowerCase();
+      return `etc_custom_items_v1_${stKey}`;
+    }
+
+    function loadStationCustomItems(stationName) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(getStationCustomItemsStorageKey(stationName)) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStationCustomItems(stationName, customItems) {
+      try {
+        localStorage.setItem(getStationCustomItemsStorageKey(stationName), JSON.stringify(customItems || []));
+      } catch (e) {}
+    }
+
+    function loadMergedItems(stationName) {
+      const map = new Map(DEFAULT_ITEMS.map(d => [d.id, { ...d }]));
+      const localCustoms = loadStationCustomItems(stationName);
+      localCustoms.forEach(it => {
+        if (it && it.id && it.name && VALID_GROUPS.includes(it.group) && VALID_CYCLES.includes(it.cycle)) {
+          map.set(it.id, {
+            id: it.id,
+            group: it.group,
+            name: it.name,
+            units: Array.isArray(it.units) && it.units.length ? it.units : SINGLE_UNIT,
+            cycle: it.cycle,
+            freqLabel: it.freqLabel || "",
+            isCustom: true
+          });
+        }
+      });
+      return Array.from(map.values());
     }
 
     const DEFAULT_STATION_PINS = {
@@ -1995,12 +2128,14 @@
       return VALID_CYCLES.includes(saved) ? saved : "month";
     }
 
+    const INITIAL_STATION = getInitialStation();
+
     let state = {
-      station: getInitialStation(),
+      station: INITIAL_STATION,
       cycleMode: getInitialCycle(),
       roleMode: localStorage.getItem("etc_role_mode_v1") === "viewer" ? "viewer" : "worker",
       stationPins: Object.assign({}, DEFAULT_STATION_PINS, JSON.parse(localStorage.getItem("etc_station_pins_v1") || "{}")),
-      items: loadMergedItems(),
+      items: loadMergedItems(INITIAL_STATION),
       records: {},
       selectedUnitByItem: {},
       collapsedGroups: JSON.parse(localStorage.getItem("etc_collapsed_v1") || "{}"),
@@ -2117,6 +2252,7 @@
           time: p.time || "",
           thumb: p.thumb || "",
           fileName: p.fileName || "",
+          subLane: p.subLane || "",
           updatedAt: p.updatedAt || Date.now()
         };
       });
@@ -2159,7 +2295,7 @@
       return out;
     }
 
-    // Hợp nhất an toàn danh sách ảnh từ server + local đang chờ đồng bộ (tránh mất ảnh khi 2 máy chụp song song)
+    // Hợp nhất an toàn danh sách ảnh từ server + local đang chờ đồng bộ
     function mergeRemoteAndPendingLocal(remoteData, localData) {
       const merged = JSON.parse(JSON.stringify(remoteData || {}));
       for (const itemId of Object.keys(localData || {})) {
@@ -2189,26 +2325,37 @@
     }
 
     function mergeCustomItemsFromCloud(remoteCustomObj) {
-      const baseItems = loadMergedItems();
+      const baseItems = loadMergedItems(state.station);
       const map = new Map(baseItems.map(it => [it.id, it]));
+      const syncedCustoms = [];
       if (remoteCustomObj && typeof remoteCustomObj === "object") {
         Object.values(remoteCustomObj).forEach(it => {
           if (it && it.id && it.name && VALID_GROUPS.includes(it.group) && VALID_CYCLES.includes(it.cycle)) {
-            map.set(it.id, {
+            const itemObj = {
               id: it.id,
               group: it.group,
               name: it.name,
               units: Array.isArray(it.units) && it.units.length ? it.units : SINGLE_UNIT,
               cycle: it.cycle,
-              freqLabel: it.freqLabel || ""
-            });
+              freqLabel: it.freqLabel || "",
+              isCustom: true
+            };
+            map.set(it.id, itemObj);
+            syncedCustoms.push(itemObj);
           }
         });
       }
       state.items = Array.from(map.values());
+      if (syncedCustoms.length) {
+        const localCustoms = loadStationCustomItems(state.station);
+        const customMap = new Map(localCustoms.map(c => [c.id, c]));
+        syncedCustoms.forEach(c => customMap.set(c.id, c));
+        saveStationCustomItems(state.station, Array.from(customMap.values()));
+      }
     }
 
     function attachStationRealtimeListeners() {
+      state.items = loadMergedItems(state.station);
       state.records = loadLocalRecordsForCurrentScope();
       if (!state.fbReady || !fbDb) return;
       if (fbRecordsRef) fbRecordsRef.off();
@@ -2224,7 +2371,7 @@
         }
       });
 
-      // Đồng bộ danh mục bổ sung của trạm cho cả máy chụp & máy Giám sát
+      // Đồng bộ danh mục bổ sung riêng của từng trạm
       fbCustomItemsRef = fbDb.ref(`etc_stations/${getStationKey()}/custom_items`);
       fbCustomItemsRef.on("value", snap => {
         mergeCustomItemsFromCloud(snap.val());
@@ -2309,9 +2456,9 @@
             time: photoEntry.time || "",
             thumb: photoEntry.thumb || "",
             fileName: photoEntry.fileName || "",
+            subLane: photoEntry.subLane || "",
             updatedAt: photoEntry.updatedAt || Date.now()
           });
-          // Gỡ cờ pendingSync ở local sau khi server xác nhận ghi thành công
           const list = getStagePhotos(itemId, unit, stageIdx);
           const idx = list.findIndex(p => p.id === photoEntry.id);
           if (idx >= 0) {
@@ -2447,7 +2594,13 @@
       const validCycle = VALID_CYCLES.includes(state.cycleMode) ? state.cycleMode : "month";
       state.cycleMode = validCycle;
       localStorage.setItem("etc_cycle_mode_v1", validCycle);
-      localStorage.setItem("etc_items_v5", JSON.stringify(state.items));
+
+      if (validStation) {
+        const defaultIds = new Set(DEFAULT_ITEMS.map(d => d.id));
+        const customOnly = state.items.filter(it => !defaultIds.has(it.id) || it.isCustom);
+        saveStationCustomItems(validStation, customOnly);
+      }
+
       try { localStorage.setItem(getLocalRecordsStorageKey(), JSON.stringify(state.records)); } catch (e) {}
     }
 
@@ -2466,6 +2619,7 @@
           time: p.time || "",
           thumb: p.thumb || "",
           fileName: p.fileName || "",
+          subLane: p.subLane || "",
           updatedAt: p.updatedAt || 0,
           pendingSync: !!p.pendingSync
         }))
@@ -2487,8 +2641,12 @@
       const targetIdx = (typeof photoIdx === "number" && photoIdx >= 0 && photoIdx < list.length) ? photoIdx : (list.length - 1);
       const target = list[targetIdx];
       const stgLabel = STAGES[stageIdx] ? STAGES[stageIdx].label : "";
-      const unitLabel = unit === "Chung" ? "" : ` (${unit})`;
-      if (!skipConfirm && !confirm(`Xóa ảnh #${targetIdx + 1} của mục ${itemId}${unitLabel} - ${stgLabel}?`)) return false;
+      const subLaneText = target.subLane ? ` - ${target.subLane}` : "";
+      const unitLabel = unit === "Chung" ? (subLaneText ? ` (${target.subLane})` : "") : ` (${unit}${subLaneText})`;
+      if (!skipConfirm) {
+        const ok = await askDeletePhotoConfirm(`Xóa ảnh #${targetIdx + 1} của mục ${itemId}${unitLabel} - ${stgLabel}?`);
+        if (!ok) return false;
+      }
 
       const nextList = list.filter((_, idx) => idx !== targetIdx);
       if (!state.records[itemId]) state.records[itemId] = {};
@@ -2580,13 +2738,16 @@
     }
 
     function initStartView() {
+      state.station = sanitizeStationName(state.station);
+      if (state.station) {
+        state.items = loadMergedItems(state.station);
+      }
       const counts = { month: 0, quarter: 0, other: 0 };
       state.items.forEach(it => { if (counts[it.cycle] !== undefined) counts[it.cycle]++; });
       document.getElementById("monthCountHint").textContent = `${counts.month} mục (12 lần/năm)`;
       document.getElementById("quarterCountHint").textContent = `${counts.quarter} mục (4 lần/năm)`;
       document.getElementById("otherCountHint").textContent = `${counts.other} mục (2T/6T/Năm)`;
 
-      state.station = sanitizeStationName(state.station);
       if (!VALID_CYCLES.includes(state.cycleMode)) state.cycleMode = "month";
 
       let matchedPreset = false;
@@ -2605,13 +2766,17 @@
       validateStartForm(false);
     }
 
+    let customStationTimer = null;
+
     function selectStartStation(btn) {
+      clearTimeout(customStationTimer);
       const picked = sanitizeStationName(btn && btn.dataset ? btn.dataset.station : "");
       if (!picked) {
         showToast("Tên trạm không hợp lệ.", "error");
         return;
       }
       state.station = picked;
+      state.items = loadMergedItems(picked);
       document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const inputEl = document.getElementById("customStationInput");
@@ -2619,12 +2784,12 @@
       inputEl.classList.remove("field-invalid");
       document.getElementById("stationGrid").classList.remove("field-invalid");
       saveState();
-      validateStartForm(false);
+      initStartView();
       attachStationRealtimeListeners();
     }
 
-    let customStationTimer = null;
     function onCustomStationInput(val) {
+      clearTimeout(customStationTimer);
       const cleaned = sanitizeStationName(val);
       document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
       if (!cleaned) {
@@ -2633,15 +2798,19 @@
         return;
       }
       state.station = cleaned;
+      state.items = loadMergedItems(cleaned);
       document.getElementById("customStationInput").classList.remove("field-invalid");
       document.getElementById("stationGrid").classList.remove("field-invalid");
       saveState();
       validateStartForm(false);
-      clearTimeout(customStationTimer);
-      customStationTimer = setTimeout(() => attachStationRealtimeListeners(), 250);
+      customStationTimer = setTimeout(() => {
+        initStartView();
+        attachStationRealtimeListeners();
+      }, 250);
     }
 
     function selectStartCycle(mode) {
+      clearTimeout(customStationTimer);
       if (!VALID_CYCLES.includes(mode)) {
         showToast("Kỳ bảo dưỡng không hợp lệ.", "error");
         return;
@@ -2658,12 +2827,14 @@
     }
 
     function launchListView(isViewer) {
+      clearTimeout(customStationTimer);
       const check = validateStartForm(true);
       if (!check.isValid) {
         showToast(!check.isStationOk ? "Bắt buộc chọn hoặc nhập tên Trạm thu phí hợp lệ!" : "Bắt buộc chọn Kỳ bảo trì, bảo dưỡng!", "warning");
         return;
       }
       state.station = check.cleanStation;
+      state.items = loadMergedItems(check.cleanStation);
       state.activeGroup = "Tất cả";
       state.userToggledGroups = {};
       saveState();
@@ -2693,6 +2864,7 @@
     }
 
     function backToStartView() {
+      clearTimeout(customStationTimer);
       document.getElementById("listView").classList.add("hidden");
       document.getElementById("startView").classList.remove("hidden");
       initStartView();
@@ -2857,8 +3029,9 @@
                     ${hasPhotos ? `
                       <div class="stage-thumbs-grid ${photos.length === 1 ? "single" : ""}">
                         ${photos.map((p, pIdx) => `
-                          <div class="stage-thumb-item" data-action="preview-photo" data-id="${eId}" data-unit="${eUnit}" data-stage="${s}" data-idx="${pIdx}" title="Xem ảnh #${pIdx + 1}">
+                          <div class="stage-thumb-item" data-action="preview-photo" data-id="${eId}" data-unit="${eUnit}" data-stage="${s}" data-idx="${pIdx}" title="Xem ảnh #${pIdx + 1}${p.subLane ? ` (${escapeHtml(p.subLane)})` : ""}">
                             <img src="${p.thumb || ""}" alt="ảnh ${pIdx + 1}" />
+                            ${p.subLane ? `<span class="stage-thumb-lane">${escapeHtml(p.subLane.replace(/^Làn\s+/i, "L"))}</span>` : ""}
                             ${!isViewer ? `
                               <button class="stage-thumb-del" data-action="delete-photo" data-id="${eId}" data-unit="${eUnit}" data-stage="${s}" data-idx="${pIdx}" title="Xóa ảnh #${pIdx + 1}" aria-label="Xóa ảnh">
                                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -2937,7 +3110,6 @@
             });
           });
           const grpAllDone = grpTotalUnits > 0 && grpDoneUnits === grpTotalUnits;
-          // Nhóm chưa hoàn thành mặc định luôn mở khi vào trang, chỉ thu gọn nếu người dùng tự bấm trong phiên hiện tại hoặc nhóm đã xong 100%
           const isCollapsed = state.userToggledGroups[gName]
             ? !!state.collapsedGroups[gName]
             : grpAllDone;
@@ -3222,9 +3394,9 @@
         viewBtn.classList.remove("hidden");
         stripEl.classList.remove("hidden");
         stripEl.innerHTML = curStageList.map((p, idx) => `
-          <div class="cam-strip-thumb" data-strip-idx="${idx}" title="Xem ảnh #${idx + 1}">
+          <div class="cam-strip-thumb" data-strip-idx="${idx}" title="Xem ảnh #${idx + 1}${p.subLane ? ` (${escapeHtml(p.subLane)})` : ""}">
             <img src="${p.thumb || ""}" alt="ảnh ${idx + 1}" />
-            <span class="cam-strip-idx">#${idx + 1}</span>
+            <span class="cam-strip-idx">#${idx + 1}${p.subLane ? `·${escapeHtml(p.subLane.replace(/^Làn\s+/i, "L"))}` : ""}</span>
           </div>
         `).join("");
       } else {
@@ -3485,16 +3657,29 @@
     }
 
     let previewObjectUrl = null;
-    function setResultImageFromBlob(blob, fallbackUrl = "") {
+    function setResultImageFromBlob(blob, fallbackUrl = "", animDir = 0) {
       if (previewObjectUrl) {
         URL.revokeObjectURL(previewObjectUrl);
         previewObjectUrl = null;
       }
+      const imgEl = document.getElementById("resultImg");
+      if (animDir !== 0 && imgEl) {
+        imgEl.style.transition = "none";
+        imgEl.style.opacity = "0.35";
+        imgEl.style.transform = `translateX(${animDir > 0 ? 22 : -22}px)`;
+      }
       if (blob) {
         previewObjectUrl = URL.createObjectURL(blob);
-        document.getElementById("resultImg").src = previewObjectUrl;
+        imgEl.src = previewObjectUrl;
       } else {
-        document.getElementById("resultImg").src = fallbackUrl;
+        imgEl.src = fallbackUrl;
+      }
+      if (animDir !== 0 && imgEl) {
+        requestAnimationFrame(() => {
+          imgEl.style.transition = "transform 0.16s ease-out, opacity 0.16s ease-out";
+          imgEl.style.opacity = "1";
+          imgEl.style.transform = "translateX(0)";
+        });
       }
     }
 
@@ -3636,7 +3821,8 @@
       const existingList = getStagePhotos(it.id, state.currentUnit, state.currentStage);
       const photoSeq = existingList.length + 1;
       const photoId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      const subLaneSlug = (it.group === "Giá long môn" && state.currentSubLane) ? `_${slugify(state.currentSubLane)}` : "";
+      const activeSubLane = (it.group === "Giá long môn" && state.currentSubLane) ? state.currentSubLane : "";
+      const subLaneSlug = activeSubLane ? `_${slugify(activeSubLane)}` : "";
       const unitSlug = state.currentUnit === "Chung" ? subLaneSlug : `_${slugify(state.currentUnit)}${subLaneSlug}`;
       const seqSlug = photoSeq > 1 ? `_Anh${photoSeq}` : "";
       const fileName = `${slugify(state.station)}_${slugify(it.id)}${unitSlug}_${stg.slug}${seqSlug}_${formatNow().file}.jpg`;
@@ -3649,7 +3835,7 @@
           return;
         }
         state.lastBlob = blob;
-        const { entry: savedEntry, list: updatedList, index: newIndex } = saveRecordThumbnail(canvas, fileName, photoId);
+        const { entry: savedEntry, list: updatedList, index: newIndex } = saveRecordThumbnail(canvas, fileName, photoId, activeSubLane);
         state.currentPhotoIdx = newIndex;
         let originalStored = false;
         try {
@@ -3666,10 +3852,12 @@
         document.getElementById("resultMoreBtn").classList.toggle("hidden", isViewer);
         document.getElementById("resultDelBtn").classList.toggle("hidden", isViewer);
 
+        updateResultNavigationUI(updatedList, newIndex);
         renderResultPhotoTabs(it.id, state.currentUnit, state.currentStage, newIndex);
-        document.getElementById("resultModalTitle").textContent = `Ảnh #${newIndex + 1} (${updatedList.length} ảnh) - Đã đóng dấu`;
+        const subLaneBadge = activeSubLane ? ` (${activeSubLane})` : "";
+        document.getElementById("resultModalTitle").textContent = `Ảnh #${newIndex + 1} (${updatedList.length} ảnh)${subLaneBadge} - Đã đóng dấu`;
         document.getElementById("resultSaveHint").innerHTML = originalStored
-          ? "Đã lưu ảnh gốc vào kho ZIP. Bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần chụp góc khác của cùng hạng mục."
+          ? "Đã lưu ảnh gốc vào kho ZIP. Vuốt trái/phải trên ảnh để xem các ảnh cùng mục hoặc bấm <b>+ Chụp thêm ảnh mục này</b>."
           : "Ảnh xem trước đã được ghi nhận; ảnh gốc chưa lưu được vào kho ZIP của máy. Bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần chụp lại.";
         document.getElementById("resultFileName").textContent = fileName;
         setResultImageFromBlob(blob);
@@ -3678,7 +3866,7 @@
       }, "image/jpeg", 0.90);
     }
 
-    function saveRecordThumbnail(sourceCanvas, fileName = "", photoId = "") {
+    function saveRecordThumbnail(sourceCanvas, fileName = "", photoId = "", subLane = "") {
       const thumbCanvas = document.createElement("canvas");
       thumbCanvas.width = 160;
       thumbCanvas.height = 120;
@@ -3696,6 +3884,7 @@
         time: formatNow().display,
         thumb: thumbUrl,
         fileName,
+        subLane: subLane || "",
         updatedAt: Date.now(),
         pendingSync: true
       };
@@ -3730,6 +3919,7 @@
         URL.revokeObjectURL(previewObjectUrl);
         previewObjectUrl = null;
       }
+      state.lastBlob = null;
     }
 
     function backToMainListFromResult() {
@@ -3748,6 +3938,57 @@
       }
     }
 
+    function updateResultNavigationUI(list, activeIdx) {
+      const total = (list && list.length) || 0;
+      const prevBtn = document.getElementById("resultPrevBtn");
+      const nextBtn = document.getElementById("resultNextBtn");
+      const counterEl = document.getElementById("resultSwipeCounter");
+      const hasMultiple = total > 1;
+      if (prevBtn) prevBtn.classList.toggle("hidden", !hasMultiple);
+      if (nextBtn) nextBtn.classList.toggle("hidden", !hasMultiple);
+      if (counterEl) {
+        counterEl.classList.toggle("hidden", !hasMultiple);
+        if (hasMultiple) counterEl.textContent = `${activeIdx + 1} / ${total}`;
+      }
+    }
+
+    function stepResultPhoto(delta) {
+      if (!state.currentItem) return;
+      const list = getStagePhotos(state.currentItem.id, state.currentUnit, state.currentStage);
+      if (list.length <= 1) return;
+      const nextIdx = (state.currentPhotoIdx + delta + list.length) % list.length;
+      previewCapturedPhoto(state.currentItem.id, state.currentUnit, state.currentStage, nextIdx, delta);
+    }
+
+    // Hỗ trợ vuốt trái / phải trên khung ảnh trong modal xem lại
+    (() => {
+      const stageEl = document.getElementById("resultViewerStage");
+      if (!stageEl) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      stageEl.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1) {
+          tracking = false;
+          return;
+        }
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      stageEl.addEventListener("touchend", e => {
+        if (!tracking || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) >= 38 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          stepResultPhoto(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    })();
+
     function renderResultPhotoTabs(itemId, unit, stageIdx, activeIdx) {
       const tabsEl = document.getElementById("resultPhotoTabs");
       const list = getStagePhotos(itemId, unit, stageIdx);
@@ -3758,17 +3999,23 @@
       }
       tabsEl.classList.remove("hidden");
       tabsEl.innerHTML = list.map((p, idx) => `
-        <div class="cam-strip-thumb ${idx === activeIdx ? "active" : ""}" data-res-idx="${idx}" title="Xem ảnh #${idx + 1}">
+        <div class="cam-strip-thumb ${idx === activeIdx ? "active" : ""}" data-res-idx="${idx}" title="Xem ảnh #${idx + 1}${p.subLane ? ` (${escapeHtml(p.subLane)})` : ""}">
           <img src="${p.thumb || ""}" alt="ảnh ${idx + 1}" />
-          <span class="cam-strip-idx">#${idx + 1}</span>
+          <span class="cam-strip-idx">#${idx + 1}${p.subLane ? `·${escapeHtml(p.subLane.replace(/^Làn\s+/i, "L"))}` : ""}</span>
         </div>
       `).join("");
+      const activeTab = tabsEl.querySelector(".cam-strip-thumb.active");
+      if (activeTab && activeTab.scrollIntoView) {
+        activeTab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
     }
 
     document.getElementById("resultPhotoTabs").addEventListener("click", e => {
       const tab = e.target.closest("[data-res-idx]");
       if (!tab || !state.currentItem) return;
-      previewCapturedPhoto(state.currentItem.id, state.currentUnit, state.currentStage, Number(tab.dataset.resIdx));
+      const nextIdx = Number(tab.dataset.resIdx);
+      const dir = nextIdx >= state.currentPhotoIdx ? 1 : -1;
+      previewCapturedPhoto(state.currentItem.id, state.currentUnit, state.currentStage, nextIdx, dir);
     });
 
     function updateNextStageButton(item, unit, stageIdx) {
@@ -3791,7 +4038,7 @@
       }
     }
 
-    async function previewCapturedPhoto(itemId, unit, stageIdx, photoIdx) {
+    async function previewCapturedPhoto(itemId, unit, stageIdx, photoIdx, animDir = 0) {
       const item = state.items.find(x => x.id === itemId);
       if (!item) return;
       state.currentItem = item;
@@ -3814,25 +4061,27 @@
       if (stored && stored.blob) {
         state.lastBlob = stored.blob;
         state.lastFileName = stored.fileName;
-        setResultImageFromBlob(stored.blob);
+        setResultImageFromBlob(stored.blob, "", animDir);
       } else {
         state.lastBlob = null;
         state.lastFileName = rec.fileName || `${slugify(state.station)}_${slugify(itemId)}_${STAGES[stageIdx].slug}.jpg`;
-        setResultImageFromBlob(null, rec.thumb || "");
+        setResultImageFromBlob(null, rec.thumb || "", animDir);
       }
 
       const isViewer = state.roleMode === "viewer";
       document.getElementById("resultMoreBtn").classList.toggle("hidden", isViewer);
       document.getElementById("resultDelBtn").classList.toggle("hidden", isViewer);
 
+      updateResultNavigationUI(list, targetIdx);
       renderResultPhotoTabs(itemId, unit, stageIdx, targetIdx);
 
-      const unitLabel = unit === "Chung" ? "" : ` (${unit})`;
+      const subLaneText = rec.subLane ? ` - ${rec.subLane}` : "";
+      const unitLabel = unit === "Chung" ? (subLaneText ? ` (${rec.subLane})` : "") : ` (${unit}${subLaneText})`;
       const countLabel = list.length > 1 ? ` • Ảnh ${targetIdx + 1}/${list.length}` : "";
       document.getElementById("resultModalTitle").textContent = `Xem lại: ${itemId}${unitLabel} - ${STAGES[stageIdx].label}${countLabel}`;
       document.getElementById("resultFileName").textContent = state.lastFileName;
       document.getElementById("resultSaveHint").innerHTML = stored
-        ? `Chụp lúc: <b>${rec && rec.time ? rec.time : ""}</b> • Đã nằm sẵn trong kho <b>Xuất ZIP</b>.`
+        ? `Chụp lúc: <b>${rec && rec.time ? rec.time : ""}</b> • ${list.length > 1 ? "Vuốt trái/phải để xem các ảnh khác." : "Đã nằm sẵn trong kho <b>Xuất ZIP</b>."}`
         : `Đang xem ảnh thu nhỏ đồng bộ (ảnh gốc lưu tại máy đã chụp).`;
 
       updateNextStageButton(item, unit, stageIdx);
@@ -3918,7 +4167,7 @@
       document.getElementById("newItemName").classList.remove("field-invalid");
       document.getElementById("newItemCode").classList.remove("field-invalid");
       const units = splitMode === "glm_2" ? LANES_GLM_2 : splitMode === "out_2" ? LANES_OUT_2 : SINGLE_UNIT;
-      const newItem = { id: code, group, name, units, cycle };
+      const newItem = { id: code, group, name, units, cycle, isCustom: true };
       state.items.push(newItem);
       saveState();
 
@@ -3933,7 +4182,7 @@
       toggleModal("addModal", false);
       renderTabs();
       renderList();
-      showToast(`Đã thêm mục ${code}`, "success");
+      showToast(`Đã thêm mục ${code} cho ${state.station}`, "success");
     }
 
     function confirmReset() {
