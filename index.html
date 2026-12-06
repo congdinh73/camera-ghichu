@@ -9,14 +9,19 @@
       --bg: #f5f7fa;
       --surface: #ffffff;
       --surface-2: #eef2f6;
+      --surface-3: #f8fafc;
       --primary: #f36f21;
       --primary-dark: #d95a10;
       --accent: #f36f21;
       --success: #10b981;
+      --success-dark: #059669;
       --danger: #ef4444;
+      --danger-dark: #dc2626;
       --text: #1e293b;
+      --text-sub: #475569;
       --text-muted: #64748b;
       --border: #e2e8f0;
+      --border-strong: #cbd5e1;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html {
@@ -34,17 +39,11 @@
       overflow-x: hidden;
       width: 100%;
     }
-    button, input, select {
-      font-family: inherit;
-      touch-action: manipulation;
-    }
-    input, select {
-      max-width: 100%;
-      min-width: 0;
-    }
+    button, input, select { font-family: inherit; touch-action: manipulation; }
+    input, select { max-width: 100%; min-width: 0; }
     .hidden { display: none !important; }
 
-    /* Start Screen (Màn hình bắt đầu) */
+    /* Start Screen */
     .start-view {
       min-height: 100vh;
       min-height: 100svh;
@@ -54,8 +53,8 @@
       justify-content: space-between;
       gap: 10px;
       padding: max(12px, calc(12px + env(safe-area-inset-top))) 12px max(16px, calc(16px + env(safe-area-inset-bottom)));
-      background: radial-gradient(circle at top right, rgba(14, 165, 233, 0.16), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.10), transparent 45%),
+      background: radial-gradient(circle at top right, rgba(243, 111, 33, 0.14), transparent 48%),
+                  radial-gradient(circle at bottom left, rgba(251, 146, 60, 0.10), transparent 48%),
                   var(--bg);
     }
     .start-hero {
@@ -65,41 +64,27 @@
       gap: 10px;
       margin-top: 2px;
     }
-    .start-hero-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .start-hero-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .start-logo {
       width: 40px;
       height: 40px;
       flex-shrink: 0;
       border-radius: 12px;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(14, 165, 233, 0.08));
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, #f36f21, #ff8c42);
+      border: 1px solid rgba(243, 111, 33, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(243, 111, 33, 0.28);
     }
-    .start-title {
-      font-size: 16.5px;
-      font-weight: 800;
-      color: var(--text);
-      margin: 0;
-      letter-spacing: -0.2px;
-    }
-    .start-subtitle {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin: 1px 0 0;
-    }
+    .start-title { font-size: 16.5px; font-weight: 800; color: var(--text); margin: 0; letter-spacing: -0.2px; }
+    .start-subtitle { font-size: 11.5px; color: var(--text-muted); margin: 1px 0 0; }
     .viewer-switch-btn {
       flex-shrink: 0;
-      background: rgba(14, 165, 233, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #38bdf8;
+      background: rgba(243, 111, 33, 0.10);
+      border: 1px solid rgba(243, 111, 33, 0.35);
+      color: var(--primary-dark);
       border-radius: 999px;
       padding: 6px 10px;
       font-size: 11.5px;
@@ -118,7 +103,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
     .start-field-label {
       display: block;
@@ -126,21 +111,17 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      color: #38bdf8;
+      color: var(--primary-dark);
       margin-bottom: 8px;
     }
-    .station-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
+    .station-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .station-opt {
       min-width: 0;
-      background: var(--bg);
+      background: var(--surface-3);
       border: 1.5px solid var(--border);
       color: var(--text);
       border-radius: 12px;
-      padding: 8px 8px;
+      padding: 8px;
       font-size: clamp(12px, 3.4vw, 13.5px);
       font-weight: 700;
       cursor: pointer;
@@ -157,31 +138,18 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .station-opt small {
-      font-size: 10.5px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
+    .station-opt small { font-size: 10.5px; font-weight: 500; color: var(--text-muted); }
     .station-opt.active {
-      background: rgba(14, 165, 233, 0.16);
+      background: rgba(243, 111, 33, 0.09);
       border-color: var(--primary);
-      color: #fff;
-      box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.35);
+      box-shadow: 0 0 0 1px rgba(243, 111, 33, 0.35);
     }
-    .station-opt.active small {
-      color: #7dd3fc;
-    }
-    .custom-station-row {
-      margin-top: 8px;
-    }
-    .cycle-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
+    .station-opt.active small { color: var(--primary-dark); }
+    .custom-station-row { margin-top: 8px; }
+    .cycle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .cycle-opt {
       min-width: 0;
-      background: var(--bg);
+      background: var(--surface-3);
       border: 1.5px solid var(--border);
       color: var(--text);
       border-radius: 12px;
@@ -195,29 +163,18 @@
       gap: 3px;
       transition: all 0.15s ease;
     }
-    .cycle-opt .cycle-name {
-      font-size: clamp(12px, 3.4vw, 13.5px);
-      font-weight: 800;
-      line-height: 1.2;
-    }
-    .cycle-opt .cycle-desc {
-      font-size: 10px;
-      color: var(--text-muted);
-      line-height: 1.2;
-      word-break: break-word;
-    }
+    .cycle-opt .cycle-name { font-size: clamp(12px, 3.4vw, 13.5px); font-weight: 800; line-height: 1.2; }
+    .cycle-opt .cycle-desc { font-size: 10px; color: var(--text-muted); line-height: 1.2; word-break: break-word; }
     .cycle-opt.active {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: var(--accent);
-      color: #fbbf24;
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+      background: rgba(243, 111, 33, 0.09);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 0 0 1px rgba(243, 111, 33, 0.35);
     }
-    .cycle-opt.active .cycle-desc {
-      color: #fde68a;
-    }
+    .cycle-opt.active .cycle-desc { color: var(--text-sub); }
     .start-submit-btn {
       width: 100%;
-      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      background: linear-gradient(135deg, #f36f21, #e05a0c);
       color: #ffffff;
       border: none;
       border-radius: 16px;
@@ -230,117 +187,106 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      box-shadow: 0 10px 25px rgba(14, 165, 233, 0.38);
+      box-shadow: 0 8px 20px rgba(243, 111, 33, 0.35);
       text-transform: uppercase;
     }
-    .start-submit-btn:active {
-      transform: scale(0.985);
-    }
-    .cycle-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fbbf24;
-      padding: 5px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .item-cycle-tag {
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      margin-left: 4px;
-      background: rgba(245, 158, 11, 0.14);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-    .item-cycle-tag.month {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.35);
-    }
+    .start-submit-btn:active { transform: scale(0.985); }
+    #startFirebaseStatus { font-size: 11.5px; color: var(--success-dark); font-weight: 600; }
 
     /* Header */
     .header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(15, 23, 42, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--primary);
+      color: var(--text);
       padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
     .station-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(14, 165, 233, 0.16);
-      border: 1px solid rgba(14, 165, 233, 0.45);
-      color: #38bdf8;
+      background: var(--primary);
+      border: 1px solid var(--primary);
+      color: #ffffff;
       padding: 5px 10px;
       border-radius: 999px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
     }
+    .cycle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(243, 111, 33, 0.10);
+      border: 1px solid rgba(243, 111, 33, 0.35);
+      color: var(--primary-dark);
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: #f1f5f9;
+      color: var(--text-sub);
+    }
+    .cloud-pill.online {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--success-dark);
+    }
+    .cloud-pill.syncing {
+      background: rgba(243, 111, 33, 0.12);
+      border-color: rgba(243, 111, 33, 0.45);
+      color: var(--primary-dark);
+    }
+    .cloud-dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
     .stats-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       font-size: 12px;
       color: var(--text);
-      background: rgba(16, 185, 129, 0.14);
+      background: var(--surface-3);
       padding: 6px 11px;
       border-radius: 999px;
-      border: 1px solid rgba(16, 185, 129, 0.45);
+      border: 1px solid var(--border-strong);
       cursor: pointer;
       font-weight: 600;
     }
-    .stats-pill strong { color: #34d399; }
+    .stats-pill strong { color: var(--primary); }
 
     /* Search & Action Row */
-    .search-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
+    .search-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .search-input {
       flex: 1 1 140px;
       min-width: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
       color: var(--text);
       border-radius: 10px;
       padding: 9px 10px;
-      font-size: 16px; /* Tránh Safari iOS tự động zoom khi chạm vào ô nhập liệu */
-    }
-    @media (max-width: 389px) {
-      .search-input {
-        flex-basis: 100%;
-      }
-      .search-row .btn-icon {
-        flex: 1;
-        min-height: 36px;
-      }
+      font-size: 16px;
     }
     .btn-icon {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: #334155;
       border-radius: 10px;
       padding: 0 10px;
       font-size: 12.5px;
@@ -353,13 +299,13 @@
       gap: 4px;
     }
     .btn-zip {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(245, 158, 11, 0.5);
-      color: #fbbf24;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
       font-weight: 700;
     }
 
-    /* Group Tabs */
+    /* Group Tabs & Filter */
     .tabs-scroll {
       display: flex;
       gap: 6px;
@@ -372,14 +318,11 @@
       scrollbar-width: none;
     }
     .tabs-scroll::-webkit-scrollbar { display: none; }
-    .tabs-scroll::after {
-      content: "";
-      flex: 0 0 8px;
-    }
+    .tabs-scroll::after { content: ""; flex: 0 0 8px; }
     .tab-chip {
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text-muted);
+      color: var(--text-sub);
       padding: 7px 12px;
       border-radius: 999px;
       font-size: 13px;
@@ -387,45 +330,30 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    .tab-chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    /* Status Filter */
-    .status-bar {
-      display: flex;
-      gap: 6px;
-      padding: 8px 14px;
-    }
+    .tab-chip.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .status-bar { display: flex; gap: 6px; padding: 8px 14px; }
     .status-btn {
       flex: 1;
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text-muted);
+      color: var(--text-sub);
       padding: 6px 8px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .status-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: #64748b;
-    }
+    .status-btn.active { background: var(--text); border-color: var(--text); color: #ffffff; }
 
-    /* Accordion Group in "Tất cả" tab */
+    /* Accordion & Cards */
     .acc-group {
-      background: rgba(30, 41, 59, 0.45);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .acc-group.all-done {
-      border-color: rgba(16, 185, 129, 0.45);
-    }
+    .acc-group.all-done { border-color: rgba(16, 185, 129, 0.45); }
     .acc-header {
       width: 100%;
       background: var(--surface);
@@ -439,56 +367,36 @@
       cursor: pointer;
       text-align: left;
     }
-    .acc-header-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .acc-chevron {
-      color: var(--text-muted);
-      transition: transform 0.18s ease;
-      flex-shrink: 0;
-    }
-    .acc-group.open .acc-chevron {
-      transform: rotate(90deg);
-      color: #38bdf8;
-    }
-    .acc-title {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .acc-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .acc-chevron { color: var(--text-muted); transition: transform 0.18s ease; flex-shrink: 0; }
+    .acc-group.open .acc-chevron { transform: rotate(90deg); color: var(--primary); }
+    .acc-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .acc-badge {
       font-size: 11.5px;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
-      background: var(--bg);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border: 1px solid var(--border-strong);
       white-space: nowrap;
       flex-shrink: 0;
     }
     .acc-badge.done {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--success-dark);
+      border-color: rgba(16, 185, 129, 0.4);
     }
     .acc-body {
       padding: 8px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      background: var(--surface-3);
       border-top: 1px solid var(--border);
     }
-    .acc-group:not(.open) .acc-body {
-      display: none;
-    }
+    .acc-group:not(.open) .acc-body { display: none; }
 
-    /* Floating Back-To-Top Button */
     .back-top-btn {
       position: fixed;
       right: 14px;
@@ -497,77 +405,69 @@
       width: 40px;
       height: 40px;
       border-radius: 999px;
-      background: rgba(14, 165, 233, 0.92);
+      background: var(--primary);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
 
-    /* Item List */
-    .list-container {
-      padding: 4px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .list-container { padding: 4px 14px; display: flex; flex-direction: column; gap: 10px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
     .card.done {
-      border-color: rgba(16, 185, 129, 0.55);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--surface));
+      border-color: rgba(16, 185, 129, 0.6);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05), var(--surface));
     }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
     .item-code {
       display: inline-block;
       font-size: 11px;
       font-weight: 700;
-      background: rgba(14, 165, 233, 0.15);
-      color: #38bdf8;
+      background: rgba(243, 111, 33, 0.12);
+      color: var(--primary-dark);
       padding: 2px 7px;
       border-radius: 6px;
       margin-bottom: 4px;
     }
-    .item-group-tag {
-      font-size: 11px;
-      color: var(--text-muted);
+    .item-cycle-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
       margin-left: 4px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border-strong);
     }
-    .item-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-    }
+    .item-group-tag { font-size: 11px; color: var(--text-muted); margin-left: 4px; }
+    .item-title { font-size: 14px; font-weight: 600; color: var(--text); }
     .unit-progress-badge {
       font-size: 11px;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      background: var(--bg);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border: 1px solid var(--border-strong);
       white-space: nowrap;
     }
     .unit-progress-badge.complete {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success-dark);
+      border-color: rgba(16, 185, 129, 0.45);
     }
 
-    /* Sub-unit selector pills inside card */
+    /* Sub-unit pills */
     .subunit-pills {
       display: flex;
       gap: 5px;
@@ -581,11 +481,11 @@
     .sub-pill {
       flex: 1;
       min-width: 72px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
       border-radius: 8px;
-      padding: 6px 6px;
+      padding: 6px;
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
@@ -593,48 +493,37 @@
       white-space: nowrap;
     }
     .sub-pill.active {
-      border-color: var(--accent);
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.12);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: rgba(243, 111, 33, 0.09);
     }
-    .sub-pill.sub-done {
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #34d399;
-    }
-    .sub-pill.active.sub-done {
-      border-color: var(--success);
-      background: rgba(16, 185, 129, 0.2);
-    }
+    .sub-pill.sub-done { border-color: rgba(16, 185, 129, 0.55); color: var(--success-dark); }
+    .sub-pill.active.sub-done { border-color: var(--success); background: rgba(16, 185, 129, 0.16); }
 
-    .stage-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .stage-cell {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
+    /* Multi-photo stage cells */
+    .stage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stage-cell { position: relative; display: flex; flex-direction: column; }
     .stage-btn {
       width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
       padding: 8px 6px;
-      color: var(--text-muted);
+      color: var(--text-sub);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: flex-start;
       gap: 5px;
+      min-height: 78px;
     }
     .stage-btn.captured {
       border-color: var(--success);
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.12);
+      color: #065f46;
+      background: rgba(16, 185, 129, 0.08);
       padding-bottom: 6px;
     }
     .stage-label-text {
@@ -645,844 +534,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .stage-thumb-wrap {
-      position: relative;
-      width: 100%;
-      height: 48px;
-      border-radius: 6px;
-      overflow: hidden;
-    }
-    .stage-thumb {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .stage-del-btn {
-      position: absolute;
-      top: 3px;
-      right: 3px;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(4px);
-      color: #f87171;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 2;
-    }
-
-    /* Camera View */
-    .cam-view {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      z-index: 50;
-      background: #000;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      overflow-x: hidden;
-      overscroll-behavior: contain;
-      padding-bottom: max(6px, env(safe-area-inset-bottom));
-    }
-    .cam-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: max(8px, calc(8px + env(safe-area-inset-top))) 10px 8px;
-      background: rgba(15, 23, 42, 0.94);
-      border-bottom: 1px solid var(--border);
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .cam-title-box {
-      flex: 1;
-      min-width: 0;
-    }
-    .cam-title-box .sub {
-      font-size: 11px;
-      color: #38bdf8;
-      font-weight: 700;
-    }
-    .cam-title-box .main {
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cam-selectors {
-      background: var(--bg);
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .seg-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .lane-row {
-      display: flex;
-      gap: 5px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
-      scrollbar-width: none;
-    }
-    .lane-row::-webkit-scrollbar { display: none; }
-    .seg-btn {
-      flex: 1;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 7px 6px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .seg-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .seg-btn.lane.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0f172a;
-    }
-
-    .viewport-wrap {
-      position: relative;
-      width: 100%;
-      flex: 1 1 200px;
-      min-height: 190px;
-      background: #090d16;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    @media (max-height: 680px) {
-      .viewport-wrap { min-height: 150px; }
-      .cam-controls { padding: 7px 10px max(8px, env(safe-area-inset-bottom)); gap: 6px; }
-      .shutter-btn { padding: 11px 10px; }
-    }
-    @media (max-width: 360px) {
-      .start-card { padding: 10px; gap: 10px; }
-      .station-grid { gap: 6px; }
-      .cycle-grid { gap: 5px; }
-      .header-top { gap: 5px; }
-      .station-badge, .cycle-pill, .cloud-pill, .stats-pill { padding: 4px 7px; font-size: 11px; }
-      .opt-pill { padding: 5px 8px; font-size: 11.5px; }
-    }
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .watermark-preview {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.74);
-      backdrop-filter: blur(4px);
-      border-left: 3px solid var(--accent);
-      padding: 7px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      pointer-events: none;
-    }
-    .watermark-preview.right {
-      text-align: right;
-      border-left: none;
-      border-right: 3px solid var(--accent);
-    }
-    .wm-l1, .wm-l2, .wm-l3, .wm-l4 {
-      display: block;
-      width: 100%;
-      white-space: normal;
-      line-height: 1.35;
-    }
-    .wm-l1 { color: #e2e8f0; font-weight: 700; font-size: 11.5px; }
-    .wm-l2 { color: #ffffff; font-weight: 700; font-size: 11.5px; margin-top: 2px; }
-    .wm-stage-tag {
-      display: inline-block;
-      white-space: nowrap;
-      font-weight: 800;
-    }
-    .wm-l3 { color: #ffffff; font-weight: 700; font-size: 11.5px; margin-top: 2px; }
-    .wm-l4 { color: #cbd5e1; font-size: 11px; margin-top: 2px; }
-
-    .cam-error-box {
-      padding: 20px;
-      text-align: center;
-      max-width: 340px;
-    }
-    .cam-error-box p { font-size: 13px; color: var(--text-muted); margin: 8px 0 14px; }
-
-    .cam-controls {
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-      background: var(--bg);
-      flex: 0 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .note-input {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 16px; /* Ngăn iOS Safari phóng to màn hình khi gõ ghi chú */
-    }
-    .opts-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .opt-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .opt-pill.on {
-      border-color: var(--success);
-      color: #6ee7b7;
-    }
-    .opt-pill.danger {
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.12);
-    }
-    .shutter-btn {
-      width: 100%;
-      flex-shrink: 0;
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      border-radius: 14px;
-      padding: 13px 10px;
-      font-size: clamp(13.5px, 3.8vw, 15px);
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-
-    /* Modals */
-    body.modal-open {
-      overflow: hidden !important;
-      position: fixed;
-      width: 100%;
-      left: 0;
-      right: 0;
-    }
-    .modal-backdrop {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.86);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: max(10px, calc(10px + env(safe-area-inset-top))) 10px max(10px, calc(10px + env(safe-area-inset-bottom)));
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 440px;
-      padding: 12px;
-      max-height: 90vh;
-      max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-      overflow-y: auto;
-      overflow-x: hidden;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
-      display: flex;
-      flex-direction: column;
-      margin: auto;
-    }
-    .result-img {
-      width: 100%;
-      max-height: 44dvh;
-      object-fit: contain;
-      background: #090d16;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin: 8px 0;
-      display: block;
-      -webkit-touch-callout: default;
-    }
-    .btn-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-      margin-top: 7px;
-    }
-    .btn-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin-top: 7px;
-    }
-    .btn-row button, .btn-row-3 button {
-      min-width: 0;
-      min-height: 40px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      text-align: center;
-      line-height: 1.2;
-      padding: 8px 6px;
-      font-size: clamp(11.5px, 3.1vw, 13px);
-      word-break: break-word;
-    }
-    @media (max-width: 360px) {
-      .btn-row-3 {
-        grid-template-columns: 1fr 1fr;
-      }
-      .btn-row-3 button:last-child {
-        grid-column: span 2;
-      }
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-success {
-      background: var(--success);
-      color: #064e3b;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 8px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.2);
-      border: 1px solid rgba(239, 68, 68, 0.55);
-      color: #fca5a5;
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: none;
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .file-name-tag {
-      font-size: 11px;
-      color: var(--text-muted);
-      word-break: break-all;
-      background: var(--bg);
-      padding: 6px 8px;
-      border-radius: 6px;
-    }
-    .save-hint {
-      font-size: 11.5px;
-      color: #34d399;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 8px;
-      padding: 6px 9px;
-      margin-bottom: 6px;
-      text-align: center;
-    }
-
-    /* Summary Drill-down Styles */
-    .summary-group {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 10px;
-    }
-    .summary-group-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 14px;
-      color: #38bdf8;
-      margin-bottom: 6px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-    }
-    .summary-item-row {
-      padding: 7px 0;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .summary-item-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .summary-sub-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 5px;
-    }
-    .mini-badge {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-    .mini-badge.done {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-    }
-    .mini-badge.partial {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.4);
-    }
-    /* PIN & Cloud Sync Styles */
-    .pin-box {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .pin-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .pin-input {
-      flex: 1;
-      min-width: 0;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      color: #fbbf24;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 6px;
-      text-align: center;
-    }
-    .pin-input::placeholder {
-      letter-spacing: normal;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .role-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .role-opt {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      color: var(--text);
-      border-radius: 11px;
-      padding: 9px 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .role-opt small {
-      font-size: 10.5px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .role-opt.active {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: var(--success);
-      color: #34d399;
-    }
-    .role-opt.active.viewer {
-      background: rgba(14, 165, 233, 0.16);
-      border-color: var(--primary);
-      color: #38bdf8;
-    }
-    .cloud-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-    }
-    .cloud-pill.online {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #34d399;
-    }
-    .cloud-pill.syncing {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fbbf24;
-    }
-    .cloud-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: currentColor;
-    }
-    .viewer-banner {
-      margin: 6px 14px 0;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(14, 165, 233, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    /* Toast Notification */
-    .toast-container {
-      position: fixed;
-      top: max(14px, calc(12px + env(safe-area-inset-top)));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      width: min(92vw, 400px);
-      pointer-events: none;
-    }
-    .toast-item {
-      pointer-events: auto;
-      width: 100%;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 13px;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.35;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      animation: toastSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    .toast-item.success { border-left-color: var(--success); }
-    .toast-item.warning { border-left-color: var(--accent); }
-    .toast-item.error { border-left-color: var(--danger); }
-    .toast-item.hiding {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
-    .toast-icon {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .toast-msg {
-      flex: 1;
-      min-width: 0;
-      word-break: break-word;
-    }
-    @keyframes toastSlideIn {
-      from { opacity: 0; transform: translateY(-10px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* === ePass Brand Light Theme (Cam #F36F21 + Trắng + Xám sáng) === */
-    .start-view {
-      background: radial-gradient(circle at top right, rgba(243, 111, 33, 0.14), transparent 48%),
-                  radial-gradient(circle at bottom left, rgba(251, 146, 60, 0.10), transparent 48%),
-                  var(--bg) !important;
-    }
-    .start-logo {
-      background: linear-gradient(135deg, #f36f21, #ff8c42) !important;
-      border-color: rgba(243, 111, 33, 0.45) !important;
-      color: #ffffff !important;
-      box-shadow: 0 4px 14px rgba(243, 111, 33, 0.28);
-    }
-    .start-title { color: #1e293b !important; }
-    .viewer-switch-btn {
-      background: rgba(243, 111, 33, 0.10) !important;
-      border-color: rgba(243, 111, 33, 0.35) !important;
-      color: #d95a10 !important;
-    }
-    .start-card {
-      background: #ffffff !important;
-      border-color: #e2e8f0 !important;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
-    }
-    .start-field-label { color: #d95a10 !important; }
-    .station-opt {
-      background: #f8fafc !important;
-      border-color: #e2e8f0 !important;
-      color: #1e293b !important;
-    }
-    .station-opt.active {
-      background: rgba(243, 111, 33, 0.09) !important;
-      border-color: #f36f21 !important;
-      color: #1e293b !important;
-      box-shadow: 0 0 0 1px rgba(243, 111, 33, 0.35) !important;
-    }
-    .station-opt.active small { color: #d95a10 !important; }
-    .cycle-opt {
-      background: #f8fafc !important;
-      border-color: #e2e8f0 !important;
-      color: #1e293b !important;
-    }
-    .cycle-opt.active {
-      background: rgba(243, 111, 33, 0.09) !important;
-      border-color: #f36f21 !important;
-      color: #d95a10 !important;
-      box-shadow: 0 0 0 1px rgba(243, 111, 33, 0.35) !important;
-    }
-    .cycle-opt.active .cycle-desc { color: #475569 !important; }
-    .start-submit-btn {
-      background: linear-gradient(135deg, #f36f21, #e05a0c) !important;
-      color: #ffffff !important;
-      box-shadow: 0 8px 20px rgba(243, 111, 33, 0.35) !important;
-    }
-    #startFirebaseStatus { color: #059669 !important; }
-
-    /* Header */
-    .header {
-      background: rgba(255, 255, 255, 0.97) !important;
-      border-bottom: 2px solid #f36f21 !important;
-      color: #1e293b !important;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-    }
-    .station-badge {
-      background: #f36f21 !important;
-      border-color: #f36f21 !important;
-      color: #ffffff !important;
-    }
-    .cycle-pill {
-      background: rgba(243, 111, 33, 0.10) !important;
-      border-color: rgba(243, 111, 33, 0.35) !important;
-      color: #d95a10 !important;
-    }
-    .cloud-pill {
-      background: #f1f5f9 !important;
-      border-color: #cbd5e1 !important;
-      color: #475569 !important;
-    }
-    .cloud-pill.online {
-      background: rgba(16, 185, 129, 0.12) !important;
-      border-color: rgba(16, 185, 129, 0.45) !important;
-      color: #059669 !important;
-    }
-    .cloud-pill.syncing {
-      background: rgba(243, 111, 33, 0.12) !important;
-      border-color: rgba(243, 111, 33, 0.45) !important;
-      color: #d95a10 !important;
-    }
-    .stats-pill {
-      background: #f8fafc !important;
-      border-color: #cbd5e1 !important;
-      color: #1e293b !important;
-    }
-    .stats-pill strong { color: #f36f21 !important; }
-    .header .search-input {
-      background: #f8fafc !important;
-      border-color: #cbd5e1 !important;
-      color: #1e293b !important;
-    }
-    .header .btn-icon {
-      background: #f8fafc !important;
-      border-color: #cbd5e1 !important;
-      color: #334155 !important;
-    }
-    .header .btn-zip {
-      background: #f36f21 !important;
-      border-color: #f36f21 !important;
-      color: #ffffff !important;
-    }
-
-    /* Tabs & Filter */
-    .tab-chip {
-      background: #ffffff !important;
-      border-color: #e2e8f0 !important;
-      color: #475569 !important;
-    }
-    .tab-chip.active {
-      background: #f36f21 !important;
-      border-color: #f36f21 !important;
-      color: #ffffff !important;
-    }
-    .status-btn {
-      background: #ffffff !important;
-      border-color: #e2e8f0 !important;
-      color: #475569 !important;
-    }
-    .status-btn.active {
-      background: #1e293b !important;
-      border-color: #1e293b !important;
-      color: #ffffff !important;
-    }
-
-    /* Accordion & Cards */
-    .acc-group {
-      background: #ffffff !important;
-      border-color: #e2e8f0 !important;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-    .acc-header {
-      background: #ffffff !important;
-      color: #1e293b !important;
-    }
-    .acc-group.open .acc-chevron { color: #f36f21 !important; }
-    .acc-badge {
-      background: #f1f5f9 !important;
-      color: #475569 !important;
-      border-color: #cbd5e1 !important;
-    }
-    .acc-badge.done {
-      background: rgba(16, 185, 129, 0.12) !important;
-      color: #059669 !important;
-      border-color: rgba(16, 185, 129, 0.4) !important;
-    }
-    .acc-body {
-      background: #f8fafc !important;
-      border-top-color: #e2e8f0 !important;
-    }
-    .card {
-      background: #ffffff !important;
-      border-color: #e2e8f0 !important;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-    }
-    .card.done {
-      border-color: rgba(16, 185, 129, 0.6) !important;
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05), #ffffff) !important;
-    }
-    .item-code {
-      background: rgba(243, 111, 33, 0.12) !important;
-      color: #d95a10 !important;
-    }
-    .item-cycle-tag {
-      background: #f1f5f9 !important;
-      color: #334155 !important;
-      border-color: #cbd5e1 !important;
-    }
-    .unit-progress-badge {
-      background: #f1f5f9 !important;
-      color: #475569 !important;
-      border-color: #cbd5e1 !important;
-    }
-    .unit-progress-badge.complete {
-      background: rgba(16, 185, 129, 0.14) !important;
-      color: #059669 !important;
-      border-color: rgba(16, 185, 129, 0.45) !important;
-    }
-    .sub-pill {
-      background: #f8fafc !important;
-      border-color: #cbd5e1 !important;
-      color: #475569 !important;
-    }
-    .sub-pill.active {
-      border-color: #f36f21 !important;
-      color: #d95a10 !important;
-      background: rgba(243, 111, 33, 0.09) !important;
-    }
-    .sub-pill.sub-done {
-      border-color: rgba(16, 185, 129, 0.55) !important;
-      color: #059669 !important;
-    }
-
-    /* Multi-photo stage cells & thumbnails */
-    .stage-btn {
-      background: #f8fafc !important;
-      border-color: #cbd5e1 !important;
-      color: #475569 !important;
-      justify-content: flex-start;
-      min-height: 78px;
-    }
-    .stage-btn.captured {
-      border-color: #10b981 !important;
-      color: #065f46 !important;
-      background: rgba(16, 185, 129, 0.08) !important;
-    }
-    .stage-thumbs-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 3px;
-      width: 100%;
-    }
-    .stage-thumbs-grid.single {
-      grid-template-columns: 1fr;
-    }
+    .stage-thumbs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; width: 100%; }
+    .stage-thumbs-grid.single { grid-template-columns: 1fr; }
     .stage-thumb-item {
       position: relative;
       width: 100%;
@@ -1491,15 +544,8 @@
       overflow: hidden;
       border: 1px solid rgba(15, 23, 42, 0.12);
     }
-    .stage-thumbs-grid.single .stage-thumb-item {
-      height: 48px;
-    }
-    .stage-thumb-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .stage-thumbs-grid.single .stage-thumb-item { height: 48px; }
+    .stage-thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .stage-thumb-del {
       position: absolute;
       top: 2px;
@@ -1520,11 +566,11 @@
     .stage-add-more-btn {
       margin-top: 4px;
       width: 100%;
-      background: #ffffff;
-      border: 1px dashed #f36f21;
-      color: #d95a10;
+      background: var(--surface);
+      border: 1px dashed var(--primary);
+      color: var(--primary-dark);
       border-radius: 7px;
-      padding: 4px 4px;
+      padding: 4px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -1533,81 +579,164 @@
       justify-content: center;
       gap: 3px;
     }
-    .stage-add-more-btn:active {
-      background: rgba(243, 111, 33, 0.12);
-    }
+    .stage-add-more-btn:active { background: rgba(243, 111, 33, 0.12); }
 
     /* Camera View */
+    .cam-view {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 50;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+    }
     .cam-topbar {
-      background: #ffffff !important;
-      border-bottom: 2px solid #f36f21 !important;
-      color: #1e293b !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(8px, calc(8px + env(safe-area-inset-top))) 10px 8px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--primary);
+      color: var(--text);
+      gap: 6px;
+      flex-shrink: 0;
     }
-    .cam-topbar .btn-icon {
-      background: #f1f5f9 !important;
-      border-color: #cbd5e1 !important;
-      color: #1e293b !important;
-    }
-    .cam-title-box .sub { color: #f36f21 !important; }
-    .cam-title-box .main { color: #1e293b !important; }
+    .cam-topbar .btn-icon { background: #f1f5f9; border-color: var(--border-strong); color: var(--text); }
+    .cam-title-box { flex: 1; min-width: 0; }
+    .cam-title-box .sub { font-size: 11px; color: var(--primary); font-weight: 700; }
+    .cam-title-box .main { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .cam-selectors {
-      background: #ffffff !important;
-      border-bottom-color: #e2e8f0 !important;
+      background: var(--surface);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
+    .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .lane-row {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+    .lane-row::-webkit-scrollbar { display: none; }
     .seg-btn {
-      background: #f1f5f9 !important;
-      border-color: #cbd5e1 !important;
-      color: #475569 !important;
+      flex: 1;
+      background: #f1f5f9;
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
     }
-    .seg-btn.active {
-      background: #f36f21 !important;
-      border-color: #f36f21 !important;
-      color: #ffffff !important;
+    .seg-btn.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .seg-btn.lane.active { background: var(--text); border-color: var(--text); color: #ffffff; }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1 1 200px;
+      min-height: 190px;
+      background: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
-    .seg-btn.lane.active {
-      background: #1e293b !important;
-      border-color: #1e293b !important;
-      color: #ffffff !important;
+    video { width: 100%; height: 100%; object-fit: cover; }
+    .watermark-preview {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      border-left: 3px solid var(--accent);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      pointer-events: none;
     }
+    .watermark-preview.right { text-align: right; border-left: none; border-right: 3px solid var(--accent); }
+    .wm-l1, .wm-l2, .wm-l3, .wm-l4 { display: block; width: 100%; white-space: normal; line-height: 1.35; }
+    .wm-l1 { color: #e2e8f0; font-weight: 700; font-size: 11.5px; }
+    .wm-l2, .wm-l3 { color: #ffffff; font-weight: 700; font-size: 11.5px; margin-top: 2px; }
+    .wm-stage-tag { display: inline-block; white-space: nowrap; font-weight: 800; }
+    .wm-l4 { color: #cbd5e1; font-size: 11px; margin-top: 2px; }
+
+    .cam-error-box { padding: 20px; text-align: center; max-width: 340px; color: #f8fafc; }
+    .cam-error-box p { font-size: 13px; color: #94a3b8; margin: 8px 0 14px; }
+
     .cam-controls {
-      background: #ffffff !important;
-      border-top-color: #e2e8f0 !important;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
     }
-    .cam-controls .note-input {
-      background: #f8fafc !important;
-      border-color: #cbd5e1 !important;
-      color: #1e293b !important;
+    .note-input {
+      width: 100%;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 16px;
     }
+    .opts-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .opt-pill {
-      background: #f1f5f9 !important;
-      border-color: #cbd5e1 !important;
-      color: #334155 !important;
+      background: #f1f5f9;
+      border: 1px solid var(--border-strong);
+      color: #334155;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
-    .opt-pill.on {
-      background: rgba(16, 185, 129, 0.12) !important;
-      border-color: #10b981 !important;
-      color: #059669 !important;
-    }
-    .opt-pill.danger {
-      background: rgba(239, 68, 68, 0.1) !important;
-      border-color: rgba(239, 68, 68, 0.45) !important;
-      color: #dc2626 !important;
-    }
+    .opt-pill.on { background: rgba(16, 185, 129, 0.12); border-color: var(--success); color: var(--success-dark); }
+    .opt-pill.danger { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.45); color: var(--danger-dark); }
     .shutter-btn {
-      background: linear-gradient(135deg, #f36f21, #e05a0c) !important;
-      color: #ffffff !important;
+      width: 100%;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #f36f21, #e05a0c);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 10px;
+      font-size: clamp(13.5px, 3.8vw, 15px);
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       box-shadow: 0 4px 14px rgba(243, 111, 33, 0.35);
     }
 
     /* Camera Stage Photo Strip */
-    .cam-stage-strip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 2px 0;
-      scrollbar-width: none;
-    }
+    .cam-stage-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
     .cam-stage-strip::-webkit-scrollbar { display: none; }
     .cam-strip-thumb {
       position: relative;
@@ -1615,20 +744,12 @@
       height: 36px;
       border-radius: 6px;
       overflow: hidden;
-      border: 2px solid #cbd5e1;
+      border: 2px solid var(--border-strong);
       flex-shrink: 0;
       cursor: pointer;
     }
-    .cam-strip-thumb.active {
-      border-color: #f36f21;
-      box-shadow: 0 0 0 1px #f36f21;
-    }
-    .cam-strip-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .cam-strip-thumb.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .cam-strip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cam-strip-idx {
       position: absolute;
       bottom: 1px;
@@ -1641,85 +762,209 @@
       border-radius: 3px;
     }
 
-    /* Modals & Toast Light Theme */
+    /* Modals */
+    body.modal-open { overflow: hidden !important; position: fixed; width: 100%; left: 0; right: 0; }
     .modal-backdrop {
-      background: rgba(15, 23, 42, 0.55) !important;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(10px, calc(10px + env(safe-area-inset-top))) 10px max(10px, calc(10px + env(safe-area-inset-bottom)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     .modal-card {
-      background: #ffffff !important;
-      border-color: #e2e8f0 !important;
-      color: #1e293b !important;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 12px;
+      max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      margin: auto;
+      color: var(--text);
       box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
     }
-    .modal-card .btn-icon {
-      background: #f1f5f9 !important;
-      border-color: #cbd5e1 !important;
-      color: #334155 !important;
+    .result-img {
+      width: 100%;
+      max-height: 44dvh;
+      object-fit: contain;
+      background: #090d16;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 8px 0;
+      display: block;
+      -webkit-touch-callout: default;
     }
-    .modal-card .note-input, .modal-card select, .modal-card input {
-      background: #f8fafc !important;
-      border-color: #cbd5e1 !important;
-      color: #1e293b !important;
+    .btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 7px; }
+    .btn-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+    .btn-row button, .btn-row-3 button {
+      min-width: 0;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      line-height: 1.2;
+      padding: 8px 6px;
+      font-size: clamp(11.5px, 3.1vw, 13px);
+      word-break: break-word;
     }
+    .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-success { background: var(--success); color: #fff; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: var(--danger-dark);
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary { background: var(--border); color: var(--text); border: none; border-radius: 10px; font-weight: 600; cursor: pointer; }
     .file-name-tag {
-      background: #f1f5f9 !important;
-      color: #475569 !important;
+      font-size: 11px;
+      color: var(--text-sub);
+      word-break: break-all;
+      background: #f1f5f9;
+      padding: 6px 8px;
+      border-radius: 6px;
     }
     .save-hint {
-      background: rgba(16, 185, 129, 0.1) !important;
-      color: #065f46 !important;
+      font-size: 11.5px;
+      color: #065f46;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      text-align: center;
     }
-    .btn-primary {
-      background: #f36f21 !important;
-      color: #ffffff !important;
+    .pin-input {
+      width: 100%;
+      background: var(--surface-3);
+      border: 1.5px solid var(--border-strong);
+      color: var(--primary-dark);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      text-align: center;
     }
-    .btn-success {
-      background: #10b981 !important;
-      color: #ffffff !important;
-    }
-    .btn-secondary {
-      background: #e2e8f0 !important;
-      color: #1e293b !important;
-    }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.12) !important;
-      color: #dc2626 !important;
-    }
-    .summary-group {
-      background: #f8fafc !important;
-      border-color: #e2e8f0 !important;
-    }
+    .pin-input::placeholder { letter-spacing: normal; font-size: 13px; font-weight: 500; color: var(--text-muted); }
+
+    /* Summary Drill-down */
+    .summary-group { background: var(--surface-3); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
     .summary-group-head {
-      color: #1e293b !important;
-      border-bottom-color: #e2e8f0 !important;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
+    .summary-item-row { padding: 7px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.3); font-size: 13px; cursor: pointer; }
+    .summary-item-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .summary-sub-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .mini-badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .mini-badge.done { background: rgba(16, 185, 129, 0.16); color: var(--success-dark); border: 1px solid rgba(16, 185, 129, 0.45); }
+    .mini-badge.partial { background: rgba(245, 158, 11, 0.16); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); }
+
     .viewer-banner {
-      background: rgba(243, 111, 33, 0.08) !important;
-      border-color: rgba(243, 111, 33, 0.35) !important;
-      color: #9a3412 !important;
+      margin: 6px 14px 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(243, 111, 33, 0.08);
+      border: 1px solid rgba(243, 111, 33, 0.35);
+      color: #9a3412;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .viewer-banner .btn-icon {
-      background: #f36f21 !important;
-      border-color: #f36f21 !important;
-      color: #ffffff !important;
-    }
-    .back-top-btn {
-      background: #f36f21 !important;
+    .viewer-banner .btn-icon { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: max(14px, calc(12px + env(safe-area-inset-top)));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(92vw, 400px);
+      pointer-events: none;
     }
     .toast-item {
-      background: rgba(255, 255, 255, 0.98) !important;
-      border-color: #e2e8f0 !important;
-      color: #1e293b !important;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+      pointer-events: auto;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: toastSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    #resetModalStationLabel, #pinModalStationName {
-      color: #f36f21 !important;
+    .toast-item.success { border-left-color: var(--success); }
+    .toast-item.warning { border-left-color: #f59e0b; }
+    .toast-item.error { border-left-color: var(--danger); }
+    .toast-item.hiding { opacity: 0; transform: translateY(-8px); }
+    .toast-icon { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .toast-msg { flex: 1; min-width: 0; word-break: break-word; }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    #resetModal strong {
-      color: #dc2626 !important;
+
+    @media (max-height: 680px) {
+      .viewport-wrap { min-height: 150px; }
+      .cam-controls { padding: 7px 10px max(8px, env(safe-area-inset-bottom)); gap: 6px; }
+      .shutter-btn { padding: 11px 10px; }
+    }
+    @media (max-width: 389px) {
+      .search-input { flex-basis: 100%; }
+      .search-row .btn-icon { flex: 1; min-height: 36px; }
+    }
+    @media (max-width: 360px) {
+      .start-card { padding: 10px; gap: 10px; }
+      .station-grid { gap: 6px; }
+      .cycle-grid { gap: 5px; }
+      .header-top { gap: 5px; }
+      .station-badge, .cycle-pill, .cloud-pill, .stats-pill { padding: 4px 7px; font-size: 11px; }
+      .opt-pill { padding: 5px 8px; font-size: 11.5px; }
+      .btn-row-3 { grid-template-columns: 1fr 1fr; }
+      .btn-row-3 button:last-child { grid-column: span 2; }
     }
   </style>
-  <!-- Firebase SDK (Compat) for Real-time Sync & Cloud Storage -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -1797,10 +1042,8 @@
           </div>
         </div>
 
-
-
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top:2px;">
-          <span style="font-size:11.5px; color:#34d399; font-weight:600;" id="startFirebaseStatus">Cloud Real-time: Đang kết nối tự động...</span>
+          <span id="startFirebaseStatus">Cloud Real-time: Đang kết nối tự động...</span>
           <span style="font-size:11px; color:var(--text-muted);">etc-baoduong</span>
         </div>
       </div>
@@ -1840,7 +1083,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
           <span id="exportZipLabel">Xuất ZIP</span>
         </button>
-        <button class="btn-icon" onclick="openAddModal()">
+        <button class="btn-icon" onclick="toggleModal('addModal', true)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
           Mục
         </button>
@@ -1893,18 +1136,14 @@
 
     <div class="viewport-wrap">
       <video id="videoEl" autoplay playsinline muted></video>
-
       <div id="camErrorBox" class="cam-error-box hidden">
         <div style="color:#64748b; margin-bottom:6px;">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
         </div>
         <strong>Không mở được Camera trực tiếp</strong>
         <p>Hãy đảm bảo bạn mở link bằng Safari (không qua Zalo) và đã bấm Cho phép Camera.</p>
-        <div style="display:flex; gap:8px; justify-content:center;">
-          <button class="btn-primary" onclick="startCamera()">Thử lại mở Camera</button>
-        </div>
+        <button class="btn-primary" style="padding:10px 14px;" onclick="startCamera()">Thử lại mở Camera</button>
       </div>
-
       <div class="watermark-preview" id="wmPreview">
         <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn Vào</div>
         <div class="wm-l2" id="wmLine2"></div>
@@ -1984,13 +1223,13 @@
           <strong style="font-size:16px;">Tiến độ chi tiết - <span id="sumStationName">Trạm QL12A</span></strong>
           <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="sumOverviewText">Đã hoàn thành 0/0 hạng mục</div>
         </div>
-        <button class="btn-icon" style="padding:5px 8px;" onclick="closeSummaryModal()" aria-label="Đóng">
+        <button class="btn-icon" style="padding:5px 8px;" onclick="toggleModal('summaryModal', false)" aria-label="Đóng">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
       <div style="margin-top:10px;">
-        <button class="btn-success" style="width:100%; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="closeSummaryModal(); exportAllZip();">
+        <button class="btn-success" style="width:100%; padding:11px; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="toggleModal('summaryModal', false); exportAllZip();">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
           Xuất file ZIP toàn bộ ảnh đã chụp
         </button>
@@ -2033,7 +1272,7 @@
         <input type="text" id="newItemName" class="note-input" placeholder="Tên thiết bị / công việc cần chụp..." />
       </div>
       <div class="btn-row" style="margin-top:12px;">
-        <button class="btn-secondary" onclick="closeAddModal()">Huỷ</button>
+        <button class="btn-secondary" onclick="toggleModal('addModal', false)">Huỷ</button>
         <button class="btn-primary" onclick="saveNewItem()">Lưu hạng mục</button>
       </div>
     </div>
@@ -2044,7 +1283,7 @@
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:15px;">Chế độ Giám sát / Chỉ huy</strong>
-        <button class="btn-icon" style="padding:5px 8px;" onclick="closeViewerModal()" aria-label="Đóng">
+        <button class="btn-icon" style="padding:5px 8px;" onclick="toggleModal('viewerModal', false)" aria-label="Đóng">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
@@ -2067,7 +1306,7 @@
         </select>
       </div>
       <div class="btn-row" style="margin-top:12px;">
-        <button class="btn-secondary" onclick="closeViewerModal()">Đóng</button>
+        <button class="btn-secondary" onclick="toggleModal('viewerModal', false)">Đóng</button>
         <button class="btn-primary" onclick="enterViewerModeFromModal()">Vào xem tiến độ →</button>
       </div>
     </div>
@@ -2077,23 +1316,23 @@
   <div id="resetModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:15px; color:#fca5a5;">Reset dữ liệu đợt bảo dưỡng</strong>
-        <button class="btn-icon" style="padding:5px 8px;" onclick="closeResetModal()" aria-label="Đóng">
+        <strong style="font-size:15px; color:var(--danger-dark);">Reset dữ liệu đợt bảo dưỡng</strong>
+        <button class="btn-icon" style="padding:5px 8px;" onclick="toggleModal('resetModal', false)" aria-label="Đóng">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-      <div style="font-size:12.5px; color:#38bdf8; font-weight:700; margin-top:6px;" id="resetModalStationLabel">Trạm QL12A</div>
+      <div style="font-size:12.5px; color:var(--primary); font-weight:700; margin-top:6px;" id="resetModalStationLabel">Trạm QL12A</div>
       <p style="font-size:12px; color:var(--text-muted); margin:6px 0 10px;">
         Thao tác này sẽ xóa toàn bộ ảnh và dấu tích của đợt hiện tại để bắt đầu đợt mới. Nhập mã PIN trạm để xác nhận:
       </p>
       <div style="display:flex; flex-direction:column; gap:8px;">
         <input type="password" inputmode="numeric" maxlength="6" id="resetPinInput" class="pin-input" placeholder="Nhập mã PIN trạm (4-6 số)" />
         <div style="text-align:right;">
-          <button type="button" class="btn-icon" style="font-size:11.5px; padding:5px 9px;" onclick="closeResetModal(); openPinManageModal();">Đổi mã PIN trạm</button>
+          <button type="button" class="btn-icon" style="font-size:11.5px; padding:5px 9px;" onclick="toggleModal('resetModal', false); openPinManageModal();">Đổi mã PIN trạm</button>
         </div>
       </div>
       <div class="btn-row" style="margin-top:10px;">
-        <button class="btn-secondary" onclick="closeResetModal()">Huỷ</button>
+        <button class="btn-secondary" onclick="toggleModal('resetModal', false)">Huỷ</button>
         <button class="btn-danger" onclick="executeResetWithPin()">Xác nhận Reset</button>
       </div>
     </div>
@@ -2104,11 +1343,11 @@
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:15px;">Đặt / Đổi mã PIN trạm</strong>
-        <button class="btn-icon" style="padding:5px 8px;" onclick="closePinManageModal()" aria-label="Đóng">
+        <button class="btn-icon" style="padding:5px 8px;" onclick="toggleModal('pinModal', false)" aria-label="Đóng">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-      <div style="font-size:12.5px; color:#38bdf8; font-weight:700; margin-top:6px;" id="pinModalStationName">Trạm QL12A</div>
+      <div style="font-size:12.5px; color:var(--primary); font-weight:700; margin-top:6px;" id="pinModalStationName">Trạm QL12A</div>
       <p style="font-size:12px; color:var(--text-muted); margin:6px 0 10px;">
         Mỗi trạm thu phí có mã PIN riêng (4–6 chữ số). Khi đổi PIN, mã mới được đồng bộ ngay lên hệ thống của trạm.
       </p>
@@ -2118,14 +1357,13 @@
         <input type="password" inputmode="numeric" maxlength="6" id="confirmPinInput" class="note-input" placeholder="Nhập lại mã PIN mới..." />
       </div>
       <div class="btn-row" style="margin-top:12px;">
-        <button class="btn-secondary" onclick="closePinManageModal()">Huỷ</button>
+        <button class="btn-secondary" onclick="toggleModal('pinModal', false)">Huỷ</button>
         <button class="btn-primary" onclick="saveStationPin()">Lưu mã PIN</button>
       </div>
     </div>
   </div>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
-
   <canvas id="renderCanvas" class="hidden"></canvas>
 
   <script>
@@ -2133,34 +1371,28 @@
       const container = document.getElementById("toastContainer");
       if (!container) return;
       const icons = {
-        success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-        warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
-        error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
-        info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+        success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+        error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+        info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f36f21" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
       };
       const el = document.createElement("div");
       el.className = `toast-item ${type}`;
       el.innerHTML = `<span class="toast-icon">${icons[type] || icons.info}</span><span class="toast-msg">${escapeHtml(message)}</span>`;
       container.appendChild(el);
-      while (container.children.length > 3) {
-        container.removeChild(container.firstChild);
-      }
+      while (container.children.length > 3) container.removeChild(container.firstChild);
       setTimeout(() => {
         el.classList.add("hiding");
         setTimeout(() => el.remove(), 220);
       }, duration);
     }
 
-    // Cấu hình làn theo yêu cầu thực tế Trạm QL12A:
-    // - Giá long môn (I.1, II.4): gom thành 2 hướng Làn Vào & Làn Ra
-    // - Đảo thu phí (I.2, II.6): Làn 3 (Ra) & Làn 4 (Ra); riêng I.2.6 (Còi đèn) và I.2.8 (Khung chống va cabin và chống va đầu đảo) không chia làn 3 & 4
-    // - Cabin thu phí (I.3): không chia làn
     const LANES_GLM_2 = ["Làn Vào", "Làn Ra"];
     const LANES_OUT_2 = ["Làn 3 (Ra)", "Làn 4 (Ra)"];
     const SINGLE_UNIT = ["Chung"];
 
     const DEFAULT_ITEMS = [
-      // I.1 Giá long môn (14 mục - gom thành Làn Vào & Làn Ra)
+      // I.1 Giá long môn
       { id: "I.1.1", group: "Giá long môn", name: "Hệ thống thiết bị đọc thẻ RFID + giá treo", units: LANES_GLM_2, cycle: "quarter" },
       { id: "I.1.2", group: "Giá long môn", name: "Thiết bị chuyển mạch cho đầu đọc dự phòng", units: LANES_GLM_2, cycle: "quarter" },
       { id: "I.1.3", group: "Giá long môn", name: "Cảm biến laser phát hiện xe và giá treo", units: LANES_GLM_2, cycle: "quarter" },
@@ -2176,7 +1408,7 @@
       { id: "I.1.13", freqLabel: "6 tháng/lần", group: "Giá long môn", name: "Tủ chứa thiết bị đọc RFID", units: LANES_GLM_2, cycle: "other" },
       { id: "I.1.14", freqLabel: "Kiểm tra kèm đợt", group: "Giá long môn", name: "Giá treo cảm biến laser", units: LANES_GLM_2, cycle: "other" },
 
-      // I.2 Đảo thu phí (8 mục)
+      // I.2 Đảo thu phí
       { id: "I.2.1", freqLabel: "2 tháng/lần", group: "Đảo thu phí", name: "Barrier tự động", units: LANES_OUT_2, cycle: "other" },
       { id: "I.2.2", freqLabel: "Kiểm tra kèm đợt", group: "Đảo thu phí", name: "Vòng từ", units: LANES_OUT_2, cycle: "other" },
       { id: "I.2.3", group: "Đảo thu phí", name: "Đèn tín hiệu giao thông", units: LANES_OUT_2, cycle: "quarter" },
@@ -2186,7 +1418,7 @@
       { id: "I.2.7", freqLabel: "6 tháng/lần", group: "Đảo thu phí", name: "Cabin thu phí", units: LANES_OUT_2, cycle: "other" },
       { id: "I.2.8", group: "Đảo thu phí", name: "Khung chống va cabin và chống va đầu đảo", units: SINGLE_UNIT, cycle: "quarter" },
 
-      // I.3 Cabin thu phí (6 mục - không có làn)
+      // I.3 Cabin thu phí
       { id: "I.3.1", group: "Cabin thu phí", name: "Máy tính thu phí", units: SINGLE_UNIT, cycle: "month" },
       { id: "I.3.2", group: "Cabin thu phí", name: "Màn hình máy tính thu phí", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.3.3", group: "Cabin thu phí", name: "Bàn điều khiển thủ công", units: SINGLE_UNIT, cycle: "quarter" },
@@ -2194,21 +1426,21 @@
       { id: "I.3.5", group: "Cabin thu phí", name: "Chuyển mạch Ethernet công nghiệp 8 cổng Gbps", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.3.6", group: "Cabin thu phí", name: "Bộ lưu điện (UPS) tại cabin", units: SINGLE_UNIT, cycle: "quarter" },
 
-      // I.4 Nhà điều hành (5 mục - Chung)
+      // I.4 Nhà điều hành
       { id: "I.4.1", group: "Nhà điều hành", name: "Máy chủ dữ liệu thu phí", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.4.2", group: "Nhà điều hành", name: "Màn hình máy chủ", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.4.3", group: "Nhà điều hành", name: "Bộ chuyển đổi màn hình - bàn phím - chuột (KVM Switch)", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.4.4", group: "Nhà điều hành", name: "Firewall", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.4.5", group: "Nhà điều hành", name: "Camera quan sát phòng máy chủ", units: SINGLE_UNIT, cycle: "quarter" },
 
-      // I.5 & I.6 Cáp & Chống sét (5 mục - Chung)
+      // I.5 & I.6 Cáp & Chống sét
       { id: "I.5.1", group: "Cáp & Chống sét", name: "Hệ thống cáp tín hiệu, điều khiển, cáp điện, cáp quang, tiếp đất", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.5.2", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 8 cổng", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.5.3", group: "Cáp & Chống sét", name: "Hộp phối quang (ODF) 32 cổng dạng rack", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.6.1", group: "Cáp & Chống sét", name: "Thiết bị cắt lọc sét 1 pha 20A, 63A", units: SINGLE_UNIT, cycle: "quarter" },
       { id: "I.6.2", group: "Cáp & Chống sét", name: "Hệ thống chống sét trực tiếp (hệ tiếp địa < 4 Ohm)", units: SINGLE_UNIT, cycle: "quarter" },
 
-      // II Dự phòng thực hiện (15 mục)
+      // II Dự phòng thực hiện
       { id: "II.1", freqLabel: "1 năm/lần", group: "Dự phòng (II)", name: "Bảo trì, bảo dưỡng Giá Long Môn", units: SINGLE_UNIT, cycle: "other" },
       { id: "II.2", freqLabel: "6 tháng/lần", group: "Dự phòng (II)", name: "Bảo dưỡng hố ga kỹ thuật", units: SINGLE_UNIT, cycle: "other" },
       { id: "II.3", group: "Dự phòng (II)", name: "Thiết bị nguồn 24VDC (Giá long môn)", units: SINGLE_UNIT, cycle: "quarter" },
@@ -2234,7 +1466,7 @@
 
     const GROUPS = ["Tất cả", "Giá long môn", "Đảo thu phí", "Cabin thu phí", "Nhà điều hành", "Cáp & Chống sét", "Dự phòng (II)"];
 
-    // IndexedDB để lưu ảnh gốc chất lượng cao phục vụ xuất ZIP cuối buổi
+    // IndexedDB Photo Store
     const DB_NAME = "etc_maintenance_photos_db";
     const STORE_NAME = "photos";
 
@@ -2243,9 +1475,7 @@
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = e => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: "key" });
-          }
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "key" });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -2255,9 +1485,8 @@
     function getSessionScopeKey() {
       const now = new Date();
       const ym = `${now.getFullYear()}_${String(now.getMonth() + 1).padStart(2, "0")}`;
-      const stKey = (typeof slugify === "function") ? slugify(state.station || "tram_default").toLowerCase() : "tram_default";
-      const cyc = (state && state.cycleMode) ? state.cycleMode : "month";
-      return `${stKey}__${ym}_${cyc}`;
+      const stKey = slugify(state.station || "tram_default").toLowerCase();
+      return `${stKey}__${ym}_${state.cycleMode || "month"}`;
     }
 
     function makePhotoKey(itemId, unit, stageIdx, photoId = "") {
@@ -2275,9 +1504,7 @@
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => reject(tx.error);
         });
-      } catch (e) {
-        console.warn("IndexedDB save error:", e);
-      }
+      } catch (e) {}
     }
 
     async function dbGetPhoto(key) {
@@ -2303,9 +1530,7 @@
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => reject(tx.error);
         });
-      } catch (e) {
-        console.warn("IndexedDB delete error:", e);
-      }
+      } catch (e) {}
     }
 
     async function dbClearAllPhotos() {
@@ -2314,23 +1539,18 @@
         const db = await openPhotoDB();
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, "readwrite");
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.openCursor();
+          const req = tx.objectStore(STORE_NAME).openCursor();
           req.onsuccess = e => {
             const cursor = e.target.result;
             if (cursor) {
-              if (String(cursor.key).startsWith(prefix)) {
-                cursor.delete();
-              }
+              if (String(cursor.key).startsWith(prefix)) cursor.delete();
               cursor.continue();
             }
           };
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => reject(tx.error);
         });
-      } catch (e) {
-        console.warn("IndexedDB clear error:", e);
-      }
+      } catch (e) {}
     }
 
     async function dbGetAllPhotos() {
@@ -2340,10 +1560,7 @@
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, "readonly");
           const req = tx.objectStore(STORE_NAME).getAll();
-          req.onsuccess = () => {
-            const all = req.result || [];
-            resolve(all.filter(item => String(item.key || "").startsWith(prefix)));
-          };
+          req.onsuccess = () => resolve((req.result || []).filter(item => String(item.key || "").startsWith(prefix)));
           req.onerror = () => reject(req.error);
         });
       } catch (e) {
@@ -2351,14 +1568,12 @@
       }
     }
 
-    // Bộ tạo file ZIP không nén (STORE) thuần JS - chạy offline 100%, không cần thư viện ngoài
+    // Pure JS STORE ZIP Builder
     const CRC32_TABLE = (() => {
       const table = new Uint32Array(256);
       for (let i = 0; i < 256; i++) {
         let c = i;
-        for (let k = 0; k < 8; k++) {
-          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-        }
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
         table[i] = c;
       }
       return table;
@@ -2366,9 +1581,7 @@
 
     function crc32(uint8) {
       let crc = 0xFFFFFFFF;
-      for (let i = 0; i < uint8.length; i++) {
-        crc = CRC32_TABLE[(crc ^ uint8[i]) & 0xFF] ^ (crc >>> 8);
-      }
+      for (let i = 0; i < uint8.length; i++) crc = CRC32_TABLE[(crc ^ uint8[i]) & 0xFF] ^ (crc >>> 8);
       return (crc ^ 0xFFFFFFFF) >>> 0;
     }
 
@@ -2388,15 +1601,14 @@
         let dataBytes = new Uint8Array(await entry.blob.arrayBuffer());
         const fileCrc = crc32(dataBytes);
         const size = dataBytes.length;
-        // Giải phóng Uint8Array khỏi JS heap ngay sau khi tính CRC32; dùng thẳng entry.blob để tránh tràn RAM iOS
         dataBytes = null;
 
         const localHeader = new ArrayBuffer(30 + nameBytes.length);
         const lv = new DataView(localHeader);
         lv.setUint32(0, 0x04034b50, true);
         lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0x0800, true); // UTF-8 flag
-        lv.setUint16(8, 0, true);      // STORE (no compression needed for JPEG)
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
         lv.setUint16(10, dosTime, true);
         lv.setUint16(12, dosDate, true);
         lv.setUint32(14, fileCrc, true);
@@ -2454,10 +1666,7 @@
     }
 
     function sanitizeFolderSegment(str) {
-      return String(str || "")
-        .replace(/[\\/:*?"<>|]/g, "-")
-        .replace(/\s+/g, " ")
-        .trim();
+      return String(str || "").replace(/[\/:*?"<>|]/g, "-").replace(/\s+/g, " ").trim();
     }
 
     async function exportAllZip() {
@@ -2472,37 +1681,9 @@
       btn.disabled = true;
 
       try {
-        let photos = await dbGetAllPhotos();
-        const localMap = new Map(photos.map(p => [p.key, p]));
-        const cycleItems = getCycleItems();
-        for (const it of cycleItems) {
-          for (const u of it.units) {
-            for (const s of [0, 1, 2]) {
-              const list = getStagePhotos(it.id, u, s);
-              for (let idx = 0; idx < list.length; idx++) {
-                const entry = list[idx];
-                const k = makePhotoKey(it.id, u, s, entry.id);
-                const legacyK = makePhotoKey(it.id, u, s);
-                if (entry && !localMap.has(k) && !(idx === 0 && localMap.has(legacyK)) && entry.cloudUrl) {
-                  try {
-                    const resp = await fetch(entry.cloudUrl);
-                    if (resp.ok) {
-                      const blob = await resp.blob();
-                      localMap.set(k, {
-                        key: k,
-                        fileName: entry.fileName || `${slugify(state.station)}_${slugify(it.id)}_${STAGES[s].slug}_${idx + 1}.jpg`,
-                        blob
-                      });
-                    }
-                  } catch (e) {}
-                }
-              }
-            }
-          }
-        }
-        photos = Array.from(localMap.values());
+        const photos = await dbGetAllPhotos();
         if (!photos.length) {
-          showToast("Chưa có ảnh nào trong kho để xuất ZIP.", "warning");
+          showToast("Chưa có ảnh gốc nào trong máy này để xuất ZIP.", "warning");
           return;
         }
 
@@ -2511,43 +1692,30 @@
         const yearStr = String(now.getFullYear());
         const rootFolder = sanitizeFolderSegment(`Bảo trì bảo dưỡng tuyến - Tháng ${monthStr}-${yearStr}`);
         const stationFolder = sanitizeFolderSegment(state.station || "Trạm QL12A");
+        const itemMap = new Map(state.items.map(it => [it.id, it]));
 
-        const itemMap = new Map();
-        state.items.forEach(it => itemMap.set(it.id, it));
-
-        // Sắp xếp theo key / tên file để gọn gàng theo từng hạng mục và bước
         photos.sort((a, b) => (a.key || a.fileName).localeCompare(b.key || b.fileName));
         const usedPaths = new Set();
 
         const entries = photos.map((p, idx) => {
-          let baseName = p.fileName || `anh_${idx + 1}.jpg`;
+          const baseName = p.fileName || `anh_${idx + 1}.jpg`;
           let fullPath = `${rootFolder}/${stationFolder}/${baseName}`;
 
-          // Phân tích key dạng: `${scope}__${itemId}__${unit}__${stageIdx}[__${photoId}]` hoặc legacy
           const parts = (p.key || "").split("__");
-          if (parts.length >= 3) {
-            const [itemId, unit, stageIdxStr] = parts.length >= 4 ? parts.slice(1, 4) : parts.slice(0, 3);
+          if (parts.length >= 4) {
+            const [, itemId, unit, stageIdxStr] = parts;
             const stageIdx = Number(stageIdxStr);
             const item = itemMap.get(itemId);
             const groupFolder = sanitizeFolderSegment(item ? item.group : "Khác");
-            const itemTitle = item ? `${item.id} - ${item.name}` : itemId;
-            const itemFolder = sanitizeFolderSegment(itemTitle);
-            const stageFolder = sanitizeFolderSegment(
-              (STAGES[stageIdx] && STAGES[stageIdx].label) || `Bước ${stageIdx + 1}`
-            );
+            const itemFolder = sanitizeFolderSegment(item ? `${item.id} - ${item.name}` : itemId);
+            const stageFolder = sanitizeFolderSegment((STAGES[stageIdx] && STAGES[stageIdx].label) || `Bước ${stageIdx + 1}`);
 
-            // Nếu mục có chia làn (Làn Vào / Làn Ra / Làn 3 (Ra) / Làn 4 (Ra)), thêm thư mục làn hoặc giữ gọn
-            if (unit && unit !== "Chung") {
-              const unitFolder = sanitizeFolderSegment(unit);
-              fullPath = `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${unitFolder}/${stageFolder}/${baseName}`;
-            } else {
-              fullPath = `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${stageFolder}/${baseName}`;
-            }
+            fullPath = (unit && unit !== "Chung")
+              ? `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${sanitizeFolderSegment(unit)}/${stageFolder}/${baseName}`
+              : `${rootFolder}/${stationFolder}/${groupFolder}/${itemFolder}/${stageFolder}/${baseName}`;
           }
 
-          if (usedPaths.has(fullPath)) {
-            fullPath = fullPath.replace(/\.jpg$/i, `_${idx + 1}.jpg`);
-          }
+          if (usedPaths.has(fullPath)) fullPath = fullPath.replace(/\.jpg$/i, `_${idx + 1}.jpg`);
           usedPaths.add(fullPath);
           return { name: fullPath, blob: p.blob };
         });
@@ -2555,8 +1723,7 @@
         const zipBlob = await buildZipBlob(entries, (cur, tot) => {
           lbl.textContent = `Đang nén ${cur}/${tot}...`;
         });
-        const ts = formatNow().file;
-        const zipFileName = `${slugify(state.station)}_BaoTriBaoDuong_T${monthStr}_${yearStr}_${ts}.zip`;
+        const zipFileName = `${slugify(state.station)}_BaoTriBaoDuong_T${monthStr}_${yearStr}_${formatNow().file}.zip`;
 
         const url = URL.createObjectURL(zipBlob);
         const a = document.createElement("a");
@@ -2578,6 +1745,7 @@
       }
     }
 
+    // Modal & Scroll Lock Manager
     let savedScrollY = 0;
     function syncBodyScrollLock() {
       const anyOpen = ["camView", "resultModal", "summaryModal", "addModal", "pinModal", "viewerModal", "resetModal"].some(
@@ -2589,16 +1757,20 @@
           document.body.style.top = `-${savedScrollY}px`;
           document.body.classList.add("modal-open");
         }
-      } else {
-        if (document.body.classList.contains("modal-open")) {
-          document.body.classList.remove("modal-open");
-          document.body.style.top = "";
-          window.scrollTo(0, savedScrollY);
-        }
+      } else if (document.body.classList.contains("modal-open")) {
+        document.body.classList.remove("modal-open");
+        document.body.style.top = "";
+        window.scrollTo(0, savedScrollY);
       }
     }
 
-    // Đồng bộ thuộc tính cycle (tháng/quý) cho danh sách thiết bị đã lưu trước đó
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("hidden", !show);
+      syncBodyScrollLock();
+    }
+
     function loadMergedItems() {
       const saved = JSON.parse(localStorage.getItem("etc_items_v5") || "null");
       if (!saved) return DEFAULT_ITEMS;
@@ -2632,13 +1804,11 @@
       appId: "1:513612266123:web:52f193539de778598d328e"
     };
 
-    // App State
     let state = {
       station: localStorage.getItem("etc_station_v5") || "Trạm QL12A",
       cycleMode: localStorage.getItem("etc_cycle_mode_v1") || "month",
       roleMode: localStorage.getItem("etc_role_mode_v1") || "worker",
       stationPins: Object.assign({}, DEFAULT_STATION_PINS, JSON.parse(localStorage.getItem("etc_station_pins_v1") || "{}")),
-      unlockedStations: JSON.parse(sessionStorage.getItem("etc_unlocked_stations_v1") || "{}"),
       items: loadMergedItems(),
       records: {},
       selectedUnitByItem: {},
@@ -2649,6 +1819,7 @@
       currentItem: null,
       currentStage: 0,
       currentUnit: "Làn Vào",
+      currentPhotoIdx: 0,
       facingMode: "environment",
       stream: null,
       gpsEnabled: false,
@@ -2656,22 +1827,26 @@
       fontSizeIndex: 1,
       alignRight: false,
       lastBlob: null,
-      lastDataUrl: "",
       lastFileName: "",
       fbReady: false
     };
 
-    let fbApp = null;
     let fbDb = null;
-    let fbStorage = null;
     let fbRecordsRef = null;
     let fbPinRef = null;
+    let lastSyncError = "";
 
     function showSyncDiagnostic() {
       const path = getCycleRoomPath();
       const msg = lastSyncError
-        ? `Trạng thái: LỖI ĐỒNG BỘ\nMã lỗi Firebase: ${lastSyncError}\nĐường dẫn ghi: ${path}\n\nNếu báo PERMISSION_DENIED: vào Firebase Console -> Realtime Database -> tab Rules và bấm PUBLISH quyền ".read": true, ".write": true.`
-        : `Trạng thái: ${state.fbReady ? "ĐÃ KẾT NỐI (Live)" : "CHƯA KẾT NỐI"}\nDatabase: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}\nĐường dẫn trạm: ${path}`;
+        ? `Trạng thái: LỖI ĐỒNG BỘ
+Mã lỗi Firebase: ${lastSyncError}
+Đường dẫn ghi: ${path}
+
+Nếu báo PERMISSION_DENIED: vào Firebase Console -> Realtime Database -> tab Rules và bấm PUBLISH quyền ".read": true, ".write": true.`
+        : `Trạng thái: ${state.fbReady ? "ĐÃ KẾT NỐI (Live)" : "CHƯA KẾT NỐI"}
+Database: ${EMBEDDED_FIREBASE_CONFIG.databaseURL}
+Đường dẫn trạm: ${path}`;
       alert(msg);
     }
 
@@ -2689,70 +1864,57 @@
     }
 
     async function initFirebase() {
-      if (!EMBEDDED_FIREBASE_CONFIG || !EMBEDDED_FIREBASE_CONFIG.apiKey || typeof firebase === "undefined") {
+      if (!EMBEDDED_FIREBASE_CONFIG.apiKey || typeof firebase === "undefined") {
         state.fbReady = false;
         updateCloudStatusUI("offline", "Offline");
         return false;
       }
       try {
         updateCloudStatusUI("syncing", "Đang kết nối...");
-        if (!firebase.apps.length) {
-          fbApp = firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
-        } else {
-          fbApp = firebase.app();
-        }
+        if (!firebase.apps.length) firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
         fbDb = firebase.database();
         if (firebase.auth) {
-          try {
-            await firebase.auth().signInAnonymously();
-          } catch (authErr) {}
+          try { await firebase.auth().signInAnonymously(); } catch (e) {}
         }
         state.fbReady = true;
         updateCloudStatusUI("online", "Live");
         attachStationRealtimeListeners();
         return true;
       } catch (err) {
-        console.error("Firebase init failed:", err);
         state.fbReady = false;
         updateCloudStatusUI("offline", "Lỗi kết nối");
         return false;
       }
     }
 
-    function encodeFbKey(k) {
-      return String(k || "").replace(/\./g, "_dot_").replace(/[#$\[\]\/]/g, "_");
-    }
-    function decodeFbKey(k) {
-      return String(k || "").replace(/_dot_/g, ".");
-    }
+    function encodeFbKey(k) { return String(k || "").replace(/\./g, "_dot_").replace(/[#$\[\]\/]/g, "_"); }
+    function decodeFbKey(k) { return String(k || "").replace(/_dot_/g, "."); }
+
     function encodeRecordsForFb(records) {
       const out = {};
       for (const itemId of Object.keys(records || {})) {
         const encItem = encodeFbKey(itemId);
         out[encItem] = {};
         for (const unit of Object.keys(records[itemId] || {})) {
-          const encUnit = encodeFbKey(unit);
-          out[encItem][encUnit] = records[itemId][unit];
+          out[encItem][encodeFbKey(unit)] = records[itemId][unit];
         }
       }
       return out;
     }
+
     function decodeRecordsFromFb(remote) {
       const out = {};
       for (const encItem of Object.keys(remote || {})) {
         const itemId = decodeFbKey(encItem);
         out[itemId] = {};
         for (const encUnit of Object.keys(remote[encItem] || {})) {
-          const unit = decodeFbKey(encUnit);
-          out[itemId][unit] = remote[encItem][encUnit];
+          out[itemId][decodeFbKey(encUnit)] = remote[encItem][encUnit];
         }
       }
       return out;
     }
 
-    function getStationKey() {
-      return slugify(state.station || "tram_default").toLowerCase();
-    }
+    function getStationKey() { return slugify(state.station || "tram_default").toLowerCase(); }
 
     function getCycleRoomPath() {
       const now = new Date();
@@ -2766,8 +1928,7 @@
       if (fbRecordsRef) fbRecordsRef.off();
       if (fbPinRef) fbPinRef.off();
 
-      const stKey = getStationKey();
-      fbPinRef = fbDb.ref(`etc_stations/${stKey}/pin`);
+      fbPinRef = fbDb.ref(`etc_stations/${getStationKey()}/pin`);
       fbPinRef.on("value", snap => {
         const remotePin = snap.val();
         if (remotePin && typeof remotePin === "string") {
@@ -2781,33 +1942,30 @@
       fbRecordsRef = fbDb.ref(`${getCycleRoomPath()}/records`);
       fbRecordsRef.on("value", snap => {
         const rawRemote = snap.val();
+        // Bảo vệ dữ liệu local: nếu server đang rỗng nhưng máy đang có ảnh chụp -> đẩy máy lên server thay vì xóa trắng
+        if (!rawRemote && Object.keys(state.records || {}).length > 0) {
+          fbRecordsRef.set(encodeRecordsForFb(state.records)).catch(() => {});
+          return;
+        }
         const remoteData = (rawRemote && typeof rawRemote === "object") ? decodeRecordsFromFb(rawRemote) : {};
         const nextHash = JSON.stringify(remoteData);
         if (nextHash === lastRemoteSnapshotHash) return;
         lastRemoteSnapshotHash = nextHash;
 
         state.records = remoteData;
-        try {
-          localStorage.setItem(getLocalRecordsStorageKey(), nextHash);
-        } catch (e) {}
+        try { localStorage.setItem(getLocalRecordsStorageKey(), nextHash); } catch (e) {}
 
         clearTimeout(fbRenderTimer);
         fbRenderTimer = setTimeout(() => {
-          if (!document.getElementById("listView").classList.contains("hidden")) {
-            renderList();
-          }
-          if (!document.getElementById("camView").classList.contains("hidden") && state.currentItem) {
-            syncCameraUI();
-          }
+          if (!document.getElementById("listView").classList.contains("hidden")) renderList();
+          if (!document.getElementById("camView").classList.contains("hidden") && state.currentItem) syncCameraUI();
         }, 140);
       }, err => {
-        console.warn("Firebase read error:", err);
         lastSyncError = (err && (err.code || err.message)) || "READ_ERROR";
         updateCloudStatusUI("offline", "Lỗi: " + lastSyncError);
       });
     }
 
-    let lastSyncError = "";
     async function syncStageToCloud(itemId, unit, stageIdx, photoList) {
       if (!state.fbReady || !fbDb) {
         updateCloudStatusUI("offline", "Chưa kết nối");
@@ -2832,19 +1990,8 @@
         lastSyncError = "";
         updateCloudStatusUI("online", "Live");
       } catch (err) {
-        console.error("Cloud sync error:", err);
         lastSyncError = (err && (err.code || err.message)) || "UNKNOWN";
         updateCloudStatusUI("offline", "Lỗi: " + lastSyncError);
-      }
-    }
-
-    async function deleteStageFromCloud(itemId, unit, stageIdx) {
-      if (!state.fbReady || !fbDb) return;
-      try {
-        const fbPath = `${getCycleRoomPath()}/records/${encodeFbKey(itemId)}/${encodeFbKey(unit)}/${stageIdx}`;
-        await fbDb.ref(fbPath).remove();
-      } catch (err) {
-        console.warn("Cloud delete error:", err);
       }
     }
 
@@ -2857,13 +2004,7 @@
       document.getElementById("oldPinInput").value = "";
       document.getElementById("newPinInput").value = "";
       document.getElementById("confirmPinInput").value = "";
-      document.getElementById("pinModal").classList.remove("hidden");
-      syncBodyScrollLock();
-    }
-
-    function closePinManageModal() {
-      document.getElementById("pinModal").classList.add("hidden");
-      syncBodyScrollLock();
+      toggleModal("pinModal", true);
     }
 
     async function saveStationPin() {
@@ -2873,7 +2014,7 @@
       const confirmPin = document.getElementById("confirmPinInput").value.trim();
 
       if (oldPin !== currentExpected) {
-        alert(`Mã PIN hiện tại của ${state.station} không đúng (mặc định ban đầu: ${DEFAULT_STATION_PINS[state.station] || '1234'}).`);
+        alert(`Mã PIN hiện tại của ${state.station} không đúng (mặc định ban đầu: ${DEFAULT_STATION_PINS[state.station] || "1234"}).`);
         return;
       }
       if (!/^\d{4,6}$/.test(newPin)) {
@@ -2887,142 +2028,80 @@
 
       state.stationPins[state.station] = newPin;
       localStorage.setItem("etc_station_pins_v1", JSON.stringify(state.stationPins));
-      state.unlockedStations[state.station] = newPin;
-      sessionStorage.setItem("etc_unlocked_stations_v1", JSON.stringify(state.unlockedStations));
-
       if (state.fbReady && fbDb) {
-        try {
-          await fbDb.ref(`etc_stations/${getStationKey()}/pin`).set(newPin);
-        } catch (e) {}
+        try { await fbDb.ref(`etc_stations/${getStationKey()}/pin`).set(newPin); } catch (e) {}
       }
       showToast(`Đã cập nhật mã PIN mới cho ${state.station}!`, "success");
-      closePinManageModal();
+      toggleModal("pinModal", false);
     }
 
     function selectStartRole(role) {
       state.roleMode = role;
       localStorage.setItem("etc_role_mode_v1", role);
       const sub = document.getElementById("startRoleSubtitle");
-      if (sub) {
-        sub.textContent = role === "viewer" ? "Chế độ: Giám sát (Chỉ xem)" : "Chọn trạm & kỳ bảo dưỡng";
-      }
+      if (sub) sub.textContent = role === "viewer" ? "Chế độ: Giám sát (Chỉ xem)" : "Chọn trạm & kỳ bảo dưỡng";
     }
 
     function openViewerModal() {
       const stSel = document.getElementById("viewerStationSelect");
       const cySel = document.getElementById("viewerCycleSelect");
       if (stSel) {
-        const hasOpt = Array.from(stSel.options).some(o => o.value === state.station);
-        if (!hasOpt && state.station) {
+        if (state.station && !Array.from(stSel.options).some(o => o.value === state.station)) {
           const opt = document.createElement("option");
-          opt.value = state.station;
-          opt.textContent = state.station;
+          opt.value = opt.textContent = state.station;
           stSel.appendChild(opt);
         }
         stSel.value = state.station;
       }
       if (cySel) cySel.value = state.cycleMode;
-      document.getElementById("viewerModal").classList.remove("hidden");
-      syncBodyScrollLock();
-    }
-
-    function closeViewerModal() {
-      document.getElementById("viewerModal").classList.add("hidden");
-      syncBodyScrollLock();
+      toggleModal("viewerModal", true);
     }
 
     function enterViewerModeFromModal() {
-      const station = document.getElementById("viewerStationSelect").value;
-      const cycle = document.getElementById("viewerCycleSelect").value;
-      state.station = station;
-      state.cycleMode = cycle;
+      state.station = document.getElementById("viewerStationSelect").value;
+      state.cycleMode = document.getElementById("viewerCycleSelect").value;
       selectStartRole("viewer");
-      closeViewerModal();
-
-      state.activeGroup = "Tất cả";
-      saveState();
-      state.records = loadLocalRecordsForCurrentScope(); if (state.fbReady) attachStationRealtimeListeners();
-      document.getElementById("startView").classList.add("hidden");
-      document.getElementById("listView").classList.remove("hidden");
-      document.getElementById("viewerBanner").classList.remove("hidden");
-      renderTabs();
-      renderList();
-      window.scrollTo(0, 0);
+      toggleModal("viewerModal", false);
+      launchListView(true);
     }
 
     function switchToWorkerMode() {
-      state.roleMode = "worker";
-      localStorage.setItem("etc_role_mode_v1", "worker");
+      selectStartRole("worker");
       document.getElementById("viewerBanner").classList.add("hidden");
       renderList();
     }
 
-    function getLocalRecordsStorageKey() {
-      return `etc_records_v6_${getSessionScopeKey()}`;
-    }
+    function getLocalRecordsStorageKey() { return `etc_records_v6_${getSessionScopeKey()}`; }
 
     function loadLocalRecordsForCurrentScope() {
-      try {
-        return JSON.parse(localStorage.getItem(getLocalRecordsStorageKey()) || "{}");
-      } catch (e) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(getLocalRecordsStorageKey()) || "{}"); }
+      catch (e) { return {}; }
     }
 
     function saveState() {
       localStorage.setItem("etc_station_v5", state.station);
       localStorage.setItem("etc_cycle_mode_v1", state.cycleMode);
       localStorage.setItem("etc_items_v5", JSON.stringify(state.items));
-      try {
-        localStorage.setItem(getLocalRecordsStorageKey(), JSON.stringify(state.records));
-      } catch (e) {
-        console.warn("Bộ nhớ localStorage đầy.");
-      }
+      try { localStorage.setItem(getLocalRecordsStorageKey(), JSON.stringify(state.records)); } catch (e) {}
     }
 
     function normalizeStagePhotoList(raw) {
       if (!raw) return [];
-      if (Array.isArray(raw)) {
-        return raw.filter(Boolean).map((p, i) => ({
-          id: p.id || `legacy_${i}`,
-          done: true,
-          time: p.time || "",
-          thumb: p.thumb || "",
-          fileName: p.fileName || "",
-          cloudUrl: p.cloudUrl || "",
-          updatedAt: p.updatedAt || 0
-        }));
-      }
-      if (typeof raw === "object" && (raw.done || raw.thumb || raw.fileName || raw.cloudUrl)) {
-        return [{
-          id: raw.id || "legacy_0",
-          done: true,
-          time: raw.time || "",
-          thumb: raw.thumb || "",
-          fileName: raw.fileName || "",
-          cloudUrl: raw.cloudUrl || "",
-          updatedAt: raw.updatedAt || 0
-        }];
-      }
-      return [];
+      const arr = Array.isArray(raw) ? raw : (typeof raw === "object" && (raw.done || raw.thumb || raw.fileName) ? [raw] : []);
+      return arr.filter(Boolean).map((p, i) => ({
+        id: p.id || `legacy_${i}`,
+        done: true,
+        time: p.time || "",
+        thumb: p.thumb || "",
+        fileName: p.fileName || "",
+        updatedAt: p.updatedAt || 0
+      }));
     }
 
-    function getUnitRecord(itemId, unit) {
-      return (state.records[itemId] && state.records[itemId][unit]) || {};
-    }
-
-    function getStagePhotos(itemId, unit, stageIdx) {
-      const rec = getUnitRecord(itemId, unit);
-      return normalizeStagePhotoList(rec[stageIdx]);
-    }
-
-    function isUnitComplete(itemId, unit) {
-      return [0, 1, 2].every(s => getStagePhotos(itemId, unit, s).length > 0);
-    }
-
-    function isItemFullyComplete(item) {
-      return item.units.every(u => isUnitComplete(item.id, u));
-    }
+    function getUnitRecord(itemId, unit) { return (state.records[itemId] && state.records[itemId][unit]) || {}; }
+    function getStagePhotos(itemId, unit, stageIdx) { return normalizeStagePhotoList(getUnitRecord(itemId, unit)[stageIdx]); }
+    function isUnitComplete(itemId, unit) { return [0, 1, 2].every(s => getStagePhotos(itemId, unit, s).length > 0); }
+    function isItemFullyComplete(item) { return item.units.every(u => isUnitComplete(item.id, u)); }
 
     async function removeSingleStagePhoto(itemId, unit, stageIdx, photoIdx, skipConfirm = false) {
       if (state.roleMode === "viewer") {
@@ -3031,15 +2110,11 @@
       }
       const list = getStagePhotos(itemId, unit, stageIdx);
       if (!list.length) return false;
-      const targetIdx = (typeof photoIdx === "number" && photoIdx >= 0 && photoIdx < list.length)
-        ? photoIdx
-        : (list.length - 1);
+      const targetIdx = (typeof photoIdx === "number" && photoIdx >= 0 && photoIdx < list.length) ? photoIdx : (list.length - 1);
       const target = list[targetIdx];
       const stgLabel = STAGES[stageIdx] ? STAGES[stageIdx].label : "";
       const unitLabel = unit === "Chung" ? "" : ` (${unit})`;
-      if (!skipConfirm && !confirm(`Xóa ảnh #${targetIdx + 1} của mục ${itemId}${unitLabel} - ${stgLabel}?`)) {
-        return false;
-      }
+      if (!skipConfirm && !confirm(`Xóa ảnh #${targetIdx + 1} của mục ${itemId}${unitLabel} - ${stgLabel}?`)) return false;
 
       const nextList = list.filter((_, idx) => idx !== targetIdx);
       if (!state.records[itemId]) state.records[itemId] = {};
@@ -3048,54 +2123,31 @@
         state.records[itemId][unit][stageIdx] = nextList;
       } else {
         delete state.records[itemId][unit][stageIdx];
-        if (Object.keys(state.records[itemId][unit]).length === 0) {
-          delete state.records[itemId][unit];
-        }
-        if (Object.keys(state.records[itemId]).length === 0) {
-          delete state.records[itemId];
-        }
+        if (!Object.keys(state.records[itemId][unit]).length) delete state.records[itemId][unit];
+        if (!Object.keys(state.records[itemId]).length) delete state.records[itemId];
       }
       saveState();
 
       await dbDeletePhoto(makePhotoKey(itemId, unit, stageIdx, target.id));
-      if (targetIdx === 0) {
-        await dbDeletePhoto(makePhotoKey(itemId, unit, stageIdx));
-      }
+      if (targetIdx === 0) await dbDeletePhoto(makePhotoKey(itemId, unit, stageIdx));
       await syncStageToCloud(itemId, unit, stageIdx, nextList);
       showToast(`Đã xóa ảnh #${targetIdx + 1} (${itemId} - ${stgLabel})`, "info");
       return true;
     }
 
-    async function deletePhotoFromCard(event, itemId, unit, stageIdx, photoIdx) {
-      event.stopPropagation();
-      const ok = await removeSingleStagePhoto(itemId, unit, stageIdx, photoIdx, false);
-      if (ok) updateSingleCard(itemId);
-    }
-
-    function openCameraAddMore(event, itemId, unit, stageIdx) {
-      event.stopPropagation();
-      openCamera(itemId, unit, stageIdx);
-    }
-
     function restoreLiveCamera() {
       const video = document.getElementById("videoEl");
-      if (video) {
-        video.classList.remove("hidden");
-      }
+      if (video) video.classList.remove("hidden");
       const hasLiveTrack = state.stream && state.stream.getVideoTracks().some(t => t.readyState === "live");
-      if (!hasLiveTrack) {
-        startCamera();
-      } else if (video) {
-        video.play().catch(() => startCamera());
-      }
+      if (!hasLiveTrack) startCamera();
+      else if (video) video.play().catch(() => startCamera());
     }
 
     async function deleteCurrentStagePhoto() {
       if (!state.currentItem) return;
       const list = getStagePhotos(state.currentItem.id, state.currentUnit, state.currentStage);
       if (!list.length) return;
-      const ok = await removeSingleStagePhoto(state.currentItem.id, state.currentUnit, state.currentStage, list.length - 1, false);
-      if (ok) {
+      if (await removeSingleStagePhoto(state.currentItem.id, state.currentUnit, state.currentStage, list.length - 1, false)) {
         restoreLiveCamera();
         syncCameraUI();
         updateSingleCard(state.currentItem.id);
@@ -3107,10 +2159,8 @@
       const list = getStagePhotos(state.currentItem.id, state.currentUnit, state.currentStage);
       if (!list.length) return;
       const targetIdx = (typeof state.currentPhotoIdx === "number" && state.currentPhotoIdx >= 0 && state.currentPhotoIdx < list.length)
-        ? state.currentPhotoIdx
-        : (list.length - 1);
-      const ok = await removeSingleStagePhoto(state.currentItem.id, state.currentUnit, state.currentStage, targetIdx, false);
-      if (ok) {
+        ? state.currentPhotoIdx : (list.length - 1);
+      if (await removeSingleStagePhoto(state.currentItem.id, state.currentUnit, state.currentStage, targetIdx, false)) {
         const remaining = getStagePhotos(state.currentItem.id, state.currentUnit, state.currentStage);
         if (remaining.length > 0) {
           previewCapturedPhoto(state.currentItem.id, state.currentUnit, state.currentStage, Math.min(targetIdx, remaining.length - 1));
@@ -3125,20 +2175,14 @@
       }
     }
 
-    function getCycleItems() {
-      return state.items.filter(it => it.cycle === state.cycleMode);
-    }
+    function getCycleItems() { return state.items.filter(it => it.cycle === state.cycleMode); }
 
     function initStartView() {
-      const monthCount = state.items.filter(it => it.cycle === "month").length;
-      const quarterCount = state.items.filter(it => it.cycle === "quarter").length;
-      const otherCount = state.items.filter(it => it.cycle === "other").length;
-      const mHint = document.getElementById("monthCountHint");
-      const qHint = document.getElementById("quarterCountHint");
-      const oHint = document.getElementById("otherCountHint");
-      if (mHint) mHint.textContent = `${monthCount} mục (12 lần/năm)`;
-      if (qHint) qHint.textContent = `${quarterCount} mục (4 lần/năm)`;
-      if (oHint) oHint.textContent = `${otherCount} mục (2T/6T/Năm)`;
+      const counts = { month: 0, quarter: 0, other: 0 };
+      state.items.forEach(it => { if (counts[it.cycle] !== undefined) counts[it.cycle]++; });
+      document.getElementById("monthCountHint").textContent = `${counts.month} mục (12 lần/năm)`;
+      document.getElementById("quarterCountHint").textContent = `${counts.quarter} mục (4 lần/năm)`;
+      document.getElementById("otherCountHint").textContent = `${counts.other} mục (2T/6T/Năm)`;
 
       let matchedPreset = false;
       document.querySelectorAll("#stationGrid .station-opt").forEach(btn => {
@@ -3146,10 +2190,7 @@
         btn.classList.toggle("active", isMatch);
         if (isMatch) matchedPreset = true;
       });
-      const customInput = document.getElementById("customStationInput");
-      if (customInput) {
-        customInput.value = matchedPreset ? "" : state.station;
-      }
+      document.getElementById("customStationInput").value = matchedPreset ? "" : state.station;
 
       document.getElementById("cycleOptMonth").classList.toggle("active", state.cycleMode === "month");
       document.getElementById("cycleOptQuarter").classList.toggle("active", state.cycleMode === "quarter");
@@ -3161,21 +2202,20 @@
       state.station = btn.dataset.station;
       document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      const customInput = document.getElementById("customStationInput");
-      if (customInput) customInput.value = "";
+      document.getElementById("customStationInput").value = "";
       saveState();
-      state.records = loadLocalRecordsForCurrentScope(); if (state.fbReady) attachStationRealtimeListeners();
+      attachStationRealtimeListeners();
     }
 
+    let customStationTimer = null;
     function onCustomStationInput(val) {
       const trimmed = val.trim();
-      if (trimmed) {
-        state.station = trimmed;
-        document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
-        saveState();
-        const pinEl = document.getElementById("stationPinInput");
-        if (pinEl) pinEl.value = state.unlockedStations[state.station] || "";
-      }
+      if (!trimmed) return;
+      state.station = trimmed;
+      document.querySelectorAll("#stationGrid .station-opt").forEach(b => b.classList.remove("active"));
+      saveState();
+      clearTimeout(customStationTimer);
+      customStationTimer = setTimeout(() => attachStationRealtimeListeners(), 250);
     }
 
     function selectStartCycle(mode) {
@@ -3184,7 +2224,19 @@
       document.getElementById("cycleOptQuarter").classList.toggle("active", mode === "quarter");
       document.getElementById("cycleOptOther").classList.toggle("active", mode === "other");
       saveState();
-      state.records = loadLocalRecordsForCurrentScope(); if (state.fbReady) attachStationRealtimeListeners();
+      attachStationRealtimeListeners();
+    }
+
+    function launchListView(isViewer) {
+      state.activeGroup = "Tất cả";
+      saveState();
+      attachStationRealtimeListeners();
+      document.getElementById("startView").classList.add("hidden");
+      document.getElementById("listView").classList.remove("hidden");
+      document.getElementById("viewerBanner").classList.toggle("hidden", !isViewer);
+      renderTabs();
+      renderList();
+      window.scrollTo(0, 0);
     }
 
     function enterWorkView() {
@@ -3193,16 +2245,7 @@
         return;
       }
       selectStartRole("worker");
-
-      state.activeGroup = "Tất cả";
-      saveState();
-      state.records = loadLocalRecordsForCurrentScope(); if (state.fbReady) attachStationRealtimeListeners();
-      document.getElementById("startView").classList.add("hidden");
-      document.getElementById("listView").classList.remove("hidden");
-      document.getElementById("viewerBanner").classList.toggle("hidden", state.roleMode !== "viewer");
-      renderTabs();
-      renderList();
-      window.scrollTo(0, 0);
+      launchListView(false);
     }
 
     function backToStartView() {
@@ -3212,38 +2255,30 @@
       window.scrollTo(0, 0);
     }
 
-    function editStationName() {
-      const next = prompt("Nhập tên trạm thu phí hiển thị trên ảnh:", state.station);
-      if (next && next.trim()) {
-        state.station = next.trim();
-        document.getElementById("stationTitle").textContent = state.station;
-        saveState();
-      }
-    }
-
     function renderTabs() {
       const cycleItems = getCycleItems();
       const availableGroups = GROUPS.filter(g => g === "Tất cả" || cycleItems.some(it => it.group === g));
-      if (!availableGroups.includes(state.activeGroup)) {
-        state.activeGroup = "Tất cả";
-      }
+      if (!availableGroups.includes(state.activeGroup)) state.activeGroup = "Tất cả";
+
       const container = document.getElementById("groupTabs");
       const prevScrollLeft = container.scrollLeft;
       container.innerHTML = availableGroups.map(g => `
-        <button class="tab-chip ${state.activeGroup === g ? 'active' : ''}" onclick="selectGroup('${g}')">${g}</button>
+        <button class="tab-chip ${state.activeGroup === g ? "active" : ""}" data-group="${escapeHtml(g)}">${escapeHtml(g)}</button>
       `).join("");
       container.scrollLeft = prevScrollLeft;
       const activeBtn = container.querySelector(".tab-chip.active");
-      if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+      if (activeBtn && activeBtn.scrollIntoView) {
         activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
       }
     }
 
-    function selectGroup(g) {
-      state.activeGroup = g;
+    document.getElementById("groupTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab-chip");
+      if (!btn) return;
+      state.activeGroup = btn.dataset.group;
       renderTabs();
       renderList();
-    }
+    });
 
     function setFilter(f, btn) {
       state.statusFilter = f;
@@ -3254,17 +2289,11 @@
 
     function updateHeaderStats() {
       document.getElementById("stationTitle").textContent = state.station;
-      const cycleBadge = document.getElementById("cycleBadgeLabel");
-      if (cycleBadge) {
-        const modeLabels = { month: "Theo Tháng", quarter: "Theo Quý", other: "Kỳ khác" };
-        cycleBadge.textContent = modeLabels[state.cycleMode] || "Theo Quý";
-      }
-      const cycleItems = getCycleItems();
-      let totalUnits = 0;
-      let doneUnits = 0;
-      let totalPhotos = 0;
+      const modeLabels = { month: "Theo Tháng", quarter: "Theo Quý", other: "Kỳ khác" };
+      document.getElementById("cycleBadgeLabel").textContent = modeLabels[state.cycleMode] || "Theo Quý";
 
-      cycleItems.forEach(it => {
+      let totalUnits = 0, doneUnits = 0, totalPhotos = 0;
+      getCycleItems().forEach(it => {
         it.units.forEach(u => {
           totalUnits++;
           let stagesDone = 0;
@@ -3280,23 +2309,20 @@
       document.getElementById("doneUnitsCount").textContent = doneUnits;
       document.getElementById("totalUnitsCount").textContent = totalUnits;
       document.getElementById("photoCount").textContent = totalPhotos;
+
       const zipBtn = document.getElementById("exportZipBtn");
-      if (state.roleMode === "viewer") {
-        document.getElementById("exportZipLabel").textContent = "ZIP (Tại máy chụp)";
-        if (zipBtn) zipBtn.style.opacity = "0.65";
-      } else {
-        document.getElementById("exportZipLabel").textContent = totalPhotos > 0 ? `Xuất ZIP (${totalPhotos})` : "Xuất ZIP";
-        if (zipBtn) zipBtn.style.opacity = "1";
-      }
+      const isViewer = state.roleMode === "viewer";
+      document.getElementById("exportZipLabel").textContent = isViewer
+        ? "ZIP (Tại máy chụp)"
+        : (totalPhotos > 0 ? `Xuất ZIP (${totalPhotos})` : "Xuất ZIP");
+      if (zipBtn) zipBtn.style.opacity = isViewer ? "0.65" : "1";
     }
 
     function updateGroupAccordionBadge(groupName) {
-      const accEl = document.querySelector(`.acc-group[data-group="${escapeHtml(groupName)}"]`);
+      const accEl = Array.from(document.querySelectorAll(".acc-group")).find(el => el.dataset.group === groupName);
       if (!accEl) return;
-      const allGroupItems = getCycleItems().filter(it => it.group === groupName);
-      let grpTotalUnits = 0;
-      let grpDoneUnits = 0;
-      allGroupItems.forEach(it => {
+      let grpTotalUnits = 0, grpDoneUnits = 0;
+      getCycleItems().filter(it => it.group === groupName).forEach(it => {
         it.units.forEach(u => {
           grpTotalUnits++;
           if (isUnitComplete(it.id, u)) grpDoneUnits++;
@@ -3307,7 +2333,7 @@
       const badgeEl = accEl.querySelector(".acc-badge");
       if (badgeEl) {
         badgeEl.classList.toggle("done", grpAllDone);
-        badgeEl.textContent = `${grpDoneUnits}/${grpTotalUnits} xong${grpAllDone ? ' ✓' : ''}`;
+        badgeEl.textContent = `${grpDoneUnits}/${grpTotalUnits} xong${grpAllDone ? " ✓" : ""}`;
       }
     }
 
@@ -3323,97 +2349,116 @@
         renderList();
         return;
       }
-      const q = document.getElementById("searchInput").value.trim();
-      const showGroupTag = !(state.activeGroup === "Tất cả" && !q);
+      const showGroupTag = !(state.activeGroup === "Tất cả" && !document.getElementById("searchInput").value.trim());
       const temp = document.createElement("div");
       temp.innerHTML = buildItemCardHtml(it, showGroupTag).trim();
-      if (temp.firstElementChild) {
-        cardEl.replaceWith(temp.firstElementChild);
-      }
+      if (temp.firstElementChild) cardEl.replaceWith(temp.firstElementChild);
       updateGroupAccordionBadge(it.group);
     }
 
-    function selectCardUnit(itemId, unit) {
-      state.selectedUnitByItem[itemId] = unit;
-      updateSingleCard(itemId);
-    }
-
     function buildItemCardHtml(it, showGroupTag) {
-        const activeUnit = (state.selectedUnitByItem[it.id] && it.units.includes(state.selectedUnitByItem[it.id]))
-          ? state.selectedUnitByItem[it.id]
-          : it.units[0];
-        const doneSubCount = it.units.filter(u => isUnitComplete(it.id, u)).length;
-        const fullDone = doneSubCount === it.units.length;
-        const rec = getUnitRecord(it.id, activeUnit);
+      const isViewer = state.roleMode === "viewer";
+      const activeUnit = (state.selectedUnitByItem[it.id] && it.units.includes(state.selectedUnitByItem[it.id]))
+        ? state.selectedUnitByItem[it.id] : it.units[0];
+      const doneSubCount = it.units.filter(u => isUnitComplete(it.id, u)).length;
+      const fullDone = doneSubCount === it.units.length;
+      const eId = escapeHtml(it.id);
 
-        const unitPillsHtml = it.units.length > 1 ? `
-          <div class="subunit-pills">
-            ${it.units.map(u => {
-              const uCnt = [0, 1, 2].filter(s => getStagePhotos(it.id, u, s).length > 0).length;
-              const uPhotos = [0, 1, 2].reduce((acc, s) => acc + getStagePhotos(it.id, u, s).length, 0);
-              const uDone = uCnt === 3;
+      const unitPillsHtml = it.units.length > 1 ? `
+        <div class="subunit-pills">
+          ${it.units.map(u => {
+            const uCnt = [0, 1, 2].filter(s => getStagePhotos(it.id, u, s).length > 0).length;
+            const uPhotos = [0, 1, 2].reduce((acc, s) => acc + getStagePhotos(it.id, u, s).length, 0);
+            const uDone = uCnt === 3;
+            return `
+              <button class="sub-pill ${activeUnit === u ? "active" : ""} ${uDone ? "sub-done" : ""}"
+                      data-action="select-unit" data-id="${eId}" data-unit="${escapeHtml(u)}">
+                ${escapeHtml(u)} (${uCnt}/3${uPhotos > uCnt ? ` • ${uPhotos} ảnh` : ""})${uDone ? " ✓" : ""}
+              </button>
+            `;
+          }).join("")}
+        </div>
+      ` : "";
+
+      const activeStagesDone = [0, 1, 2].filter(s => getStagePhotos(it.id, activeUnit, s).length > 0).length;
+      const activeTotalPhotos = [0, 1, 2].reduce((acc, s) => acc + getStagePhotos(it.id, activeUnit, s).length, 0);
+      const eUnit = escapeHtml(activeUnit);
+
+      return `
+        <div id="card_${slugify(it.id)}" class="card ${fullDone ? "done" : ""}">
+          <div class="card-header">
+            <div>
+              <span class="item-code">${eId}</span>
+              ${it.freqLabel ? `<span class="item-cycle-tag">${escapeHtml(it.freqLabel)}</span>` : ""}
+              ${showGroupTag ? `<span class="item-group-tag">${escapeHtml(it.group)}</span>` : ""}
+              <div class="item-title">${escapeHtml(it.name)}</div>
+            </div>
+            <span class="unit-progress-badge ${fullDone ? "complete" : ""}">
+              ${it.units.length > 1 ? `${doneSubCount}/${it.units.length} phần` : `${activeStagesDone}/3 bước (${activeTotalPhotos} ảnh)`}${fullDone ? " ✓" : ""}
+            </span>
+          </div>
+
+          ${unitPillsHtml}
+
+          <div class="stage-grid">
+            ${[0, 1, 2].map(s => {
+              const photos = getStagePhotos(it.id, activeUnit, s);
+              const hasPhotos = photos.length > 0;
               return `
-                <button class="sub-pill ${activeUnit === u ? 'active' : ''} ${uDone ? 'sub-done' : ''}"
-                        onclick="selectCardUnit('${it.id}', '${u}')">
-                  ${u} (${uCnt}/3${uPhotos > uCnt ? ` • ${uPhotos} ảnh` : ''})${uDone ? ' ✓' : ''}
-                </button>
+                <div class="stage-cell">
+                  <div class="stage-btn ${hasPhotos ? "captured" : ""}"
+                       data-action="${hasPhotos ? "preview-photo" : "open-camera"}"
+                       data-id="${eId}" data-unit="${eUnit}" data-stage="${s}" data-idx="${photos.length - 1}">
+                    <span class="stage-label-text">${STAGES[s].label}${hasPhotos ? ` (${photos.length})` : ""}</span>
+                    ${hasPhotos ? `
+                      <div class="stage-thumbs-grid ${photos.length === 1 ? "single" : ""}">
+                        ${photos.map((p, pIdx) => `
+                          <div class="stage-thumb-item" data-action="preview-photo" data-id="${eId}" data-unit="${eUnit}" data-stage="${s}" data-idx="${pIdx}" title="Xem ảnh #${pIdx + 1}">
+                            <img src="${p.thumb || ""}" alt="ảnh ${pIdx + 1}" />
+                            ${!isViewer ? `
+                              <button class="stage-thumb-del" data-action="delete-photo" data-id="${eId}" data-unit="${eUnit}" data-stage="${s}" data-idx="${pIdx}" title="Xóa ảnh #${pIdx + 1}" aria-label="Xóa ảnh">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                              </button>
+                            ` : ""}
+                          </div>
+                        `).join("")}
+                      </div>
+                      ${!isViewer ? `
+                        <button type="button" class="stage-add-more-btn" data-action="open-camera" data-id="${eId}" data-unit="${eUnit}" data-stage="${s}">
+                          + Chụp thêm
+                        </button>
+                      ` : ""}
+                    ` : ""}
+                  </div>
+                </div>
               `;
             }).join("")}
           </div>
-        ` : "";
-
-        const activeStagesDone = [0, 1, 2].filter(s => getStagePhotos(it.id, activeUnit, s).length > 0).length;
-        const activeTotalPhotos = [0, 1, 2].reduce((acc, s) => acc + getStagePhotos(it.id, activeUnit, s).length, 0);
-
-        const safeCardDomId = `card_${slugify(it.id)}`;
-        return `
-          <div id="${safeCardDomId}" class="card ${fullDone ? 'done' : ''}">
-            <div class="card-header">
-              <div>
-                <span class="item-code">${escapeHtml(it.id)}</span>
-                ${it.freqLabel ? `<span class="item-cycle-tag">${escapeHtml(it.freqLabel)}</span>` : ''}
-                ${showGroupTag ? `<span class="item-group-tag">${escapeHtml(it.group)}</span>` : ''}
-                <div class="item-title">${escapeHtml(it.name)}</div>
-              </div>
-              <span class="unit-progress-badge ${fullDone ? 'complete' : ''}">
-                ${it.units.length > 1 ? `${doneSubCount}/${it.units.length} phần` : `${activeStagesDone}/3 bước (${activeTotalPhotos} ảnh)`}${fullDone ? ' ✓' : ''}
-              </span>
-            </div>
-
-            ${unitPillsHtml}
-
-            <div class="stage-grid">
-              ${[0, 1, 2].map(s => {
-                const photos = getStagePhotos(it.id, activeUnit, s);
-                const hasPhotos = photos.length > 0;
-                const openCamAction = `openCamera('${it.id}', '${activeUnit}', ${s})`;
-                return `
-                  <div class="stage-cell">
-                    <div class="stage-btn ${hasPhotos ? 'captured' : ''}" onclick="${hasPhotos ? `previewCapturedPhoto('${it.id}', '${activeUnit}', ${s}, ${photos.length - 1})` : openCamAction}" style="cursor:pointer;">
-                      <span class="stage-label-text">${STAGES[s].label}${hasPhotos ? ` (${photos.length})` : ''}</span>
-                      ${hasPhotos ? `
-                        <div class="stage-thumbs-grid ${photos.length === 1 ? 'single' : ''}">
-                          ${photos.map((p, pIdx) => `
-                            <div class="stage-thumb-item" onclick="event.stopPropagation(); previewCapturedPhoto('${it.id}', '${activeUnit}', ${s}, ${pIdx})" title="Xem ảnh #${pIdx + 1}">
-                              <img src="${p.thumb || p.cloudUrl || ''}" alt="ảnh ${pIdx + 1}" />
-                              <button class="stage-thumb-del" onclick="deletePhotoFromCard(event, '${it.id}', '${activeUnit}', ${s}, ${pIdx})" title="Xóa ảnh #${pIdx + 1}" aria-label="Xóa ảnh">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                              </button>
-                            </div>
-                          `).join("")}
-                        </div>
-                        <button type="button" class="stage-add-more-btn" onclick="openCameraAddMore(event, '${it.id}', '${activeUnit}', ${s})">
-                          + Chụp thêm
-                        </button>
-                      ` : ''}
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `;
+        </div>
+      `;
     }
+
+    // Event Delegation cho toàn bộ danh sách hạng mục (tránh lỗi thoát ký tự & giảm DOM listeners)
+    document.getElementById("itemList").addEventListener("click", async e => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      e.stopPropagation();
+      const { action, id, unit, stage, idx, group } = target.dataset;
+      if (action === "toggle-group") {
+        toggleAccordionGroup(group);
+      } else if (action === "select-unit") {
+        state.selectedUnitByItem[id] = unit;
+        updateSingleCard(id);
+      } else if (action === "open-camera") {
+        openCamera(id, unit, Number(stage));
+      } else if (action === "preview-photo") {
+        previewCapturedPhoto(id, unit, Number(stage), Number(idx));
+      } else if (action === "delete-photo") {
+        if (await removeSingleStagePhoto(id, unit, Number(stage), Number(idx), false)) {
+          updateSingleCard(id);
+        }
+      }
+    });
 
     function renderList() {
       updateHeaderStats();
@@ -3435,43 +2480,32 @@
         return;
       }
 
-      // Nếu đang ở tab "Tất cả" và không gõ từ khóa tìm kiếm -> gom nhóm Accordion gọn nhẹ
       if (state.activeGroup === "Tất cả" && !q) {
-        const groupNames = GROUPS.filter(g => g !== "Tất cả");
         const sections = [];
-
-        groupNames.forEach(gName => {
+        GROUPS.filter(g => g !== "Tất cả").forEach(gName => {
           const itemsInGroup = filtered.filter(it => it.group === gName);
           if (!itemsInGroup.length) return;
 
-          // Tính tiến độ toàn nhóm (trên tổng items thuộc nhóm đó)
-          const allGroupItems = getCycleItems().filter(it => it.group === gName);
-          let grpTotalUnits = 0;
-          let grpDoneUnits = 0;
-          allGroupItems.forEach(it => {
+          let grpTotalUnits = 0, grpDoneUnits = 0;
+          getCycleItems().filter(it => it.group === gName).forEach(it => {
             it.units.forEach(u => {
               grpTotalUnits++;
               if (isUnitComplete(it.id, u)) grpDoneUnits++;
             });
           });
           const grpAllDone = grpTotalUnits > 0 && grpDoneUnits === grpTotalUnits;
-
-          // Tự động thu gọn nhóm đã hoàn thành 100% trừ khi người dùng chủ động bấm mở
-          let isCollapsed;
-          if (state.userToggledGroups[gName]) {
-            isCollapsed = !!state.collapsedGroups[gName];
-          } else {
-            isCollapsed = grpAllDone || !!state.collapsedGroups[gName];
-          }
+          const isCollapsed = state.userToggledGroups[gName]
+            ? !!state.collapsedGroups[gName]
+            : (grpAllDone || !!state.collapsedGroups[gName]);
 
           sections.push(`
-            <div class="acc-group ${isCollapsed ? '' : 'open'} ${grpAllDone ? 'all-done' : ''}" data-group="${escapeHtml(gName)}">
-              <button class="acc-header" onclick="toggleAccordionGroup('${gName}')">
+            <div class="acc-group ${isCollapsed ? "" : "open"} ${grpAllDone ? "all-done" : ""}" data-group="${escapeHtml(gName)}">
+              <button class="acc-header" data-action="toggle-group" data-group="${escapeHtml(gName)}">
                 <div class="acc-header-left">
                   <svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                  <span class="acc-title">${gName}</span>
+                  <span class="acc-title">${escapeHtml(gName)}</span>
                 </div>
-                <span class="acc-badge ${grpAllDone ? 'done' : ''}">${grpDoneUnits}/${grpTotalUnits} xong${grpAllDone ? ' ✓' : ''}</span>
+                <span class="acc-badge ${grpAllDone ? "done" : ""}">${grpDoneUnits}/${grpTotalUnits} xong${grpAllDone ? " ✓" : ""}</span>
               </button>
               <div class="acc-body">
                 ${itemsInGroup.map(it => buildItemCardHtml(it, false)).join("")}
@@ -3479,7 +2513,6 @@
             </div>
           `);
         });
-
         listEl.innerHTML = sections.join("");
       } else {
         listEl.innerHTML = filtered.map(it => buildItemCardHtml(it, true)).join("");
@@ -3487,9 +2520,8 @@
     }
 
     function toggleAccordionGroup(gName) {
-      const allGroupItems = getCycleItems().filter(it => it.group === gName);
       let grpTotalUnits = 0, grpDoneUnits = 0;
-      allGroupItems.forEach(it => it.units.forEach(u => {
+      getCycleItems().filter(it => it.group === gName).forEach(it => it.units.forEach(u => {
         grpTotalUnits++;
         if (isUnitComplete(it.id, u)) grpDoneUnits++;
       }));
@@ -3506,35 +2538,27 @@
       window.scrollTo(0, prevY);
     }
 
-    function scrollToTop() {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
 
     window.addEventListener("scroll", () => {
       const btn = document.getElementById("backTopBtn");
       if (!btn || document.body.classList.contains("modal-open")) return;
-      if (window.scrollY > 360) {
-        btn.classList.remove("hidden");
-      } else {
-        btn.classList.add("hidden");
-      }
+      btn.classList.toggle("hidden", window.scrollY <= 360);
     }, { passive: true });
 
-    // Summary Drill-Down Modal
+    // Summary Modal
     function openSummaryModal() {
       document.getElementById("sumStationName").textContent = state.station;
       renderSummaryContent("done");
-      document.getElementById("summaryModal").classList.remove("hidden");
-      syncBodyScrollLock();
+      toggleModal("summaryModal", true);
     }
 
-    function closeSummaryModal() {
-      document.getElementById("summaryModal").classList.add("hidden");
-      syncBodyScrollLock();
-    }
-
-    function jumpToItemFromSummary(itemId, unit) {
-      closeSummaryModal();
+    document.getElementById("summaryBody").addEventListener("click", e => {
+      const badge = e.target.closest("[data-jump-id]");
+      if (!badge) return;
+      const itemId = badge.dataset.jumpId;
+      const unit = badge.dataset.jumpUnit;
+      toggleModal("summaryModal", false);
       state.activeGroup = "Tất cả";
       state.statusFilter = "all";
       state.selectedUnitByItem[itemId] = unit;
@@ -3542,33 +2566,27 @@
       document.querySelectorAll(".status-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
       renderTabs();
       renderList();
-    }
+    });
 
     function renderSummaryContent(mode) {
       document.getElementById("sumTabDone").classList.toggle("active", mode === "done");
       document.getElementById("sumTabPartial").classList.toggle("active", mode === "partial");
       document.getElementById("sumTabAll").classList.toggle("active", mode === "all");
 
-      let totalUnits = 0;
-      let doneUnits = 0;
+      let totalUnits = 0, doneUnits = 0;
       const cycleItems = getCycleItems();
-      cycleItems.forEach(it => {
-        it.units.forEach(u => {
-          totalUnits++;
-          if (isUnitComplete(it.id, u)) doneUnits++;
-        });
-      });
+      cycleItems.forEach(it => it.units.forEach(u => {
+        totalUnits++;
+        if (isUnitComplete(it.id, u)) doneUnits++;
+      }));
+
       const modeLabels = { month: "Theo Tháng", quarter: "Theo Quý", other: "Kỳ khác" };
-      const modeText = modeLabels[state.cycleMode] || "";
-      document.getElementById("sumOverviewText").textContent = `${modeText} • Đã hoàn thành ${doneUnits}/${totalUnits} đầu mục chi tiết`;
+      document.getElementById("sumOverviewText").textContent = `${modeLabels[state.cycleMode] || ""} • Đã hoàn thành ${doneUnits}/${totalUnits} đầu mục chi tiết`;
 
-      const groupNames = GROUPS.filter(g => g !== "Tất cả");
       let html = "";
-
-      groupNames.forEach(gName => {
+      GROUPS.filter(g => g !== "Tất cả").forEach(gName => {
         const groupItems = cycleItems.filter(it => it.group === gName);
-        let groupTotalUnits = 0;
-        let groupDoneUnits = 0;
+        let groupTotalUnits = 0, groupDoneUnits = 0;
         const rowsHtml = [];
 
         groupItems.forEach(it => {
@@ -3581,13 +2599,13 @@
           it.units.forEach(u => {
             const cnt = [0, 1, 2].filter(s => getStagePhotos(it.id, u, s).length > 0).length;
             const totalP = [0, 1, 2].reduce((acc, s) => acc + getStagePhotos(it.id, u, s).length, 0);
+            const attrs = `data-jump-id="${escapeHtml(it.id)}" data-jump-unit="${escapeHtml(u)}"`;
             if (mode === "done" && cnt === 3) {
-              unitBadges.push(`<span class="mini-badge done" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? `Đủ 3/3 (${totalP} ảnh) ✓` : `${u} (3/3 • ${totalP} ảnh) ✓`}</span>`);
+              unitBadges.push(`<span class="mini-badge done" ${attrs}>${u === "Chung" ? `Đủ 3/3 (${totalP} ảnh) ✓` : `${escapeHtml(u)} (3/3 • ${totalP} ảnh) ✓`}</span>`);
             } else if (mode === "partial" && cnt > 0 && cnt < 3) {
-              unitBadges.push(`<span class="mini-badge partial" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? `Mới chụp ${cnt}/3 (${totalP} ảnh)` : `${u} (${cnt}/3 • ${totalP} ảnh)`}</span>`);
+              unitBadges.push(`<span class="mini-badge partial" ${attrs}>${u === "Chung" ? `Mới chụp ${cnt}/3 (${totalP} ảnh)` : `${escapeHtml(u)} (${cnt}/3 • ${totalP} ảnh)`}</span>`);
             } else if (mode === "all" && cnt > 0) {
-              const cls = cnt === 3 ? "done" : "partial";
-              unitBadges.push(`<span class="mini-badge ${cls}" onclick="jumpToItemFromSummary('${it.id}', '${u}')">${u === 'Chung' ? `${cnt}/3 (${totalP} ảnh)` : `${u} (${cnt}/3 • ${totalP} ảnh)`}${cnt === 3 ? ' ✓' : ''}</span>`);
+              unitBadges.push(`<span class="mini-badge ${cnt === 3 ? "done" : "partial"}" ${attrs}>${u === "Chung" ? `${cnt}/3 (${totalP} ảnh)` : `${escapeHtml(u)} (${cnt}/3 • ${totalP} ảnh)`}${cnt === 3 ? " ✓" : ""}</span>`);
             }
           });
 
@@ -3602,37 +2620,31 @@
         });
 
         if (groupTotalUnits > 0 && (rowsHtml.length > 0 || mode === "all")) {
-          const isGroupComplete = groupTotalUnits > 0 && groupDoneUnits === groupTotalUnits;
+          const isGroupComplete = groupDoneUnits === groupTotalUnits;
           html += `
             <div class="summary-group">
               <div class="summary-group-head">
-                <span>${gName}</span>
-                <span style="color:${isGroupComplete ? '#34d399' : '#f8fafc'}">${groupDoneUnits}/${groupTotalUnits} xong</span>
+                <span>${escapeHtml(gName)}</span>
+                <span style="color:${isGroupComplete ? "#059669" : "#1e293b"}">${groupDoneUnits}/${groupTotalUnits} xong</span>
               </div>
-              ${rowsHtml.length > 0 ? rowsHtml.join("") : '<div style="font-size:12px; color:#94a3b8;">Chưa có ảnh chụp nào trong nhóm này.</div>'}
+              ${rowsHtml.length > 0 ? rowsHtml.join("") : '<div style="font-size:12px; color:#64748b;">Chưa có ảnh chụp nào trong nhóm này.</div>'}
             </div>
           `;
         }
       });
 
-      if (!html) {
-        html = `<div style="text-align:center; color:#94a3b8; padding:24px 10px; font-size:13px;">
-          ${mode === 'done' ? 'Chưa có hạng mục nào hoàn thành đủ 3/3 ảnh.' : 'Không có hạng mục nào đang chụp dở.'}
-        </div>`;
-      }
-
-      document.getElementById("summaryBody").innerHTML = html;
+      document.getElementById("summaryBody").innerHTML = html || `<div style="text-align:center; color:#64748b; padding:24px 10px; font-size:13px;">
+        ${mode === "done" ? "Chưa có hạng mục nào hoàn thành đủ 3/3 ảnh." : "Không có hạng mục nào đang chụp dở."}
+      </div>`;
     }
 
-    // Screen Wake Lock để giữ màn hình không tắt khi thao tác ngoài hiện trường
+    // Wake Lock
     let wakeLockSentinel = null;
     async function requestWakeLock() {
       try {
         if ("wakeLock" in navigator && !wakeLockSentinel) {
           wakeLockSentinel = await navigator.wakeLock.request("screen");
-          wakeLockSentinel.addEventListener("release", () => {
-            wakeLockSentinel = null;
-          });
+          wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
         }
       } catch (e) {}
     }
@@ -3667,7 +2679,7 @@
         laneRow.classList.remove("hidden");
         laneRow.innerHTML = item.units.map(u => {
           const uDone = isUnitComplete(item.id, u);
-          return `<button class="seg-btn lane" data-unit="${u}" onclick="selectUnit('${u}')">${u}${uDone ? ' ✓' : ''}</button>`;
+          return `<button class="seg-btn lane" data-unit="${escapeHtml(u)}">${escapeHtml(u)}${uDone ? " ✓" : ""}</button>`;
         }).join("");
       } else {
         laneRow.classList.add("hidden");
@@ -3675,29 +2687,28 @@
       }
 
       document.getElementById("videoEl").classList.remove("hidden");
-      document.getElementById("camView").classList.remove("hidden");
-      syncBodyScrollLock();
-
+      toggleModal("camView", true);
       syncCameraUI();
       startCamera();
     }
 
+    document.getElementById("laneSelector").addEventListener("click", e => {
+      const btn = e.target.closest("[data-unit]");
+      if (!btn || !state.currentItem) return;
+      state.currentUnit = btn.dataset.unit;
+      state.selectedUnitByItem[state.currentItem.id] = state.currentUnit;
+      syncCameraUI();
+    });
+
     function closeCamera() {
       stopCamera();
       releaseWakeLock();
-      document.getElementById("camView").classList.add("hidden");
-      syncBodyScrollLock();
+      toggleModal("camView", false);
       renderList();
     }
 
     function selectStage(idx) {
       state.currentStage = idx;
-      syncCameraUI();
-    }
-
-    function selectUnit(unit) {
-      state.currentUnit = unit;
-      state.selectedUnitByItem[state.currentItem.id] = unit;
       syncCameraUI();
     }
 
@@ -3711,14 +2722,14 @@
         const sIdx = Number(btn.dataset.stage);
         const cnt = getStagePhotos(it.id, state.currentUnit, sIdx).length;
         btn.classList.toggle("active", sIdx === state.currentStage);
-        btn.textContent = `${cnt > 0 ? `✓ (${cnt}) ` : ''}${STAGES[sIdx].label}`;
+        btn.textContent = `${cnt > 0 ? `✓ (${cnt}) ` : ""}${STAGES[sIdx].label}`;
       });
 
       document.querySelectorAll("#laneSelector .seg-btn").forEach(btn => {
         const u = btn.dataset.unit;
         const uDone = isUnitComplete(it.id, u);
         btn.classList.toggle("active", u === state.currentUnit);
-        btn.textContent = `${u}${uDone ? ' ✓' : ''}`;
+        btn.textContent = `${u}${uDone ? " ✓" : ""}`;
       });
 
       const curStageList = getStagePhotos(it.id, state.currentUnit, state.currentStage);
@@ -3729,22 +2740,18 @@
       if (curStageList.length > 0) {
         delBtn.classList.remove("hidden");
         viewBtn.classList.remove("hidden");
-        if (stripEl) {
-          stripEl.classList.remove("hidden");
-          stripEl.innerHTML = curStageList.map((p, idx) => `
-            <div class="cam-strip-thumb" onclick="previewCapturedPhoto('${it.id}', '${state.currentUnit}', ${state.currentStage}, ${idx})" title="Xem ảnh #${idx + 1}">
-              <img src="${p.thumb || p.cloudUrl || ''}" alt="ảnh ${idx + 1}" />
-              <span class="cam-strip-idx">#${idx + 1}</span>
-            </div>
-          `).join("");
-        }
+        stripEl.classList.remove("hidden");
+        stripEl.innerHTML = curStageList.map((p, idx) => `
+          <div class="cam-strip-thumb" data-strip-idx="${idx}" title="Xem ảnh #${idx + 1}">
+            <img src="${p.thumb || ""}" alt="ảnh ${idx + 1}" />
+            <span class="cam-strip-idx">#${idx + 1}</span>
+          </div>
+        `).join("");
       } else {
         delBtn.classList.add("hidden");
         viewBtn.classList.add("hidden");
-        if (stripEl) {
-          stripEl.classList.add("hidden");
-          stripEl.innerHTML = "";
-        }
+        stripEl.classList.add("hidden");
+        stripEl.innerHTML = "";
       }
 
       const btnUnit = state.currentUnit === "Chung" ? "" : ` (${state.currentUnit})`;
@@ -3752,6 +2759,12 @@
       document.getElementById("shutterLabel").textContent = `CHỤP: ${STAGES[state.currentStage].tag}${btnUnit}${nextNumLabel}`;
       updateWatermarkPreview();
     }
+
+    document.getElementById("camStageStrip").addEventListener("click", e => {
+      const thumb = e.target.closest("[data-strip-idx]");
+      if (!thumb || !state.currentItem) return;
+      previewCapturedPhoto(state.currentItem.id, state.currentUnit, state.currentStage, Number(thumb.dataset.stripIdx));
+    });
 
     async function startCamera() {
       stopCamera();
@@ -3772,10 +2785,7 @@
             audio: false
           });
         } catch (firstErr) {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.facingMode },
-            audio: false
-          });
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facingMode }, audio: false });
         }
         state.stream = stream;
         video.srcObject = stream;
@@ -3808,7 +2818,7 @@
         if (cached[cacheKey]) return cached[cacheKey];
 
         const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=vi&zoom=16`;
-        const resp = await fetch(url, { headers: { "Accept": "application/json" } });
+        const resp = await fetch(url, { headers: { Accept: "application/json" } });
         if (!resp.ok) throw new Error("Geocode HTTP " + resp.status);
         const data = await resp.json();
         const a = data.address || {};
@@ -3819,11 +2829,7 @@
         const province = a.state || a.province || "";
 
         const parts = [];
-        if (road) parts.push(road);
-        if (ward && !parts.includes(ward)) parts.push(ward);
-        if (district && !parts.includes(district)) parts.push(district);
-        if (province && !parts.includes(province)) parts.push(province);
-
+        [road, ward, district, province].forEach(p => { if (p && !parts.includes(p)) parts.push(p); });
         const addrText = parts.length ? parts.join(", ") : (data.display_name ? data.display_name.split(",").slice(0, 3).join(",").trim() : "");
         if (addrText) {
           cached[cacheKey] = addrText;
@@ -3839,55 +2845,52 @@
       state.gpsEnabled = !state.gpsEnabled;
       const btn = document.getElementById("gpsToggleBtn");
       const lbl = document.getElementById("gpsToggleLabel");
-      if (state.gpsEnabled) {
-        btn.classList.add("on");
-        lbl.textContent = "Vị trí: Đang định vị...";
-        if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-            async pos => {
-              const lat = pos.coords.latitude;
-              const lon = pos.coords.longitude;
-              const coordStr = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
-              state.gpsText = coordStr;
-              lbl.textContent = "Đang dịch địa chỉ...";
-              updateWatermarkPreview();
-
-              const addr = await reverseGeocode(lat, lon);
-              if (state.gpsEnabled) {
-                state.gpsText = addr ? `${addr} (${coordStr})` : coordStr;
-                lbl.textContent = addr ? "Vị trí: BẬT" : "GPS: BẬT";
-                updateWatermarkPreview();
-              }
-            },
-            () => {
-              state.gpsText = "Không lấy được GPS";
-              lbl.textContent = "GPS: Lỗi";
-              updateWatermarkPreview();
-            },
-            { enableHighAccuracy: true, timeout: 10000 }
-          );
-        } else {
-          state.gpsText = "Thiết bị không hỗ trợ GPS";
-          lbl.textContent = "GPS: Lỗi";
-          updateWatermarkPreview();
-        }
-      } else {
+      if (!state.gpsEnabled) {
         btn.classList.remove("on");
         lbl.textContent = "Vị trí: TẮT";
         state.gpsText = "";
         updateWatermarkPreview();
+        return;
       }
+      btn.classList.add("on");
+      lbl.textContent = "Vị trí: Đang định vị...";
+      if (!navigator.geolocation) {
+        state.gpsText = "Thiết bị không hỗ trợ GPS";
+        lbl.textContent = "GPS: Lỗi";
+        updateWatermarkPreview();
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const { latitude: lat, longitude: lon } = pos.coords;
+          const coordStr = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+          state.gpsText = coordStr;
+          lbl.textContent = "Đang dịch địa chỉ...";
+          updateWatermarkPreview();
+          const addr = await reverseGeocode(lat, lon);
+          if (state.gpsEnabled) {
+            state.gpsText = addr ? `${addr} (${coordStr})` : coordStr;
+            lbl.textContent = addr ? "Vị trí: BẬT" : "GPS: BẬT";
+            updateWatermarkPreview();
+          }
+        },
+        () => {
+          state.gpsText = "Không lấy được GPS";
+          lbl.textContent = "GPS: Lỗi";
+          updateWatermarkPreview();
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     }
 
     function cycleFontSize() {
       state.fontSizeIndex = (state.fontSizeIndex + 1) % 3;
-      const labels = ["Nhỏ", "Vừa", "Lớn"];
-      document.getElementById("sizeToggleBtn").textContent = `Cỡ chữ: ${labels[state.fontSizeIndex]}`;
+      document.getElementById("sizeToggleBtn").textContent = `Cỡ chữ: ${["Nhỏ", "Vừa", "Lớn"][state.fontSizeIndex]}`;
     }
 
     function toggleAlign() {
       state.alignRight = !state.alignRight;
-      document.getElementById("alignToggleBtn").textContent = `Căn: ${state.alignRight ? 'Phải' : 'Trái'}`;
+      document.getElementById("alignToggleBtn").textContent = `Căn: ${state.alignRight ? "Phải" : "Trái"}`;
       document.getElementById("wmPreview").classList.toggle("right", state.alignRight);
     }
 
@@ -3903,24 +2906,16 @@
     function getWatermarkData() {
       const it = state.currentItem;
       const stg = STAGES[state.currentStage];
-      const now = formatNow().display;
       const note = document.getElementById("extraNoteInput").value.trim();
-
       const unitPart = state.currentUnit === "Chung" ? "" : ` • ${state.currentUnit}`;
-      const line1 = `${state.station} • ${it.group}${unitPart}`;
-      const itemTitle = `${it.id} - ${it.name} `;
-      const stageTag = `[${stg.tag}]`;
-      const timeLine = `Thời gian: ${now}`;
-      const gpsLine = (state.gpsEnabled && state.gpsText) ? `Vị trí: ${state.gpsText}` : "";
-
       return {
-        line1,
-        itemTitle,
-        stageTag,
+        line1: `${state.station} • ${it.group}${unitPart}`,
+        itemTitle: `${it.id} - ${it.name} `,
+        stageTag: `[${stg.tag}]`,
         stageColor: stg.color,
         stageBorder: stg.border,
-        timeLine,
-        gpsLine,
+        timeLine: `Thời gian: ${formatNow().display}`,
+        gpsLine: (state.gpsEnabled && state.gpsText) ? `Vị trí: ${state.gpsText}` : "",
         noteLine: note ? `Ghi chú: ${note}` : ""
       };
     }
@@ -3929,18 +2924,11 @@
       if (!state.currentItem) return;
       const d = getWatermarkData();
       const box = document.getElementById("wmPreview");
-      if (state.alignRight) {
-        box.style.borderLeft = "none";
-        box.style.borderRight = `4px solid ${d.stageBorder}`;
-      } else {
-        box.style.borderRight = "none";
-        box.style.borderLeft = `4px solid ${d.stageBorder}`;
-      }
+      box.style.borderLeft = state.alignRight ? "none" : `4px solid ${d.stageBorder}`;
+      box.style.borderRight = state.alignRight ? `4px solid ${d.stageBorder}` : "none";
 
       const availW = box.clientWidth - 24;
-
-      const l1 = document.getElementById("wmLine1");
-      l1.textContent = d.line1;
+      document.getElementById("wmLine1").textContent = d.line1;
 
       const l2 = document.getElementById("wmLine2");
       l2.style.whiteSpace = "nowrap";
@@ -3952,7 +2940,6 @@
       span.textContent = d.stageTag;
       l2.appendChild(span);
 
-      // Nếu cụm "Mã - Tên thiết bị + [NHÃN]" dài hơn chiều rộng khung -> đẩy nguyên cụm nhãn xuống dòng riêng
       if (availW > 0 && l2.scrollWidth > availW) {
         l2.style.whiteSpace = "normal";
         l2.innerHTML = "";
@@ -3961,13 +2948,8 @@
         l2.appendChild(span);
       }
 
-      const l3 = document.getElementById("wmLine3");
-      l3.textContent = d.timeLine;
-
-      const extraParts = [];
-      if (d.gpsLine) extraParts.push(d.gpsLine);
-      if (d.noteLine) extraParts.push(d.noteLine);
-
+      document.getElementById("wmLine3").textContent = d.timeLine;
+      const extraParts = [d.gpsLine, d.noteLine].filter(Boolean);
       const l4 = document.getElementById("wmLine4");
       if (extraParts.length) {
         l4.textContent = extraParts.join("  |  ");
@@ -3978,9 +2960,7 @@
     }
 
     setInterval(() => {
-      if (!document.getElementById("camView").classList.contains("hidden")) {
-        updateWatermarkPreview();
-      }
+      if (!document.getElementById("camView").classList.contains("hidden")) updateWatermarkPreview();
     }, 1000);
 
     function escapeHtml(str) {
@@ -3992,15 +2972,8 @@
         .replace(/'/g, "&#39;");
     }
 
-    function escapeJsArg(str) {
-      return String(str == null ? "" : str)
-        .replace(/\\/g, "\\\\")
-        .replace(/'/g, "\\'")
-        .replace(/"/g, "&quot;");
-    }
-
     function slugify(str) {
-      return str
+      return String(str || "")
         .normalize("NFD")
         .replace(/[̀-ͯ]/g, "")
         .replace(/đ/g, "d").replace(/Đ/g, "D")
@@ -4023,6 +2996,20 @@
       }
       if (current) lines.push(current);
       return lines;
+    }
+
+    let previewObjectUrl = null;
+    function setResultImageFromBlob(blob, fallbackUrl = "") {
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+      if (blob) {
+        previewObjectUrl = URL.createObjectURL(blob);
+        document.getElementById("resultImg").src = previewObjectUrl;
+      } else {
+        document.getElementById("resultImg").src = fallbackUrl;
+      }
     }
 
     function capturePhoto() {
@@ -4049,7 +3036,6 @@
 
       const scaleFactors = [0.022, 0.027, 0.033];
       const baseFont = Math.max(18, Math.round(Math.min(w, h) * scaleFactors[state.fontSizeIndex]));
-      const timeFont = baseFont;
       const noteFont = Math.round(baseFont * 0.94);
       const pad = Math.round(baseFont * 0.75);
       const maxBoxWidth = w - pad * 2;
@@ -4058,15 +3044,11 @@
       const wm = getWatermarkData();
       const blocks = [];
 
-      // Dòng 1: Tên trạm & nhóm
       ctx.font = `bold ${baseFont}px sans-serif`;
       wrapText(ctx, wm.line1, innerMaxWidth).forEach(txt => {
         blocks.push({ type: "station", text: txt, font: `bold ${baseFont}px sans-serif`, lh: Math.round(baseFont * 1.36) });
       });
 
-      // Dòng 2: Mã + Tên thiết bị + [CÔNG ĐOẠN]
-      // Nếu vừa 1 dòng thì để chung 1 dòng; nếu dài quá thì đẩy nguyên cụm [CÔNG ĐOẠN] xuống dòng dưới (không bao giờ tách rời cụm nhãn)
-      ctx.font = `bold ${baseFont}px sans-serif`;
       const fullLine2 = wm.itemTitle + wm.stageTag;
       if (ctx.measureText(fullLine2).width <= innerMaxWidth) {
         blocks.push({
@@ -4079,12 +3061,7 @@
         });
       } else {
         wrapText(ctx, wm.itemTitle.trim(), innerMaxWidth).forEach(txt => {
-          blocks.push({
-            type: "item",
-            text: txt,
-            font: `bold ${baseFont}px sans-serif`,
-            lh: Math.round(baseFont * 1.36)
-          });
+          blocks.push({ type: "item", text: txt, font: `bold ${baseFont}px sans-serif`, lh: Math.round(baseFont * 1.36) });
         });
         blocks.push({
           type: "item_with_tag",
@@ -4096,13 +3073,10 @@
         });
       }
 
-      // Dòng 3: Thời gian (cùng cỡ chữ với các dòng khác)
-      ctx.font = `bold ${timeFont}px sans-serif`;
       wrapText(ctx, wm.timeLine, innerMaxWidth).forEach(txt => {
-        blocks.push({ type: "time", text: txt, font: `bold ${timeFont}px sans-serif`, lh: Math.round(timeFont * 1.36) });
+        blocks.push({ type: "time", text: txt, font: `bold ${baseFont}px sans-serif`, lh: Math.round(baseFont * 1.36) });
       });
 
-      // Dòng địa chỉ GPS bằng chữ (nếu bật)
       if (wm.gpsLine) {
         ctx.font = `600 ${noteFont}px sans-serif`;
         wrapText(ctx, wm.gpsLine, innerMaxWidth).forEach(txt => {
@@ -4110,7 +3084,6 @@
         });
       }
 
-      // Dòng 4: Ghi chú (nếu có)
       if (wm.noteLine) {
         ctx.font = `${noteFont}px sans-serif`;
         wrapText(ctx, wm.noteLine, innerMaxWidth).forEach(txt => {
@@ -4122,7 +3095,6 @@
       const boxHeight = totalTextHeight + pad * 1.5;
       const boxY = h - boxHeight - pad;
 
-      // Nền tối tăng độ tương phản khi in hoặc xem trên máy tính (tương thích cả Android đời cũ không có roundRect)
       ctx.fillStyle = "rgba(10, 15, 28, 0.80)";
       const r = Math.round(baseFont * 0.45);
       ctx.beginPath();
@@ -4142,41 +3114,30 @@
       }
       ctx.fill();
 
-      // Thanh dọc bên cạnh đổi màu đồng bộ theo công đoạn
       ctx.fillStyle = wm.stageBorder;
       const barW = Math.max(6, Math.round(baseFont * 0.25));
-      const barX = state.alignRight ? (pad + maxBoxWidth - barW) : pad;
-      ctx.fillRect(barX, boxY, barW, boxHeight);
+      ctx.fillRect(state.alignRight ? (pad + maxBoxWidth - barW) : pad, boxY, barW, boxHeight);
 
       let cursorY = boxY + pad * 0.75;
       blocks.forEach(b => {
         ctx.font = b.font;
         const y = cursorY + Math.round(b.lh * 0.78);
-
         if (b.type === "item_with_tag" && b.text.endsWith(b.stageTag)) {
           const prefix = b.text.slice(0, b.text.length - b.stageTag.length);
           const prefixW = ctx.measureText(prefix).width;
           const tagW = ctx.measureText(b.stageTag).width;
-
           ctx.textAlign = "left";
-          let startX = state.alignRight ? (pad + maxBoxWidth - pad - (prefixW + tagW)) : (pad * 2);
-
+          const startX = state.alignRight ? (pad + maxBoxWidth - pad - (prefixW + tagW)) : (pad * 2);
           ctx.fillStyle = "#ffffff";
           ctx.fillText(prefix, startX, y);
-
           ctx.fillStyle = b.stageColor;
           ctx.fillText(b.stageTag, startX + prefixW, y);
         } else {
           ctx.textAlign = state.alignRight ? "right" : "left";
           const textX = state.alignRight ? (pad + maxBoxWidth - pad) : (pad * 2);
-          if (b.type === "station") ctx.fillStyle = "#cbd5e1";
-          else if (b.type === "time") ctx.fillStyle = "#ffffff";
-          else if (b.type === "gps") ctx.fillStyle = "#93c5fd";
-          else if (b.type === "note") ctx.fillStyle = "#e2e8f0";
-          else ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = b.type === "station" ? "#cbd5e1" : b.type === "gps" ? "#93c5fd" : b.type === "note" ? "#e2e8f0" : "#ffffff";
           ctx.fillText(b.text, textX, y);
         }
-
         cursorY += b.lh;
       });
 
@@ -4185,13 +3146,11 @@
       const existingList = getStagePhotos(it.id, state.currentUnit, state.currentStage);
       const photoSeq = existingList.length + 1;
       const photoId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      const ts = formatNow().file;
       const unitSlug = state.currentUnit === "Chung" ? "" : `_${slugify(state.currentUnit)}`;
       const seqSlug = photoSeq > 1 ? `_Anh${photoSeq}` : "";
-      const fileName = `${slugify(state.station)}_${slugify(it.id)}${unitSlug}_${stg.slug}${seqSlug}_${ts}.jpg`;
+      const fileName = `${slugify(state.station)}_${slugify(it.id)}${unitSlug}_${stg.slug}${seqSlug}_${formatNow().file}.jpg`;
 
       state.lastFileName = fileName;
-      state.lastDataUrl = canvas.toDataURL("image/jpeg", 0.82);
 
       canvas.toBlob(async blob => {
         state.lastBlob = blob;
@@ -4206,23 +3165,9 @@
         document.getElementById("resultModalTitle").textContent = `Ảnh #${newIndex + 1} (${updatedList.length} ảnh) - Đã đóng dấu`;
         document.getElementById("resultSaveHint").innerHTML = "Đã lưu vào kho ZIP. Bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần chụp góc khác của cùng hạng mục.";
         document.getElementById("resultFileName").textContent = fileName;
-        document.getElementById("resultImg").src = state.lastDataUrl;
-
-        const nextBtn = document.getElementById("nextStageBtn");
-        if (state.currentStage < 2) {
-          nextBtn.style.display = "inline-flex";
-          nextBtn.textContent = `Sang ${STAGES[state.currentStage + 1].label} →`;
-        } else {
-          const curIdx = it.units.indexOf(state.currentUnit);
-          if (curIdx >= 0 && curIdx < it.units.length - 1) {
-            nextBtn.style.display = "inline-flex";
-            nextBtn.textContent = `Sang ${it.units[curIdx + 1]} →`;
-          } else {
-            nextBtn.style.display = "none";
-          }
-        }
-        document.getElementById("resultModal").classList.remove("hidden");
-        syncBodyScrollLock();
+        setResultImageFromBlob(blob);
+        updateNextStageButton(it, state.currentUnit, state.currentStage);
+        toggleModal("resultModal", true);
       }, "image/jpeg", 0.82);
     }
 
@@ -4243,7 +3188,7 @@
         done: true,
         time: formatNow().display,
         thumb: thumbUrl,
-        fileName: fileName,
+        fileName,
         updatedAt: Date.now()
       };
       const updatedList = [...currentList, entry];
@@ -4252,25 +3197,11 @@
       return { entry, list: updatedList, index: updatedList.length - 1 };
     }
 
-    async function shareOrSaveImage() {
-      if (!state.lastBlob) return;
-      const file = new File([state.lastBlob], state.lastFileName, { type: "image/jpeg" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: state.lastFileName
-          });
-          return;
-        } catch (err) {
-          if (err.name === "AbortError") return;
-        }
-      }
-      downloadFileBlob();
-    }
-
     function downloadFileBlob() {
-      if (!state.lastBlob) return;
+      if (!state.lastBlob) {
+        showToast("Ảnh gốc chỉ lưu tại máy chụp hiện trường.", "warning");
+        return;
+      }
       const blobUrl = URL.createObjectURL(state.lastBlob);
       const a = document.createElement("a");
       a.style.display = "none";
@@ -4285,11 +3216,8 @@
       }, 2000);
     }
 
-    let previewObjectUrl = null;
-
     function closeResultModal() {
-      document.getElementById("resultModal").classList.add("hidden");
-      syncBodyScrollLock();
+      toggleModal("resultModal", false);
       if (previewObjectUrl) {
         URL.revokeObjectURL(previewObjectUrl);
         previewObjectUrl = null;
@@ -4312,13 +3240,8 @@
       }
     }
 
-    function retakeFromViewer() {
-      captureMoreInSameStage();
-    }
-
     function renderResultPhotoTabs(itemId, unit, stageIdx, activeIdx) {
       const tabsEl = document.getElementById("resultPhotoTabs");
-      if (!tabsEl) return;
       const list = getStagePhotos(itemId, unit, stageIdx);
       if (list.length <= 1) {
         tabsEl.classList.add("hidden");
@@ -4327,13 +3250,33 @@
       }
       tabsEl.classList.remove("hidden");
       tabsEl.innerHTML = list.map((p, idx) => `
-        <div class="cam-strip-thumb ${idx === activeIdx ? 'active' : ''}"
-             onclick="previewCapturedPhoto('${itemId}', '${unit}', ${stageIdx}, ${idx})"
-             title="Xem ảnh #${idx + 1}">
-          <img src="${p.thumb || p.cloudUrl || ''}" alt="ảnh ${idx + 1}" />
+        <div class="cam-strip-thumb ${idx === activeIdx ? "active" : ""}" data-res-idx="${idx}" title="Xem ảnh #${idx + 1}">
+          <img src="${p.thumb || ""}" alt="ảnh ${idx + 1}" />
           <span class="cam-strip-idx">#${idx + 1}</span>
         </div>
       `).join("");
+    }
+
+    document.getElementById("resultPhotoTabs").addEventListener("click", e => {
+      const tab = e.target.closest("[data-res-idx]");
+      if (!tab || !state.currentItem) return;
+      previewCapturedPhoto(state.currentItem.id, state.currentUnit, state.currentStage, Number(tab.dataset.resIdx));
+    });
+
+    function updateNextStageButton(item, unit, stageIdx) {
+      const nextBtn = document.getElementById("nextStageBtn");
+      if (stageIdx < 2) {
+        nextBtn.style.display = "inline-flex";
+        nextBtn.textContent = `Sang ${STAGES[stageIdx + 1].label} →`;
+      } else {
+        const curIdx = item.units.indexOf(unit);
+        if (curIdx >= 0 && curIdx < item.units.length - 1) {
+          nextBtn.style.display = "inline-flex";
+          nextBtn.textContent = `Sang ${item.units[curIdx + 1]} →`;
+        } else {
+          nextBtn.style.display = "none";
+        }
+      }
     }
 
     async function previewCapturedPhoto(itemId, unit, stageIdx, photoIdx) {
@@ -4349,36 +3292,21 @@
         return;
       }
 
-      const targetIdx = (typeof photoIdx === "number" && photoIdx >= 0 && photoIdx < list.length)
-        ? photoIdx
-        : (list.length - 1);
+      const targetIdx = (typeof photoIdx === "number" && photoIdx >= 0 && photoIdx < list.length) ? photoIdx : (list.length - 1);
       state.currentPhotoIdx = targetIdx;
       const rec = list[targetIdx];
 
-      const key = makePhotoKey(itemId, unit, stageIdx, rec.id);
-      let stored = await dbGetPhoto(key);
-      if (!stored && targetIdx === 0) {
-        stored = await dbGetPhoto(makePhotoKey(itemId, unit, stageIdx));
-      }
-
-      if (previewObjectUrl) {
-        URL.revokeObjectURL(previewObjectUrl);
-        previewObjectUrl = null;
-      }
+      let stored = await dbGetPhoto(makePhotoKey(itemId, unit, stageIdx, rec.id));
+      if (!stored && targetIdx === 0) stored = await dbGetPhoto(makePhotoKey(itemId, unit, stageIdx));
 
       if (stored && stored.blob) {
         state.lastBlob = stored.blob;
         state.lastFileName = stored.fileName;
-        previewObjectUrl = URL.createObjectURL(stored.blob);
-        state.lastDataUrl = previewObjectUrl;
-      } else if (rec && rec.cloudUrl) {
-        state.lastBlob = null;
-        state.lastFileName = rec.fileName || `${slugify(state.station)}_${slugify(itemId)}_${STAGES[stageIdx].slug}.jpg`;
-        state.lastDataUrl = rec.cloudUrl;
+        setResultImageFromBlob(stored.blob);
       } else {
         state.lastBlob = null;
         state.lastFileName = rec.fileName || `${slugify(state.station)}_${slugify(itemId)}_${STAGES[stageIdx].slug}.jpg`;
-        state.lastDataUrl = rec.thumb || "";
+        setResultImageFromBlob(null, rec.thumb || "");
       }
 
       renderResultPhotoTabs(itemId, unit, stageIdx, targetIdx);
@@ -4387,27 +3315,12 @@
       const countLabel = list.length > 1 ? ` • Ảnh ${targetIdx + 1}/${list.length}` : "";
       document.getElementById("resultModalTitle").textContent = `Xem lại: ${itemId}${unitLabel} - ${STAGES[stageIdx].label}${countLabel}`;
       document.getElementById("resultFileName").textContent = state.lastFileName;
-      document.getElementById("resultImg").src = state.lastDataUrl;
       document.getElementById("resultSaveHint").innerHTML = stored
-        ? `Chụp lúc: <b>${rec && rec.time ? rec.time : ''}</b> • Đã nằm sẵn trong kho <b>Xuất ZIP</b>.`
-        : `Chỉ còn ảnh thu nhỏ (bộ nhớ trình duyệt đã dọn ảnh gốc), hãy bấm <b>+ Chụp thêm ảnh mục này</b> nếu cần xuất ZIP.`;
+        ? `Chụp lúc: <b>${rec && rec.time ? rec.time : ""}</b> • Đã nằm sẵn trong kho <b>Xuất ZIP</b>.`
+        : `Đang xem ảnh thu nhỏ đồng bộ (ảnh gốc lưu tại máy đã chụp).`;
 
-      const nextBtn = document.getElementById("nextStageBtn");
-      if (stageIdx < 2) {
-        nextBtn.style.display = "inline-flex";
-        nextBtn.textContent = `Sang ${STAGES[stageIdx + 1].label} →`;
-      } else {
-        const curIdx = item.units.indexOf(unit);
-        if (curIdx >= 0 && curIdx < item.units.length - 1) {
-          nextBtn.style.display = "inline-flex";
-          nextBtn.textContent = `Sang ${item.units[curIdx + 1]} →`;
-        } else {
-          nextBtn.style.display = "none";
-        }
-      }
-
-      document.getElementById("resultModal").classList.remove("hidden");
-      syncBodyScrollLock();
+      updateNextStageButton(item, unit, stageIdx);
+      toggleModal("resultModal", true);
     }
 
     function previewCurrentStagePhoto() {
@@ -4421,24 +3334,15 @@
       closeResultModal();
       const it = state.currentItem;
       if (state.currentStage < 2) {
-        if (wasCamHidden) {
-          openCamera(it.id, state.currentUnit, state.currentStage + 1);
-        } else {
-          restoreLiveCamera();
-          selectStage(state.currentStage + 1);
-        }
+        if (wasCamHidden) openCamera(it.id, state.currentUnit, state.currentStage + 1);
+        else { restoreLiveCamera(); selectStage(state.currentStage + 1); }
       } else {
         const curIdx = it.units.indexOf(state.currentUnit);
         if (curIdx >= 0 && curIdx < it.units.length - 1) {
           const nextUnit = it.units[curIdx + 1];
           state.selectedUnitByItem[it.id] = nextUnit;
-          if (wasCamHidden) {
-            openCamera(it.id, nextUnit, 0);
-          } else {
-            restoreLiveCamera();
-            state.currentUnit = nextUnit;
-            selectStage(0);
-          }
+          if (wasCamHidden) openCamera(it.id, nextUnit, 0);
+          else { restoreLiveCamera(); state.currentUnit = nextUnit; selectStage(0); }
         } else {
           closeCamera();
         }
@@ -4446,14 +3350,6 @@
     }
 
     // Add & Reset
-    function openAddModal() {
-      document.getElementById("addModal").classList.remove("hidden");
-      syncBodyScrollLock();
-    }
-    function closeAddModal() {
-      document.getElementById("addModal").classList.add("hidden");
-      syncBodyScrollLock();
-    }
     function saveNewItem() {
       const group = document.getElementById("newItemGroup").value;
       const cycle = document.getElementById("newItemCycle").value;
@@ -4461,14 +3357,13 @@
       const code = document.getElementById("newItemCode").value.trim() || `BS.${state.items.length + 1}`;
       const name = document.getElementById("newItemName").value.trim();
       if (!name) return showToast("Vui lòng nhập tên thiết bị / hạng mục.", "warning");
-      let units = SINGLE_UNIT;
-      if (splitMode === "glm_2") units = LANES_GLM_2;
-      if (splitMode === "out_2") units = LANES_OUT_2;
+      const units = splitMode === "glm_2" ? LANES_GLM_2 : splitMode === "out_2" ? LANES_OUT_2 : SINGLE_UNIT;
       state.items.push({ id: code, group, name, units, cycle });
       saveState();
       document.getElementById("newItemCode").value = "";
       document.getElementById("newItemName").value = "";
-      closeAddModal();
+      toggleModal("addModal", false);
+      renderTabs();
       renderList();
       showToast(`Đã thêm mục ${code}`, "success");
     }
@@ -4481,31 +3376,23 @@
       const modeLabels = { month: "Theo Tháng", quarter: "Theo Quý", other: "Kỳ khác" };
       document.getElementById("resetModalStationLabel").textContent = `${state.station} • ${modeLabels[state.cycleMode] || ""}`;
       document.getElementById("resetPinInput").value = "";
-      document.getElementById("resetModal").classList.remove("hidden");
-      syncBodyScrollLock();
+      toggleModal("resetModal", true);
       setTimeout(() => document.getElementById("resetPinInput").focus(), 120);
-    }
-
-    function closeResetModal() {
-      document.getElementById("resetModal").classList.add("hidden");
-      syncBodyScrollLock();
     }
 
     async function executeResetWithPin() {
       const pin = (document.getElementById("resetPinInput").value || "").trim();
       if (pin !== getExpectedPin(state.station)) {
-        alert(`Sai mã PIN của ${state.station}! (Mặc định ban đầu: ${DEFAULT_STATION_PINS[state.station] || '1234'})`);
+        alert(`Sai mã PIN của ${state.station}! (Mặc định ban đầu: ${DEFAULT_STATION_PINS[state.station] || "1234"})`);
         document.getElementById("resetPinInput").focus();
         return;
       }
-      closeResetModal();
+      toggleModal("resetModal", false);
       state.records = {};
       saveState();
       await dbClearAllPhotos();
       if (state.fbReady && fbDb) {
-        try {
-          await fbDb.ref(`${getCycleRoomPath()}/records`).remove();
-        } catch (e) {}
+        try { await fbDb.ref(`${getCycleRoomPath()}/records`).remove(); } catch (e) {}
       }
       renderList();
       showToast(`Đã Reset dữ liệu ${state.station}!`, "success");
