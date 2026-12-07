@@ -2339,15 +2339,26 @@
       return base64ToBlob(data.base64, data.mimeType || "image/jpeg");
     }
 
+    const pendingDeletedPhotoIds = new Set();
+
     async function deleteFileFromGoogleDrive(fileId) {
-      if (!GOOGLE_DRIVE_SYNC_URL || !fileId) return;
+      if (!GOOGLE_DRIVE_SYNC_URL || !fileId) return false;
       try {
-        await fetch(GOOGLE_DRIVE_SYNC_URL, {
+        const resp = await fetch(GOOGLE_DRIVE_SYNC_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "delete", fileId })
         });
-      } catch (e) {}
+        const data = await resp.json().catch(() => null);
+        if (data && data.ok === false) {
+          console.warn("Drive delete error:", data.error);
+          return false;
+        }
+        return true;
+      } catch (e) {
+        console.warn("Drive delete request failed:", e);
+        return false;
+      }
     }
 
     const VALID_CYCLES = ["month", "quarter", "other"];
@@ -2770,14 +2781,24 @@
         const driveFileId = await uploadBlobToGoogleDrive(stored.blob, fileName, folders);
         if (!driveFileId) return false;
 
+        // Nếu người dùng đã bấm Xóa hoặc Reset trong lúc ảnh đang upload dở -> xóa ngay trên Drive
+        if (pendingDeletedPhotoIds.has(photoId)) {
+          pendingDeletedPhotoIds.delete(photoId);
+          await deleteFileFromGoogleDrive(driveFileId);
+          return true;
+        }
+
         const latestList = getStagePhotos(itemId, unit, stageIdx);
         const latestIdx = latestList.findIndex(p => p.id === photoId);
-        if (latestIdx >= 0) {
-          latestList[latestIdx].driveFileId = driveFileId;
-          latestList[latestIdx].pendingDriveSync = false;
-          state.records[itemId][unit][stageIdx] = latestList;
-          saveState();
+        if (latestIdx < 0) {
+          // Ảnh không còn trong danh sách (đã bị xóa từ máy khác hoặc reset) -> dọn trên Drive
+          await deleteFileFromGoogleDrive(driveFileId);
+          return true;
         }
+        latestList[latestIdx].driveFileId = driveFileId;
+        latestList[latestIdx].pendingDriveSync = false;
+        state.records[itemId][unit][stageIdx] = latestList;
+        saveState();
         if (state.fbReady && fbDb) {
           const pid = encodeFbKey(photoId);
           const fbDrivePath = `${getCycleRoomPath()}/records/${encodeFbKey(itemId)}/${encodeFbKey(unit)}/${stageIdx}/${pid}/driveFileId`;
@@ -2997,6 +3018,7 @@
         if (!ok) return false;
       }
 
+      if (target && target.id) pendingDeletedPhotoIds.add(target.id);
       const nextList = list.filter((_, idx) => idx !== targetIdx);
       if (!state.records[itemId]) state.records[itemId] = {};
       if (!state.records[itemId][unit]) state.records[itemId][unit] = {};
@@ -4583,6 +4605,21 @@
       }
       pinInput.classList.remove("field-invalid");
       toggleModal("resetModal", false);
+
+      // Thu thập toàn bộ driveFileId và đánh dấu các ảnh đang upload dở để tự xóa khi upload xong
+      const driveFileIds = [];
+      for (const itemId of Object.keys(state.records || {})) {
+        for (const unit of Object.keys(state.records[itemId] || {})) {
+          for (const stageIdxStr of Object.keys(state.records[itemId][unit] || {})) {
+            const list = getStagePhotos(itemId, unit, Number(stageIdxStr));
+            list.forEach(p => {
+              if (p && p.id) pendingDeletedPhotoIds.add(p.id);
+              if (p && p.driveFileId) driveFileIds.push(p.driveFileId);
+            });
+          }
+        }
+      }
+
       state.records = {};
       saveState();
       await dbClearAllPhotos();
@@ -4590,7 +4627,14 @@
         try { await fbDb.ref(`${getCycleRoomPath()}/records`).remove(); } catch (e) {}
       }
       renderList();
-      showToast(`Đã Reset dữ liệu ${state.station}!`, "success");
+
+      if (driveFileIds.length > 0 && GOOGLE_DRIVE_SYNC_URL) {
+        showToast(`Đang xóa ${driveFileIds.length} ảnh trên Google Drive...`, "info", 3000);
+        await Promise.allSettled(driveFileIds.map(id => deleteFileFromGoogleDrive(id)));
+        showToast(`Đã Reset dữ liệu & xóa ${driveFileIds.length} ảnh trên Drive của ${state.station}!`, "success", 3400);
+      } else {
+        showToast(`Đã Reset dữ liệu ${state.station}!`, "success");
+      }
     }
 
     state.records = loadLocalRecordsForCurrentScope();
