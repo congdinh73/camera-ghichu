@@ -109,13 +109,18 @@ export function loadLocalRecordsForCurrentScope() {
   }
 }
 
-// Persistent deleted photo IDs (24h TTL) to prevent ghost photo resurrection on reload/reconnect
+// In-memory cached deleted IDs per scope to avoid repeated localStorage parsing on every card render
 const DELETED_TTL_MS = 24 * 60 * 60 * 1000;
+let cachedDeletedScope = "";
+let cachedDeletedSet = null;
+
 function getDeletedIdsStorageKey() {
   return `etc_deleted_ids_v1_${getSessionScopeKey()}`;
 }
 
 export function getPersistedDeletedIds() {
+  const scope = getSessionScopeKey();
+  if (cachedDeletedSet && cachedDeletedScope === scope) return cachedDeletedSet;
   try {
     const raw = JSON.parse(localStorage.getItem(getDeletedIdsStorageKey()) || "{}");
     const now = Date.now();
@@ -126,15 +131,21 @@ export function getPersistedDeletedIds() {
       else changed = true;
     }
     if (changed) localStorage.setItem(getDeletedIdsStorageKey(), JSON.stringify(valid));
-    return new Set(Object.keys(valid));
+    cachedDeletedScope = scope;
+    cachedDeletedSet = new Set(Object.keys(valid));
+    return cachedDeletedSet;
   } catch (e) {
-    return new Set();
+    cachedDeletedScope = scope;
+    cachedDeletedSet = new Set();
+    return cachedDeletedSet;
   }
 }
 
 export function markPhotoDeletedPersisted(photoId) {
   if (!photoId) return;
   try {
+    const set = getPersistedDeletedIds();
+    set.add(photoId);
     const raw = JSON.parse(localStorage.getItem(getDeletedIdsStorageKey()) || "{}");
     raw[photoId] = Date.now();
     localStorage.setItem(getDeletedIdsStorageKey(), JSON.stringify(raw));
@@ -142,6 +153,8 @@ export function markPhotoDeletedPersisted(photoId) {
 }
 
 export function clearPersistedDeletedIds() {
+  cachedDeletedSet = new Set();
+  cachedDeletedScope = getSessionScopeKey();
   try {
     localStorage.removeItem(getDeletedIdsStorageKey());
   } catch (e) {}
@@ -199,7 +212,13 @@ export function getUnitRecord(itemId, unit) {
 }
 
 export function getStagePhotos(itemId, unit, stageIdx) {
-  return normalizeStagePhotoList(getUnitRecord(itemId, unit)[stageIdx]);
+  const raw = getUnitRecord(itemId, unit)[stageIdx];
+  if (!raw) return [];
+  const deletedIds = getPersistedDeletedIds();
+  if (Array.isArray(raw) && raw._normalized && deletedIds.size === 0) return raw;
+  const list = normalizeStagePhotoList(raw);
+  list._normalized = true;
+  return list;
 }
 
 export function isUnitComplete(itemId, unit) {

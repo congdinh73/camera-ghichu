@@ -6,7 +6,8 @@ import {
   SINGLE_UNIT,
   STAGES,
   VALID_CYCLES,
-  VALID_GROUPS
+  VALID_GROUPS,
+  GOOGLE_DRIVE_SYNC_URL
 } from "./config.js";
 import { dbClearAllPhotos } from "./db.js";
 import {
@@ -27,12 +28,11 @@ import {
   attachStationRealtimeListeners,
   deleteFileFromGoogleDrive,
   encodeFbKey,
-  getFbDb
+  fbRemovePath,
+  fbSetPath
 } from "./sync.js";
 import { escapeHtml, sanitizeStationName, sanitizeTextInput, showToast, slugify } from "./utils.js";
-import { GOOGLE_DRIVE_SYNC_URL } from "./config.js";
 
-// Modal & Scroll Lock Manager
 let savedScrollY = 0;
 export function syncBodyScrollLock() {
   const anyOpen = ["camView", "resultModal", "deletePhotoModal", "summaryModal", "addModal", "pinModal", "viewerModal", "resetModal", "diagModal", "helpModal"].some(
@@ -58,7 +58,6 @@ export function toggleModal(id, show) {
   syncBodyScrollLock();
 }
 
-// Custom Confirm Modal cho thao tác xóa ảnh
 let pendingDeleteConfirmResolver = null;
 export function askDeletePhotoConfirm(message) {
   if (pendingDeleteConfirmResolver) {
@@ -117,9 +116,8 @@ export async function saveStationPin() {
 
   state.stationPins[state.station] = newPin;
   localStorage.setItem("etc_station_pins_v1", JSON.stringify(state.stationPins));
-  const fbDb = getFbDb();
-  if (state.fbReady && fbDb) {
-    try { await fbDb.ref(`etc_stations/${getStationKey()}/pin`).set(newPin); } catch (e) {}
+  if (state.fbReady) {
+    try { await fbSetPath(`etc_stations/${getStationKey()}/pin`, newPin); } catch (e) {}
   }
   showToast(`Đã cập nhật mã PIN mới cho ${state.station}!`, "success");
   toggleModal("pinModal", false);
@@ -423,7 +421,7 @@ export function updateSingleCard(itemId) {
   }
   const cardEl = document.getElementById(`card_${slugify(itemId)}`);
   if (!cardEl) {
-    renderList();
+    updateGroupAccordionBadge(it.group);
     return;
   }
   const showGroupTag = !(state.activeGroup === "Tất cả" && !document.getElementById("searchInput").value.trim());
@@ -559,6 +557,7 @@ export function renderList() {
         ? !!state.collapsedGroups[gName]
         : grpAllDone;
 
+      // Lazy render: only build card HTML for open groups
       sections.push(`
         <div class="acc-group ${isCollapsed ? "" : "open"} ${grpAllDone ? "all-done" : ""}" data-group="${escapeHtml(gName)}">
           <button class="acc-header" data-action="toggle-group" data-group="${escapeHtml(gName)}">
@@ -569,7 +568,7 @@ export function renderList() {
             <span class="acc-badge ${grpAllDone ? "done" : ""}">${grpDoneUnits}/${grpTotalUnits} xong${grpAllDone ? " ✓" : ""}</span>
           </button>
           <div class="acc-body">
-            ${itemsInGroup.map(it => buildItemCardHtml(it, false)).join("")}
+            ${isCollapsed ? "" : itemsInGroup.map(it => buildItemCardHtml(it, false)).join("")}
           </div>
         </div>
       `);
@@ -602,7 +601,6 @@ export function scrollToTop() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Summary Modal
 export function openSummaryModal() {
   document.getElementById("sumStationName").textContent = state.station;
   renderSummaryContent("done");
@@ -679,7 +677,6 @@ export function renderSummaryContent(mode) {
   </div>`;
 }
 
-// Add & Reset
 export function openAddItemModal() {
   if (state.roleMode === "viewer") {
     showToast("Chế độ Giám sát không được phép thêm hạng mục.", "warning");
@@ -731,10 +728,9 @@ export async function saveNewItem() {
   state.items.push(newItem);
   saveState();
 
-  const fbDb = getFbDb();
-  if (state.fbReady && fbDb) {
+  if (state.fbReady) {
     try {
-      await fbDb.ref(`etc_stations/${getStationKey()}/custom_items/${encodeFbKey(code)}`).set(newItem);
+      await fbSetPath(`etc_stations/${getStationKey()}/custom_items/${encodeFbKey(code)}`, newItem);
     } catch (e) {}
   }
 
@@ -793,9 +789,8 @@ export async function executeResetWithPin() {
   state.records = {};
   saveState();
   await dbClearAllPhotos();
-  const fbDb = getFbDb();
-  if (state.fbReady && fbDb) {
-    try { await fbDb.ref(`${getCycleRoomPath()}/records`).remove(); } catch (e) {}
+  if (state.fbReady) {
+    try { await fbRemovePath(`${getCycleRoomPath()}/records`); } catch (e) {}
   }
   clearPersistedDeletedIds();
   renderList();

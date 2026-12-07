@@ -1,3 +1,6 @@
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, onValue, off, set, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import {
   EMBEDDED_FIREBASE_CONFIG,
   GOOGLE_DRIVE_SYNC_URL,
@@ -23,6 +26,7 @@ import {
 } from "./state.js";
 import { escapeHtml, sanitizeFolderSegment, showToast } from "./utils.js";
 
+let fbAuth = null;
 let fbDb = null;
 let fbRecordsRef = null;
 let fbPinRef = null;
@@ -31,6 +35,16 @@ let lastSyncError = "";
 
 export function getFbDb() {
   return fbDb;
+}
+
+export async function fbSetPath(path, value) {
+  if (!fbDb) return;
+  await set(ref(fbDb, path), value);
+}
+
+export async function fbRemovePath(path) {
+  if (!fbDb) return;
+  await remove(ref(fbDb, path));
 }
 
 export function encodeFbKey(k) {
@@ -43,8 +57,8 @@ export function decodeFbKey(k) {
 
 async function getFirebaseIdToken() {
   try {
-    if (typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser) {
-      return await firebase.auth().currentUser.getIdToken();
+    if (fbAuth && fbAuth.currentUser) {
+      return await fbAuth.currentUser.getIdToken();
     }
   } catch (e) {}
   return "";
@@ -196,21 +210,18 @@ export function registerSyncUIHooks(hooks) {
 }
 
 export async function initFirebase() {
-  if (!EMBEDDED_FIREBASE_CONFIG.apiKey || typeof firebase === "undefined") {
+  if (!EMBEDDED_FIREBASE_CONFIG.apiKey) {
     state.fbReady = false;
     updateCloudStatusUI("offline", "Offline");
     return false;
   }
   try {
     updateCloudStatusUI("syncing", "Đang kết nối...");
-    if (!firebase.apps.length) firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
-    if (typeof firebase.auth !== "function") {
-      throw new Error("AUTH_SDK_UNAVAILABLE");
-    }
-    const auth = firebase.auth();
-    if (!auth.currentUser) await auth.signInAnonymously();
-    if (!auth.currentUser) throw new Error("AUTHENTICATION_FAILED");
-    fbDb = firebase.database();
+    const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_FIREBASE_CONFIG);
+    fbAuth = getAuth(app);
+    if (!fbAuth.currentUser) await signInAnonymously(fbAuth);
+    if (!fbAuth.currentUser) throw new Error("AUTHENTICATION_FAILED");
+    fbDb = getDatabase(app);
     state.fbReady = true;
     updateCloudStatusUI("syncing", "Đã xác thực, đang kiểm tra dữ liệu...");
     attachStationRealtimeListeners();
@@ -354,12 +365,12 @@ export function attachStationRealtimeListeners() {
   state.items = loadMergedItems(state.station);
   state.records = loadLocalRecordsForCurrentScope();
   if (!state.fbReady || !fbDb) return;
-  if (fbRecordsRef) fbRecordsRef.off();
-  if (fbPinRef) fbPinRef.off();
-  if (fbCustomItemsRef) fbCustomItemsRef.off();
+  if (fbRecordsRef) off(fbRecordsRef);
+  if (fbPinRef) off(fbPinRef);
+  if (fbCustomItemsRef) off(fbCustomItemsRef);
 
-  fbPinRef = fbDb.ref(`etc_stations/${getStationKey()}/pin`);
-  fbPinRef.on("value", snap => {
+  fbPinRef = ref(fbDb, `etc_stations/${getStationKey()}/pin`);
+  onValue(fbPinRef, snap => {
     const remotePin = snap.val();
     if (remotePin && typeof remotePin === "string") {
       state.stationPins[state.station] = remotePin;
@@ -367,19 +378,19 @@ export function attachStationRealtimeListeners() {
     }
   });
 
-  fbCustomItemsRef = fbDb.ref(`etc_stations/${getStationKey()}/custom_items`);
-  fbCustomItemsRef.on("value", snap => {
+  fbCustomItemsRef = ref(fbDb, `etc_stations/${getStationKey()}/custom_items`);
+  onValue(fbCustomItemsRef, snap => {
     mergeCustomItemsFromCloud(snap.val());
     uiHooks.onStartItemsUpdated();
   });
 
   let fbRenderTimer = null;
   let lastRemoteSnapshotHash = "";
-  fbRecordsRef = fbDb.ref(`${getCycleRoomPath()}/records`);
-  fbRecordsRef.on("value", snap => {
+  fbRecordsRef = ref(fbDb, `${getCycleRoomPath()}/records`);
+  onValue(fbRecordsRef, snap => {
     const rawRemote = snap.val();
     if (!rawRemote && Object.keys(state.records || {}).length > 0) {
-      fbRecordsRef.set(encodeRecordsForFb(state.records)).catch(() => {});
+      set(fbRecordsRef, encodeRecordsForFb(state.records)).catch(() => {});
       return;
     }
     const prevRecords = state.records;
@@ -389,7 +400,6 @@ export function attachStationRealtimeListeners() {
     if (nextHash === lastRemoteSnapshotHash) return;
     lastRemoteSnapshotHash = nextHash;
 
-    // Detect only changed itemIds to avoid full DOM re-render lag
     const changedItemIds = [];
     const allIds = new Set([...Object.keys(prevRecords || {}), ...Object.keys(mergedData || {})]);
     allIds.forEach(id => {
@@ -453,12 +463,12 @@ export async function syncSinglePhotoMutation(itemId, unit, stageIdx, photoEntry
     const pid = encodeFbKey(photoEntry.id);
     const fbPhotoPath = `${getCycleRoomPath()}/records/${encodeFbKey(itemId)}/${encodeFbKey(unit)}/${stageIdx}/${pid}`;
     if (isDelete) {
-      await fbDb.ref(fbPhotoPath).remove();
+      await remove(ref(fbDb, fbPhotoPath));
       if (photoEntry.driveFileId) {
         deleteFileFromGoogleDrive(photoEntry.driveFileId);
       }
     } else {
-      await fbDb.ref(fbPhotoPath).set({
+      await set(ref(fbDb, fbPhotoPath), {
         id: photoEntry.id,
         done: true,
         time: photoEntry.time || "",
@@ -525,7 +535,7 @@ export async function uploadSinglePhotoToDrive(itemId, unit, stageIdx, photoId) 
     if (state.fbReady && fbDb) {
       const pid = encodeFbKey(photoId);
       const fbDrivePath = `${getCycleRoomPath()}/records/${encodeFbKey(itemId)}/${encodeFbKey(unit)}/${stageIdx}/${pid}/driveFileId`;
-      await fbDb.ref(fbDrivePath).set(driveFileId);
+      await set(ref(fbDb, fbDrivePath), driveFileId);
     }
     return true;
   } catch (err) {
