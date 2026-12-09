@@ -624,32 +624,47 @@ input, select {
   box-shadow: inset 0 0 0 1px var(--primary);
 }
 
-/* ==================== Accordion & Cards ==================== */
+/* ==================== Accordion (Main Group) & Sub-Item Cards ==================== */
 .acc-group {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
 .acc-group.all-done {
-  border-color: rgba(16, 185, 129, 0.55);
+  border-color: var(--success);
 }
 
 .acc-header {
   width: 100%;
-  min-height: 46px;
-  background: var(--surface);
+  min-height: 50px;
+  background: linear-gradient(90deg, #fff7ed 0%, #ffedd5 100%);
   border: none;
-  color: var(--text);
-  padding: 11px 13px;
+  border-left: 4px solid var(--primary);
+  color: var(--primary-dark);
+  padding: 12px 13px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   cursor: pointer;
   text-align: left;
+}
+
+.acc-group.open .acc-header {
+  border-bottom: 1.5px solid var(--primary-border);
+}
+
+.acc-group.all-done .acc-header {
+  background: linear-gradient(90deg, #ecfdf5 0%, #d1fae5 100%);
+  border-left-color: var(--success);
+  color: var(--success-dark);
+}
+
+.acc-group.all-done.open .acc-header {
+  border-bottom-color: rgba(16, 185, 129, 0.45);
 }
 
 .acc-header-left {
@@ -660,50 +675,59 @@ input, select {
 }
 
 .acc-chevron {
-  color: var(--text-muted);
+  color: var(--primary);
   transition: transform 0.16s ease;
   flex-shrink: 0;
 }
 
+.acc-group.all-done .acc-chevron {
+  color: var(--success-dark);
+}
+
 .acc-group.open .acc-chevron {
   transform: rotate(90deg);
-  color: var(--primary);
 }
 
 .acc-title {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--primary-dark);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.acc-group.all-done .acc-title {
+  color: #065f46;
+}
+
 .acc-badge {
   font-size: 11.5px;
-  font-weight: 700;
-  padding: 3px 8px;
+  font-weight: 800;
+  padding: 3px 9px;
   border-radius: 6px;
-  background: var(--surface-3);
-  color: var(--text-sub);
-  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--primary-dark);
+  border: 1px solid var(--primary-border);
   white-space: nowrap;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 
 .acc-badge.done {
-  background: var(--success-soft);
+  background: var(--surface);
   color: var(--success-dark);
-  border-color: rgba(16, 185, 129, 0.45);
+  border-color: rgba(16, 185, 129, 0.55);
 }
 
 .acc-body {
-  padding: 8px;
+  padding: 10px 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  background: var(--surface-3);
-  border-top: 1px solid var(--border);
+  gap: 9px;
+  background: #eef2f6;
 }
 
 .acc-group:not(.open) .acc-body {
@@ -732,7 +756,7 @@ input, select {
   padding: 4px max(12px, calc(12px + var(--safe-right))) 4px max(12px, calc(12px + var(--safe-left)));
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .card {
@@ -740,7 +764,7 @@ input, select {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   content-visibility: auto;
   contain-intrinsic-size: auto 150px;
 }
@@ -796,7 +820,7 @@ input, select {
 
 .item-title {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
   word-break: break-word;
 }
