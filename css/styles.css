@@ -9,10 +9,10 @@
   --primary-soft: #fff7ed;
   --primary-border: rgba(243, 111, 33, 0.42);
   --accent: #f36f21;
-  --stage-before: #0284c7;
-  --stage-before-soft: #f0f9ff;
-  --stage-during: #d97706;
-  --stage-during-soft: #fffbeb;
+  --stage-before: #d97706;
+  --stage-before-soft: #fffbeb;
+  --stage-during: #0284c7;
+  --stage-during-soft: #f0f9ff;
   --success: #10b981;
   --success-dark: #059669;
   --success-soft: #f4fbf7;
@@ -951,13 +951,13 @@ input, select {
 .stage-cell:nth-child(1) .stage-btn.captured {
   border-color: var(--stage-before);
   background: var(--stage-before-soft);
-  color: #0369a1;
+  color: #b45309;
 }
 
 .stage-cell:nth-child(2) .stage-btn.captured {
   border-color: var(--stage-during);
   background: var(--stage-during-soft);
-  color: #b45309;
+  color: #0369a1;
 }
 
 .stage-cell:nth-child(3) .stage-btn.captured {
