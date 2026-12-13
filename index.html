@@ -17,7 +17,7 @@
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
           </div>
           <div>
-            <h1 class="start-title">BẢO DƯỠNG ETC</h1>
+            <h1 class="start-title">Bảo dưỡng ETC</h1>
             <p class="start-subtitle" id="startRoleSubtitle">Chọn trạm &amp; kỳ bảo dưỡng</p>
           </div>
         </div>
@@ -87,14 +87,14 @@
 
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top:2px;">
           <span id="startFirebaseStatus">Cloud Real-time: Đang kết nối tự động...</span>
-          <span style="font-size:11px; color:var(--text-muted);">etc-baoduong</span>
+          <span style="font-size:11px; color:var(--text-muted); font-variant-numeric:tabular-nums;">etc-baoduong</span>
         </div>
       </div>
     </div>
 
     <button type="button" id="startSubmitBtn" class="start-submit-btn" onclick="enterWorkView()">
-      <span>BẮT ĐẦU LÀM VIỆC</span>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      <span>Bắt đầu làm việc</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
     </button>
   </div>
 
@@ -141,7 +141,7 @@
 
     <div id="viewerBanner" class="viewer-banner hidden">
       <span>Chế độ <b>Giám sát (Chỉ xem)</b>: tiến độ tự cập nhật tức thì từ hiện trường.</span>
-      <button class="btn-icon" style="padding:4px 8px; font-size:11px; min-height:28px;" onclick="switchToWorkerMode()">Chuyển sang Chụp</button>
+      <button class="btn-icon" style="padding:4px 8px; font-size:11.5px; min-height:30px;" onclick="switchToWorkerMode()">Chuyển sang Chụp</button>
     </div>
     <div class="tabs-scroll" id="groupTabs"></div>
 
@@ -157,7 +157,7 @@
     </button>
   </div>
 
-  <!-- CAMERA VIEW -->
+  <!-- CAMERA VIEW (Thumb-zone optimized: Viewfinder on top, Stage/Lane selectors & Shutter at bottom) -->
   <div id="camView" class="cam-view hidden">
     <div class="cam-topbar">
       <button class="btn-icon" style="padding:6px 10px;" onclick="closeCamera()">
@@ -168,30 +168,25 @@
         <div class="sub" id="camSubHeader">Trạm QL12A • Giá long môn</div>
         <div class="main" id="camItemTitle">I.1.1 - Hệ thống thiết bị đọc thẻ RFID</div>
       </div>
-      <button class="btn-icon" style="padding:6px 10px;" onclick="switchCamera()" title="Đổi camera">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
-      </button>
-    </div>
-
-    <div class="cam-selectors">
-      <div class="seg-row" id="stageSelector">
-        <button class="seg-btn" data-stage="0" onclick="selectStage(0)">1. Trước làm</button>
-        <button class="seg-btn" data-stage="1" onclick="selectStage(1)">2. Trong làm</button>
-        <button class="seg-btn" data-stage="2" onclick="selectStage(2)">3. Sau làm</button>
+      <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+        <button type="button" class="btn-icon" id="camSettingsToggleBtn" style="padding:6px 9px;" onclick="document.getElementById('camOptsDrawer').classList.toggle('hidden')" title="Tùy chỉnh GPS & Cỡ chữ dấu đóng" aria-label="Tùy chỉnh dấu đóng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="btn-icon" style="padding:6px 10px;" onclick="switchCamera()" title="Đổi camera Trước / Sau" aria-label="Đổi camera">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </button>
       </div>
-      <div class="lane-row" id="laneSelector"></div>
-      <div class="sublane-row hidden" id="subLaneSelector"></div>
     </div>
 
     <div class="viewport-wrap">
       <video id="videoEl" autoplay playsinline muted></video>
       <div id="camErrorBox" class="cam-error-box hidden">
-        <div style="color:#64748b; margin-bottom:6px;">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <div class="cam-error-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
         </div>
-        <strong>Không mở được Camera trực tiếp</strong>
-        <p>Hãy đảm bảo bạn mở link bằng Safari / Chrome (không qua Zalo) và đã bấm Cho phép Camera.</p>
-        <button class="btn-primary" style="padding:10px 14px;" onclick="startCamera()">Thử lại mở Camera</button>
+        <strong>Camera chưa được cấp quyền</strong>
+        <p>Mở trang bằng <b>Safari</b> hoặc <b>Chrome</b> (không mở qua trình duyệt trong Zalo), sau đó chọn <b>Cho phép Camera</b>.</p>
+        <button class="btn-primary" style="padding:10px 16px; width:100%;" onclick="startCamera()">Mở lại Camera</button>
       </div>
       <div class="watermark-preview" id="wmPreview">
         <div class="wm-l1" id="wmLine1">Trạm QL12A • Giá long môn • Làn Vào</div>
@@ -202,27 +197,44 @@
     </div>
 
     <div class="cam-controls">
-      <div class="cam-stage-strip hidden" id="camStageStrip"></div>
-      <input type="text" id="extraNoteInput" class="note-input" placeholder="Ghi chú thêm (VD: Vệ sinh bụi, siết lại cosse...)" oninput="updateWatermarkPreview()" />
-      <div class="opts-row">
+      <!-- Collapsible Watermark/GPS Settings Drawer -->
+      <div class="opts-row cam-opts-drawer hidden" id="camOptsDrawer">
         <button class="opt-pill" id="gpsToggleBtn" onclick="toggleGPS()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span id="gpsToggleLabel">Vị trí: TẮT</span>
+          <span id="gpsToggleLabel">Vị trí: Tắt</span>
         </button>
         <button class="opt-pill" id="sizeToggleBtn" onclick="cycleFontSize()">Cỡ chữ: Vừa</button>
         <button class="opt-pill" id="alignToggleBtn" onclick="toggleAlign()">Căn: Trái</button>
-        <button class="opt-pill on hidden" id="camViewStageBtn" onclick="previewCurrentStagePhoto()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          Xem ảnh
+      </div>
+
+      <!-- Thumb-zone Stage & Lane Selectors -->
+      <div class="cam-selectors">
+        <div class="seg-row" id="stageSelector">
+          <button class="seg-btn" data-stage="0" onclick="selectStage(0)">1. Trước làm</button>
+          <button class="seg-btn" data-stage="1" onclick="selectStage(1)">2. Trong làm</button>
+          <button class="seg-btn" data-stage="2" onclick="selectStage(2)">3. Sau làm</button>
+        </div>
+        <div class="lane-row" id="laneSelector"></div>
+        <div class="sublane-row hidden" id="subLaneSelector"></div>
+      </div>
+
+      <div class="cam-stage-strip hidden" id="camStageStrip"></div>
+
+      <div class="cam-note-actions">
+        <input type="text" id="extraNoteInput" class="note-input" placeholder="Ghi chú thêm (VD: Vệ sinh bụi, siết lại cosse...)" oninput="updateWatermarkPreview()" />
+        <button class="opt-pill on hidden" id="camViewStageBtn" onclick="previewCurrentStagePhoto()" title="Xem lại ảnh vừa chụp">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Xem</span>
         </button>
-        <button class="opt-pill danger hidden" id="camDeleteStageBtn" onclick="deleteCurrentStagePhoto()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-          Xóa ảnh
+        <button class="opt-pill danger hidden" id="camDeleteStageBtn" onclick="deleteCurrentStagePhoto()" title="Xóa ảnh đang chọn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span>Xóa</span>
         </button>
       </div>
+
       <button class="shutter-btn" id="shutterBtn" onclick="capturePhoto()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-        <span id="shutterLabel">CHỤP: TRƯỚC KHI LÀM</span>
+        <span id="shutterLabel">Chụp: Trước khi làm</span>
       </button>
     </div>
   </div>
@@ -296,7 +308,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
         <div>
           <strong style="font-size:16px;">Tiến độ chi tiết - <span id="sumStationName">Trạm QL12A</span></strong>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="sumOverviewText">Đã hoàn thành 0/0 hạng mục</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px; font-variant-numeric:tabular-nums;" id="sumOverviewText">Đã hoàn thành 0/0 hạng mục</div>
         </div>
         <button class="btn-icon" style="padding:5px 8px;" onclick="toggleModal('summaryModal', false)" aria-label="Đóng">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -330,7 +342,7 @@
           <option value="Đảo thu phí">Đảo thu phí (I.2)</option>
           <option value="Cabin thu phí">Cabin thu phí (I.3)</option>
           <option value="Nhà điều hành">Nhà điều hành (I.4)</option>
-          <option value="Cáp & Chống sét">Cáp & Chống sét (I.5 - I.6)</option>
+          <option value="Cáp & Chống sét">Cáp &amp; Chống sét (I.5 - I.6)</option>
           <option value="Dự phòng (II)">Dự phòng thực hiện (II)</option>
         </select>
         <select id="newItemCycle" class="note-input">
@@ -340,8 +352,8 @@
         </select>
         <select id="newItemSplitMode" class="note-input">
           <option value="single">Dùng chung (1 bộ 3 ảnh - không chia làn)</option>
-          <option value="glm_2">Giá long môn: Làn Vào & Làn Ra</option>
-          <option value="out_2">Đảo thu phí: Làn 3 (Ra) & Làn 4 (Ra)</option>
+          <option value="glm_2">Giá long môn: Làn Vào &amp; Làn Ra</option>
+          <option value="out_2">Đảo thu phí: Làn 3 (Ra) &amp; Làn 4 (Ra)</option>
         </select>
         <input type="text" id="newItemCode" class="note-input" placeholder="Mã hạng mục (VD: II.16)" />
         <input type="text" id="newItemName" class="note-input" placeholder="Tên thiết bị / công việc cần chụp..." onkeydown="if(event.key==='Enter')saveNewItem()" />
@@ -476,7 +488,7 @@
           <div class="guide-step-num">2</div>
           <div class="guide-step-body">
             <strong>Chụp đủ 3 bước: Trước – Trong – Sau</strong>
-            Chạm vào ô <b>Chạm chụp</b> trên từng thiết bị. Ở nhóm <i>Giá long môn</i>, chọn <b>Làn Vào / Làn Ra</b> và số làn (<b>Chung / 1 / 2 / 3 / 4</b>) ngay phía trên khung camera. Có thể chụp nhiều ảnh cho cùng 1 bước bằng nút <b>+ Chụp thêm</b>.
+            Chạm vào ô <b>Chạm chụp</b> trên từng thiết bị. Ở nhóm <i>Giá long môn</i>, chọn <b>Làn Vào / Làn Ra</b> và số làn (<b>Chung / 1 / 2 / 3 / 4</b>) ngay phía dưới khung camera. Có thể chụp nhiều ảnh cho cùng 1 bước bằng nút <b>+ Chụp thêm</b>.
           </div>
         </div>
         <div class="guide-step">
